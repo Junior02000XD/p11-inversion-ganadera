@@ -2,7 +2,17 @@
 
 `cargar-demo.mjs` usa la API real para dejar **un proyecto en cada estado**, con sus contratos, facturas, guías GMA, avances, incidencias y liquidaciones. Como pasa por la API, cada regla del negocio se cumple y los archivos quedan cifrados. Después, `fechas-demo.sql` reparte los hechos en los últimos meses.
 
-## Cargarlos
+## Todo con un comando (Linux)
+
+```bash
+tools/datos-demo/feria.sh            # levanta base, correo, API y web (carga los datos si faltan)
+tools/datos-demo/feria.sh recargar   # borra P11Feria y la carga de cero
+tools/datos-demo/feria.sh apagar     # apaga la API y la web
+```
+
+Si hay un celular por USB con depuración activa, también lo conecta: se abre `http://localhost:5173` en su Chrome y el modo sin conexión funciona.
+
+## Cargarlos a mano
 
 Conviene una base aparte (`P11Feria`), así tu base `P11` no se toca. Desde la raíz:
 
