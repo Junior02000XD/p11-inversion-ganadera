@@ -339,7 +339,6 @@ textarea[readonly] { background: var(--fondo); color: var(--tenue); }
 [data-estilo='cuero'] .barra {
   background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0) 0 3px, rgb(255 255 255 / 0.05) 3px 7px, rgb(0 0 0 / 0.06) 7px 12px), var(--barra-fondo);
 }
-[data-estilo='cuero'] .marca-logo { border-radius: 50%; border: 2px dashed var(--logo-texto); }
 [data-estilo='cuero'] .tarjeta { outline: 1.5px dashed var(--borde); outline-offset: -9px; }
 [data-estilo='cuero'] .item { border-style: dashed; border-width: 1.5px; }
 [data-estilo='cuero'] .boton:not(.boton-secundario):not(.boton-peligro) { outline: 1.5px dashed var(--logo-fondo); outline-offset: -5px; }
