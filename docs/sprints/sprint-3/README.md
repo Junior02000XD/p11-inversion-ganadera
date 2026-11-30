@@ -68,6 +68,10 @@ Con los [datos de demostración](../../../tools/datos-demo/README.md) y `npm run
 7. **Inversionista** (`diego.flores@p11.local`): en «Tambo San Julián», dar conformidad y cobrar. Con una cuenta que termina en `0000` la transferencia falla y se corrige.
 8. Expediente de «Engorde Pailón Norte»: la historia y el saldo en 0.
 
+## Entrega
+
+[`entrega-sprint-3.pdf`](entrega-sprint-3.pdf), con la estructura del Sprint 2 más el flujo completo. Se ajusta cuando llegue la consigna.
+
 ## Capturas
 
 34 a 50 en [`../../guia/capturas/`](../../guia/capturas/).
@@ -75,5 +79,21 @@ Con los [datos de demostración](../../../tools/datos-demo/README.md) y `npm run
 ## Falta verificar fuera del código
 
 - **RNF-05**: prueba con 5 usuarios sin experiencia.
-- **RNF-08**: un Android físico.
-- **RNF-10**: 20 mediciones de carga con 4G.
+- **RNF-08**: Firefox.
+- **RNF-10**: repetir con red 4G real y la API publicada.
+
+## Pruebas en un teléfono (30/11/2026)
+
+Infinix X6885, Android 16, Chrome 158, conectado por USB (`adb reverse`).
+
+| Prueba | Resultado |
+|---|---|
+| Login, catálogo, simulador, portafolio, expedientes, liquidación y rondas | Cargan sin desborde horizontal |
+| Inversión completa: reservar, firmar con OTP, pagar y constancia | Correcta |
+| Sin conexión con el servidor (RNF-04) | La app abre, el avance queda pendiente y se envía al reconectar, una sola vez |
+| Foto de 7,6 MB | Se rechazaba por superar 5 MB. Corregido: se achica en el celular antes de guardarla (`src/fotos.js`) |
+| Instalable | Cumple los criterios de Chrome |
+| Carga de portafolio y expediente, 20 veces cada uno, 4G simulado (9 Mbps) sin caché | p95 de 1,1 s |
+| Igual, con 4G lento simulado (1,6 Mbps) | p95 de 1,7 s |
+
+El GPS se simuló con una ubicación fija y las fotos se generaron en la página: falta probar la cámara y el GPS reales.
