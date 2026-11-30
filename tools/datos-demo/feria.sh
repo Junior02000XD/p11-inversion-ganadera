@@ -32,7 +32,8 @@ if [ "$nueva" = si ]; then
 fi
 
 echo "Compilando y arrancando la web…"
-(cd apps/web && { [ -d node_modules ] || npm install; } && npm run build >"$REG/web.log" 2>&1 && setsid nohup npx vite preview >>"$REG/web.log" 2>&1 </dev/null &) 
+(cd apps/web && { [ -d node_modules ] || npm install; } && npm run build) >"$REG/web.log" 2>&1 || { tail -5 "$REG/web.log"; exit 1; }
+(cd apps/web && setsid nohup npx vite preview >>"$REG/web.log" 2>&1 </dev/null &) >/dev/null 2>&1 </dev/null
 for i in $(seq 60); do curl -sf -o /dev/null http://localhost:5173 && break; [ "$i" = 60 ] && { tail -5 "$REG/web.log"; exit 1; }; sleep 1; done
 
 if command -v adb >/dev/null && [ -n "$(adb devices | awk 'NR>1 && $2=="device"')" ]; then
