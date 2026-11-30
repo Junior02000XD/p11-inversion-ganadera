@@ -1,6 +1,6 @@
 # Convenciones de los diagramas
 
-Base común para todos los diagramas: vienen de los RF/RNF de la [ERS 2.0](../requisitos/ers-v2.0.pdf). Si alguien cree que algo de esta página tiene que cambiar, lo avisa al grupo **antes** de usarlo en un diagrama.
+Base común para todos los diagramas: vienen de los RF/RNF de la [ERS 2.1](../requisitos/ers-v2.1.pdf). Si alguien cree que algo de esta página tiene que cambiar, lo avisa al grupo **antes** de usarlo en un diagrama.
 
 ## Los 12 casos de uso
 

@@ -1,7 +1,7 @@
 {
   "_type": "Project",
   "_id": "v5TBloHSnlI72cj2Xi+5",
-  "name": "Proyecto 11",
+  "name": "Bovium",
   "documentVersion": 1,
   "ownedElements": [
     {
@@ -10,7 +10,7 @@
       "_parent": {
         "$ref": "v5TBloHSnlI72cj2Xi+5"
       },
-      "name": "Proyecto 11",
+      "name": "Bovium",
       "ownedElements": [
         {
           "_type": "UMLActivity",
@@ -21755,7 +21755,7 @@
                           "top": 227,
                           "width": 219,
                           "height": 13,
-                          "text": "Llegar a la fecha de cierre"
+                          "text": "Llegar a la fecha o pagar la meta"
                         },
                         {
                           "_type": "LabelView",
@@ -21991,7 +21991,7 @@
                           "top": 497,
                           "width": 227,
                           "height": 13,
-                          "text": "Cerrar ronda como financiada"
+                          "text": "Fijar participación definitiva"
                         },
                         {
                           "_type": "LabelView",
@@ -24132,7 +24132,7 @@
                   "_parent": {
                     "$ref": "Ov9lcs0JWg6UYVBfSkFY"
                   },
-                  "name": "Llegar a la fecha de cierre"
+                  "name": "Llegar a la fecha o pagar la meta"
                 },
                 {
                   "_type": "UMLAction",
@@ -24156,7 +24156,7 @@
                   "_parent": {
                     "$ref": "Ov9lcs0JWg6UYVBfSkFY"
                   },
-                  "name": "Cerrar ronda como financiada"
+                  "name": "Fijar participación definitiva"
                 },
                 {
                   "_type": "UMLAction",
@@ -24559,7 +24559,7 @@
                           "top": 317,
                           "width": 143,
                           "height": 13,
-                          "text": "Detectar conexión"
+                          "text": "Guardar en el celular y enviar"
                         },
                         {
                           "_type": "LabelView",
@@ -24687,7 +24687,7 @@
                           "top": 407,
                           "width": 174,
                           "height": 13,
-                          "text": "Guardar en cola local"
+                          "text": "Dejar pendiente en la cola"
                         },
                         {
                           "_type": "LabelView",
@@ -24795,7 +24795,7 @@
                           "top": 497,
                           "width": 242,
                           "height": 13,
-                          "text": "Comparar con registro anterior"
+                          "text": "Revisar fecha, cabezas y medida"
                         },
                         {
                           "_type": "LabelView",
@@ -26629,7 +26629,7 @@
                   "_parent": {
                     "$ref": "zeIzO6GG0+92Mt9916HR"
                   },
-                  "name": "Detectar conexión"
+                  "name": "Guardar en el celular y enviar"
                 },
                 {
                   "_type": "UMLDecisionNode",
@@ -26645,7 +26645,7 @@
                   "_parent": {
                     "$ref": "zeIzO6GG0+92Mt9916HR"
                   },
-                  "name": "Guardar en cola local"
+                  "name": "Dejar pendiente en la cola"
                 },
                 {
                   "_type": "UMLAction",
@@ -26653,7 +26653,7 @@
                   "_parent": {
                     "$ref": "zeIzO6GG0+92Mt9916HR"
                   },
-                  "name": "Comparar con registro anterior"
+                  "name": "Revisar fecha, cabezas y medida"
                 },
                 {
                   "_type": "UMLDecisionNode",
@@ -27108,7 +27108,7 @@
                           "top": 407,
                           "width": 189,
                           "height": 13,
-                          "text": "Validar datos de compra"
+                          "text": "Validar saldo, factura y datos"
                         },
                         {
                           "_type": "LabelView",
@@ -27688,7 +27688,7 @@
                           "top": 857,
                           "width": 196,
                           "height": 13,
-                          "text": "Guardar en el expediente"
+                          "text": "Guardar e iniciar ejecución"
                         },
                         {
                           "_type": "LabelView",
@@ -29505,7 +29505,7 @@
                   "_parent": {
                     "$ref": "L3zcD/XU6HMXueOfAEr9"
                   },
-                  "name": "Validar datos de compra"
+                  "name": "Validar saldo, factura y datos"
                 },
                 {
                   "_type": "UMLDecisionNode",
@@ -29553,7 +29553,7 @@
                   "_parent": {
                     "$ref": "L3zcD/XU6HMXueOfAEr9"
                   },
-                  "name": "Guardar en el expediente"
+                  "name": "Guardar e iniciar ejecución"
                 },
                 {
                   "_type": "UMLAction",
@@ -34893,7 +34893,7 @@
                       },
                       "edgePosition": 2,
                       "width": 167,
-                      "text": "[Expediente incompleto]"
+                      "text": "[Sin eventos todavía]"
                     },
                     {
                       "_type": "EdgeLabelView",
@@ -35503,7 +35503,7 @@
               "target": {
                 "$ref": "C6op1tihhq8dWLYDZ5Mu"
               },
-              "guard": "Expediente incompleto"
+              "guard": "Sin eventos todavía"
             },
             {
               "_type": "UMLControlFlow",
@@ -36006,7 +36006,7 @@
                           "top": 227,
                           "width": 257,
                           "height": 13,
-                          "text": "Cargar factura de venta y costos"
+                          "text": "Cargar gastos y ventas"
                         },
                         {
                           "_type": "LabelView",
@@ -36114,7 +36114,7 @@
                           "top": 317,
                           "width": 219,
                           "height": 13,
-                          "text": "Validar documentos de venta"
+                          "text": "Validar que todo tenga destino"
                         },
                         {
                           "_type": "LabelView",
@@ -36586,7 +36586,7 @@
                           "top": 677,
                           "width": 181,
                           "height": 13,
-                          "text": "Devolver observaciones"
+                          "text": "Pedir corrección y recalcular"
                         },
                         {
                           "_type": "LabelView",
@@ -37897,7 +37897,7 @@
                       },
                       "edgePosition": 2,
                       "width": 167,
-                      "text": "[Falta factura o datos]"
+                      "text": "[Faltan ventas o justificar cabezas]"
                     },
                     {
                       "_type": "EdgeLabelView",
@@ -39896,7 +39896,7 @@
               "target": {
                 "$ref": "GFmE0Fq/N5ekWG4EegpR"
               },
-              "guard": "Falta factura o datos"
+              "guard": "Faltan ventas o justificar cabezas"
             },
             {
               "_type": "UMLControlFlow",
@@ -40176,7 +40176,7 @@
                   "_parent": {
                     "$ref": "7NBLRJieciGI3ATVI2n/"
                   },
-                  "name": "Cargar factura de venta y costos"
+                  "name": "Cargar gastos y ventas"
                 }
               ]
             },
@@ -40194,7 +40194,7 @@
                   "_parent": {
                     "$ref": "KD+LU3PJBi0kpIGi1DUL"
                   },
-                  "name": "Validar documentos de venta"
+                  "name": "Validar que todo tenga destino"
                 },
                 {
                   "_type": "UMLDecisionNode",
@@ -40226,7 +40226,7 @@
                   "_parent": {
                     "$ref": "KD+LU3PJBi0kpIGi1DUL"
                   },
-                  "name": "Devolver observaciones"
+                  "name": "Pedir corrección y recalcular"
                 },
                 {
                   "_type": "UMLAction",

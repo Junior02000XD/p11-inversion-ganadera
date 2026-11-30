@@ -1,0 +1,105 @@
+erDiagram
+    direction LR
+    Proyectos ||--o{ LotesGanado : "ProyectoId"
+    Documentos ||--o{ LotesGanado : "FacturaId"
+    Incidencias ||--o| ReclamosSeguro : "IncidenciaId"
+    LotesGanado ||--o{ TrasladosGanado : "LoteId"
+    Documentos ||--o{ TrasladosGanado : "GuiaDocumentoId"
+    Proyectos |o--o{ Documentos : "ProyectoId"
+    Proyectos ||--o{ AvancesProductivos : "ProyectoId"
+    Documentos ||--o{ AvancesProductivos : "FotoId"
+    Proyectos ||--o{ Incidencias : "ProyectoId"
+    Documentos ||--o{ Incidencias : "EvidenciaId"
+    Documentos |o--o{ Incidencias : "CertificadoId"
+    Proyectos {
+        uniqueidentifier Id PK
+        uniqueidentifier ProductorId FK
+        nvarchar Nombre 
+        nvarchar Estado 
+    }
+    Documentos {
+        uniqueidentifier Id PK
+        uniqueidentifier UsuarioId FK
+        nvarchar Tipo 
+        nvarchar Estado 
+        uniqueidentifier ProyectoId FK "null"
+    }
+    LotesGanado {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        date FechaCompra 
+        nvarchar Proveedor 
+        int CantidadCabezas 
+        decimal PesoPromedioKg 
+        decimal CostoTotalBs 
+        nvarchar Caravanas 
+        uniqueidentifier FacturaId FK
+        nvarchar CorreoRegistrador 
+        datetimeoffset FechaRegistro 
+    }
+    TrasladosGanado {
+        uniqueidentifier Id PK
+        uniqueidentifier LoteId FK
+        nvarchar NumeroGuia 
+        date FechaEmisionGuia 
+        date FechaVencimientoGuia 
+        nvarchar Origen 
+        nvarchar Destino 
+        date FechaSalida 
+        date FechaLlegada 
+        int CabezasEnviadas 
+        int CabezasRecibidas 
+        uniqueidentifier GuiaDocumentoId FK
+        nvarchar CorreoRegistrador 
+        datetimeoffset FechaRegistro 
+    }
+    AvancesProductivos {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        datetimeoffset FechaMedicion 
+        datetimeoffset FechaRegistro 
+        int CabezasVivas 
+        decimal PesoPromedioKg  "null"
+        decimal LitrosPorDia  "null"
+        decimal Latitud 
+        decimal Longitud 
+        uniqueidentifier FotoId FK
+        nvarchar Observaciones  "null"
+        nvarchar CorreoRegistrador 
+        nvarchar Estado 
+        nvarchar MotivoObservacion  "null"
+        nvarchar CorreoRevisor  "null"
+        datetimeoffset FechaRevision  "null"
+        nvarchar ComentarioRevision  "null"
+    }
+    Incidencias {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        nvarchar Tipo 
+        date FechaOcurrencia 
+        datetimeoffset FechaReporte 
+        int CabezasAfectadas 
+        nvarchar Descripcion 
+        decimal GastoExtraordinarioBs 
+        uniqueidentifier EvidenciaId FK
+        nvarchar CorreoRegistrador 
+        nvarchar Estado 
+        nvarchar PedidoAnalista  "null"
+        uniqueidentifier CertificadoId FK "null"
+        nvarchar Resolucion  "null"
+        nvarchar CorreoAnalista  "null"
+        datetimeoffset FechaCierre  "null"
+    }
+    ReclamosSeguro {
+        uniqueidentifier Id PK
+        uniqueidentifier IncidenciaId FK
+        nvarchar Aseguradora 
+        nvarchar NumeroPoliza 
+        decimal MontoReclamadoBs 
+        datetimeoffset FechaPresentacion 
+        nvarchar CorreoAnalista 
+        nvarchar Estado 
+        decimal MontoIndemnizadoBs  "null"
+        nvarchar Respuesta  "null"
+        datetimeoffset FechaResolucion  "null"
+    }

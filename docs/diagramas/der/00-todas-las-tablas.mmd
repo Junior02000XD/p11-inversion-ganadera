@@ -1,0 +1,147 @@
+erDiagram
+    direction LR
+    Proyectos ||--o{ Liquidaciones : "ProyectoId"
+    Proyectos ||--o{ LotesGanado : "ProyectoId"
+    Documentos ||--o{ LotesGanado : "FacturaId"
+    Proyectos ||--o{ MovimientosDinero : "ProyectoId"
+    Inversiones |o--o{ MovimientosDinero : "InversionId"
+    Proyectos ||--o| RondasFinanciamiento : "ProyectoId"
+    Proyectos ||--o{ VentasProyecto : "ProyectoId"
+    Documentos ||--o{ VentasProyecto : "FacturaId"
+    Incidencias ||--o| ReclamosSeguro : "IncidenciaId"
+    Liquidaciones ||--o{ PagosLiquidacion : "LiquidacionId"
+    Inversiones ||--o{ PagosLiquidacion : "InversionId"
+    LotesGanado ||--o{ TrasladosGanado : "LoteId"
+    Documentos ||--o{ TrasladosGanado : "GuiaDocumentoId"
+    PagosLiquidacion ||--o{ ReclamosLiquidacion : "PagoLiquidacionId"
+    AspNetUsers ||--o{ AspNetUserRoles : "UserId"
+    AspNetRoles ||--o{ AspNetUserRoles : "RoleId"
+    AspNetUsers ||--o{ CodigosOtp : "UsuarioId"
+    AspNetUsers ||--o{ Documentos : "UsuarioId"
+    Proyectos |o--o{ Documentos : "ProyectoId"
+    AspNetUsers ||--o{ HistorialVerificaciones : "UsuarioId"
+    AspNetUsers ||--o{ Proyectos : "ProductorId"
+    Proyectos ||--o{ HistorialProyectos : "ProyectoId"
+    Proyectos ||--o{ Inversiones : "ProyectoId"
+    AspNetUsers ||--o{ Inversiones : "InversionistaId"
+    Proyectos ||--o{ AvancesProductivos : "ProyectoId"
+    Documentos ||--o{ AvancesProductivos : "FotoId"
+    Proyectos ||--o{ EvaluacionesTecnicas : "ProyectoId"
+    Proyectos ||--o{ GastosProyecto : "ProyectoId"
+    Documentos ||--o{ GastosProyecto : "ComprobanteId"
+    Proyectos ||--o{ Incidencias : "ProyectoId"
+    Documentos ||--o{ Incidencias : "EvidenciaId"
+    Documentos |o--o{ Incidencias : "CertificadoId"
+    AspNetRoles {
+        uniqueidentifier Id PK
+    }
+    AspNetUserRoles {
+        uniqueidentifier UserId PK,FK
+        uniqueidentifier RoleId PK,FK
+    }
+    AspNetUsers {
+        uniqueidentifier Id PK
+        nvarchar Email 
+    }
+    AvancesProductivos {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        uniqueidentifier FotoId FK
+        nvarchar Estado 
+    }
+    CodigosOtp {
+        uniqueidentifier Id PK
+        uniqueidentifier UsuarioId FK
+    }
+    Documentos {
+        uniqueidentifier Id PK
+        uniqueidentifier UsuarioId FK
+        nvarchar Tipo 
+        nvarchar Estado 
+        uniqueidentifier ProyectoId FK
+    }
+    EvaluacionesTecnicas {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+    }
+    GastosProyecto {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        uniqueidentifier ComprobanteId FK
+    }
+    HistorialProyectos {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+    }
+    HistorialVerificaciones {
+        uniqueidentifier Id PK
+        uniqueidentifier UsuarioId FK
+    }
+    Incidencias {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        nvarchar Tipo 
+        uniqueidentifier EvidenciaId FK
+        nvarchar Estado 
+        uniqueidentifier CertificadoId FK
+    }
+    Inversiones {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        uniqueidentifier InversionistaId FK
+        nvarchar Estado 
+    }
+    Liquidaciones {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        nvarchar Estado 
+    }
+    LotesGanado {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        uniqueidentifier FacturaId FK
+    }
+    MovimientosDinero {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        uniqueidentifier InversionId FK
+        nvarchar Tipo 
+    }
+    PagosLiquidacion {
+        uniqueidentifier Id PK
+        uniqueidentifier LiquidacionId FK
+        uniqueidentifier InversionId FK
+        nvarchar Estado 
+    }
+    Proyectos {
+        uniqueidentifier Id PK
+        uniqueidentifier ProductorId FK
+        nvarchar Nombre 
+        nvarchar Estado 
+    }
+    ReclamosLiquidacion {
+        uniqueidentifier Id PK
+        uniqueidentifier PagoLiquidacionId FK
+        nvarchar Estado 
+    }
+    ReclamosSeguro {
+        uniqueidentifier Id PK
+        uniqueidentifier IncidenciaId FK
+        nvarchar Estado 
+    }
+    RondasFinanciamiento {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        nvarchar Estado 
+    }
+    TrasladosGanado {
+        uniqueidentifier Id PK
+        uniqueidentifier LoteId FK
+        uniqueidentifier GuiaDocumentoId FK
+    }
+    VentasProyecto {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        nvarchar Tipo 
+        uniqueidentifier FacturaId FK
+    }

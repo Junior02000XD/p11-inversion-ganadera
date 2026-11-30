@@ -1,0 +1,107 @@
+erDiagram
+    direction LR
+    Proyectos ||--o{ Liquidaciones : "ProyectoId"
+    Proyectos ||--o{ MovimientosDinero : "ProyectoId"
+    Inversiones |o--o{ MovimientosDinero : "InversionId"
+    Proyectos ||--o{ VentasProyecto : "ProyectoId"
+    Liquidaciones ||--o{ PagosLiquidacion : "LiquidacionId"
+    Inversiones ||--o{ PagosLiquidacion : "InversionId"
+    PagosLiquidacion ||--o{ ReclamosLiquidacion : "PagoLiquidacionId"
+    Proyectos ||--o{ Inversiones : "ProyectoId"
+    Proyectos ||--o{ GastosProyecto : "ProyectoId"
+    Proyectos {
+        uniqueidentifier Id PK
+        uniqueidentifier ProductorId FK
+        nvarchar Nombre 
+        nvarchar Estado 
+    }
+    Inversiones {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        uniqueidentifier InversionistaId FK
+        nvarchar Estado 
+    }
+    VentasProyecto {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        nvarchar Tipo 
+        date Fecha 
+        nvarchar Comprador 
+        decimal Cantidad 
+        decimal MontoBs 
+        nvarchar NumeroFactura 
+        uniqueidentifier FacturaId FK
+        nvarchar CorreoRegistrador 
+        datetimeoffset FechaRegistro 
+        datetimeoffset FechaAnulacion  "null"
+        nvarchar MotivoAnulacion  "null"
+    }
+    GastosProyecto {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        nvarchar Categoria 
+        date Fecha 
+        nvarchar Descripcion 
+        decimal MontoBs 
+        uniqueidentifier ComprobanteId FK
+        nvarchar CorreoRegistrador 
+        datetimeoffset FechaRegistro 
+        datetimeoffset FechaAnulacion  "null"
+        nvarchar MotivoAnulacion  "null"
+    }
+    Liquidaciones {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        int Version 
+        nvarchar Estado 
+        decimal CapitalAportadoBs 
+        decimal IngresosBs 
+        decimal CostosBs 
+        decimal PerdidasBs 
+        decimal ComisionBs 
+        decimal UtilidadNetaBs 
+        decimal ParteProductorBs 
+        decimal TotalInversionistasBs 
+        datetimeoffset FechaCalculo 
+        nvarchar CorreoCalculador 
+        datetimeoffset FechaAprobacion  "null"
+        nvarchar CorreoAprobador  "null"
+        datetimeoffset FechaLimiteReclamo  "null"
+        datetimeoffset FechaFirme  "null"
+        datetimeoffset FechaPago  "null"
+    }
+    PagosLiquidacion {
+        uniqueidentifier Id PK
+        uniqueidentifier LiquidacionId FK
+        uniqueidentifier InversionId FK
+        decimal CapitalBs 
+        decimal UtilidadBs 
+        nvarchar Estado 
+        datetimeoffset FechaConformidad  "null"
+        nvarchar Banco  "null"
+        nvarchar NumeroCuenta  "null"
+        nvarchar MotivoFallo  "null"
+        nvarchar ReferenciaPago  "null"
+        nvarchar CodigoConstancia  "null"
+        datetimeoffset FechaPago  "null"
+    }
+    ReclamosLiquidacion {
+        uniqueidentifier Id PK
+        uniqueidentifier PagoLiquidacionId FK
+        nvarchar Motivo 
+        datetimeoffset FechaReclamo 
+        nvarchar Estado 
+        nvarchar Respuesta  "null"
+        nvarchar CorreoAnalista  "null"
+        datetimeoffset FechaRespuesta  "null"
+    }
+    MovimientosDinero {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        uniqueidentifier InversionId FK "null"
+        nvarchar Tipo 
+        decimal MontoBs 
+        datetimeoffset Fecha 
+        nvarchar Descripcion 
+        nvarchar Referencia  "null"
+    }

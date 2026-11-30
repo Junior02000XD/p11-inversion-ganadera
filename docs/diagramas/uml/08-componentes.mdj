@@ -17,8 +17,8 @@
           "_parent": {
             "$ref": "AAAAAaAABTl/MVU="
           },
-          "name": "App Android",
-          "stereotype": "Java + Retrofit + Room"
+          "name": "App instalable (PWA)",
+          "stereotype": "React + service worker"
         },
         {
           "_type": "UMLComponent",
@@ -464,7 +464,7 @@
           "_parent": {
             "$ref": "AAAAAaAABTl/MVU="
           },
-          "name": "Diagrama de Componentes - Proyecto 11",
+          "name": "Diagrama de Componentes - Bovium",
           "defaultDiagram": true,
           "ownedViews": [
             {
@@ -505,7 +505,7 @@
                       },
                       "font": "Arial;13;1",
                       "parentStyle": false,
-                      "text": "App Android",
+                      "text": "App instalable (PWA)",
                       "horizontalAlignment": 2,
                       "verticalAlignment": 5
                     }

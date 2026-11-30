@@ -1,7 +1,7 @@
 {
   "_type": "Project",
   "_id": "SoDTi/ni4PaFgIZi/JCU",
-  "name": "Proyecto 11 - Despliegue",
+  "name": "Bovium - Despliegue",
   "documentVersion": 1,
   "ownedElements": [
     {
@@ -67,7 +67,7 @@
                       "top": 90,
                       "height": 13,
                       "width": 320,
-                      "text": "Teléfono Android"
+                      "text": "Teléfono (Android 10+)"
                     },
                     {
                       "_type": "LabelView",
@@ -1951,7 +1951,7 @@
                       "top": 145,
                       "height": 13,
                       "width": 270,
-                      "text": "Aplicación móvil Android"
+                      "text": "App instalable (PWA)"
                     },
                     {
                       "_type": "LabelView",
@@ -5673,7 +5673,7 @@
           "_parent": {
             "$ref": "yogO2tD6mfilCsUC9uD6"
           },
-          "name": "Teléfono Android",
+          "name": "Teléfono (Android 10+)",
           "stereotype": "device",
           "ownedElements": [
             {
@@ -6000,8 +6000,8 @@
           "_parent": {
             "$ref": "yogO2tD6mfilCsUC9uD6"
           },
-          "name": "Aplicación móvil Android",
-          "stereotype": "Java",
+          "name": "App instalable (PWA)",
+          "stereotype": "React + service worker",
           "ownedElements": []
         },
         {
@@ -6011,7 +6011,7 @@
             "$ref": "yogO2tD6mfilCsUC9uD6"
           },
           "name": "Cola local de captura sin conexión",
-          "stereotype": "Room + WorkManager",
+          "stereotype": "IndexedDB + service worker",
           "ownedElements": []
         },
         {

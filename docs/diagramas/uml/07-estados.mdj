@@ -6701,7 +6701,7 @@
                       "parentStyle": false,
                       "left": 1763,
                       "top": 218,
-                      "width": 261.92333984375,
+                      "width": 343.2,
                       "height": 13,
                       "alpha": -4.71238898038469,
                       "distance": 166.8,
@@ -6709,7 +6709,7 @@
                         "$ref": "5Gr/ArlOhLu9KRRF"
                       },
                       "edgePosition": 1,
-                      "text": "Fecha de cierre [< mínimo] / devolver aportes"
+                      "text": "Cerrar ronda [recaudado < mínimo] / devolver aportes"
                     }
                   ],
                   "font": "Arial;13;0",
@@ -6799,7 +6799,7 @@
                       "parentStyle": false,
                       "left": 1929,
                       "top": 98,
-                      "width": 154.52099609375,
+                      "width": 376.2,
                       "height": 13,
                       "alpha": -4.71238898038469,
                       "distance": 14,
@@ -6807,7 +6807,7 @@
                         "$ref": "XRyGmmkZCYjc3N11"
                       },
                       "edgePosition": 1,
-                      "text": "Fecha de cierre [≥ mínimo]"
+                      "text": "Cerrar ronda [recaudado ≥ mínimo] / fijar participaciones"
                     }
                   ],
                   "font": "Arial;13;0",
@@ -6897,7 +6897,7 @@
                       "parentStyle": false,
                       "left": 2934,
                       "top": 218,
-                      "width": 187.87158203125,
+                      "width": 396.0,
                       "height": 13,
                       "alpha": -4.71238898038469,
                       "distance": 180.2,
@@ -6905,7 +6905,7 @@
                         "$ref": "86SGBbDSNSfeKzE4"
                       },
                       "edgePosition": 1,
-                      "text": "Cargar factura de venta y costos"
+                      "text": "Cerrar ciclo [todo vendido o justificado] / entregar cuentas"
                     }
                   ],
                   "font": "Arial;13;0",
@@ -7288,7 +7288,7 @@
                       "parentStyle": false,
                       "left": 2464,
                       "top": 98,
-                      "width": 205.94970703125,
+                      "width": 396.0,
                       "height": 13,
                       "alpha": -4.71238898038469,
                       "distance": 14,
@@ -7296,7 +7296,7 @@
                         "$ref": "1QkR5V8+nb1D2OZj"
                       },
                       "edgePosition": 1,
-                      "text": "Registrar traslado [ganado recibido]"
+                      "text": "Iniciar ejecución [todo el ganado recibido con GMA] / avisar"
                     }
                   ],
                   "font": "Arial;13;0",
@@ -7320,20 +7320,200 @@
                   }
                 },
                 {
-                  "_type": "UMLNoteView",
-                  "_id": "+UER+XE5+kJ78CjN",
+                  "_type": "UMLTransitionView",
+                  "_id": "RHfG4ETrZlnZQrD8",
                   "_parent": {
                     "$ref": "AAAAAaAABEZ/MVU="
                   },
+                  "model": {
+                    "$ref": "/mPAwiTtniOtB4WV"
+                  },
+                  "subViews": [
+                    {
+                      "_type": "EdgeLabelView",
+                      "_id": "hCmoTA6AIBewjMS5",
+                      "_parent": {
+                        "$ref": "RHfG4ETrZlnZQrD8"
+                      },
+                      "model": {
+                        "$ref": "/mPAwiTtniOtB4WV"
+                      },
+                      "visible": null,
+                      "font": "Arial;13;0",
+                      "parentStyle": false,
+                      "left": 2340,
+                      "top": 214,
+                      "height": 13,
+                      "alpha": 1.5707963267948966,
+                      "distance": 30,
+                      "hostEdge": {
+                        "$ref": "RHfG4ETrZlnZQrD8"
+                      },
+                      "edgePosition": 1
+                    },
+                    {
+                      "_type": "EdgeLabelView",
+                      "_id": "MIbxqQE/ydbcE028",
+                      "_parent": {
+                        "$ref": "RHfG4ETrZlnZQrD8"
+                      },
+                      "model": {
+                        "$ref": "/mPAwiTtniOtB4WV"
+                      },
+                      "visible": false,
+                      "font": "Arial;13;0",
+                      "parentStyle": false,
+                      "left": 2340,
+                      "top": 259,
+                      "height": 13,
+                      "alpha": -1.5707963267948966,
+                      "distance": 15,
+                      "hostEdge": {
+                        "$ref": "RHfG4ETrZlnZQrD8"
+                      },
+                      "edgePosition": 1
+                    },
+                    {
+                      "_type": "EdgeLabelView",
+                      "_id": "bVQ8qAVcLd8jYJaj",
+                      "_parent": {
+                        "$ref": "RHfG4ETrZlnZQrD8"
+                      },
+                      "model": {
+                        "$ref": "/mPAwiTtniOtB4WV"
+                      },
+                      "font": "Arial;13;0",
+                      "parentStyle": false,
+                      "left": 2340,
+                      "top": 265,
+                      "width": 316.79999999999995,
+                      "height": 13,
+                      "alpha": -1.5707963267948966,
+                      "distance": 12.5,
+                      "hostEdge": {
+                        "$ref": "RHfG4ETrZlnZQrD8"
+                      },
+                      "edgePosition": 1,
+                      "text": "Devolver cuentas [observadas] / pedir corrección"
+                    }
+                  ],
                   "font": "Arial;13;0",
                   "parentStyle": false,
-                  "lineColor": "#111111",
-                  "fillColor": "#ffffff",
-                  "left": 68,
-                  "top": 440,
-                  "width": 520,
-                  "height": 64,
-                  "text": "Implementado en el código (Sprints 1-2, patrón State: EstadoFicha):\nBorrador, En revisión técnica, Rechazado y En financiamiento.\nLos demás estados llegan con los Sprints 2 y 3."
+                  "head": {
+                    "$ref": "oXsajob8U9EkXMeR"
+                  },
+                  "tail": {
+                    "$ref": "HcCZLfiapSb7p0yA"
+                  },
+                  "lineStyle": 1,
+                  "points": "2760:333;2690:333;2690:130;2760:130",
+                  "nameLabel": {
+                    "$ref": "bVQ8qAVcLd8jYJaj"
+                  },
+                  "stereotypeLabel": {
+                    "$ref": "hCmoTA6AIBewjMS5"
+                  },
+                  "propertyLabel": {
+                    "$ref": "MIbxqQE/ydbcE028"
+                  }
+                },
+                {
+                  "_type": "UMLTransitionView",
+                  "_id": "mA5s5tnCcb5lJC2m",
+                  "_parent": {
+                    "$ref": "AAAAAaAABEZ/MVU="
+                  },
+                  "model": {
+                    "$ref": "4cTiTx3nX+JWMmMA"
+                  },
+                  "subViews": [
+                    {
+                      "_type": "EdgeLabelView",
+                      "_id": "zbr52UDIGTyrPKdX",
+                      "_parent": {
+                        "$ref": "mA5s5tnCcb5lJC2m"
+                      },
+                      "model": {
+                        "$ref": "4cTiTx3nX+JWMmMA"
+                      },
+                      "visible": null,
+                      "font": "Arial;13;0",
+                      "parentStyle": false,
+                      "left": 3505,
+                      "top": 449,
+                      "height": 13,
+                      "alpha": 1.5707963267948966,
+                      "distance": 30,
+                      "hostEdge": {
+                        "$ref": "mA5s5tnCcb5lJC2m"
+                      },
+                      "edgePosition": 1
+                    },
+                    {
+                      "_type": "EdgeLabelView",
+                      "_id": "e7Sm9X1cG6H1N/Hn",
+                      "_parent": {
+                        "$ref": "mA5s5tnCcb5lJC2m"
+                      },
+                      "model": {
+                        "$ref": "4cTiTx3nX+JWMmMA"
+                      },
+                      "visible": false,
+                      "font": "Arial;13;0",
+                      "parentStyle": false,
+                      "left": 3505,
+                      "top": 494,
+                      "height": 13,
+                      "alpha": -1.5707963267948966,
+                      "distance": 15,
+                      "hostEdge": {
+                        "$ref": "mA5s5tnCcb5lJC2m"
+                      },
+                      "edgePosition": 1
+                    },
+                    {
+                      "_type": "EdgeLabelView",
+                      "_id": "4ku8/eKhqGARutJD",
+                      "_parent": {
+                        "$ref": "mA5s5tnCcb5lJC2m"
+                      },
+                      "model": {
+                        "$ref": "4cTiTx3nX+JWMmMA"
+                      },
+                      "font": "Arial;13;0",
+                      "parentStyle": false,
+                      "left": 3505,
+                      "top": 500,
+                      "width": 349.79999999999995,
+                      "height": 13,
+                      "alpha": -1.5707963267948966,
+                      "distance": 12.5,
+                      "hostEdge": {
+                        "$ref": "mA5s5tnCcb5lJC2m"
+                      },
+                      "edgePosition": 1,
+                      "text": "Devolver cuentas [reclamo procedente] / nueva versión"
+                    }
+                  ],
+                  "font": "Arial;13;0",
+                  "parentStyle": false,
+                  "head": {
+                    "$ref": "oXsajob8U9EkXMeR"
+                  },
+                  "tail": {
+                    "$ref": "1NChpUQgV//mtyAC"
+                  },
+                  "lineStyle": 1,
+                  "points": "2935:548;3355:548;3355:118;2935:118",
+                  "nameLabel": {
+                    "$ref": "4ku8/eKhqGARutJD"
+                  },
+                  "stereotypeLabel": {
+                    "$ref": "zbr52UDIGTyrPKdX"
+                  },
+                  "propertyLabel": {
+                    "$ref": "e7Sm9X1cG6H1N/Hn"
+                  }
                 }
               ]
             }
@@ -7611,7 +7791,7 @@
                   "target": {
                     "$ref": "AAAAAaAABFl/MVU="
                   },
-                  "guard": "< mínimo",
+                  "guard": "recaudado < mínimo",
                   "triggers": [
                     {
                       "_type": "UMLEvent",
@@ -7619,7 +7799,7 @@
                       "_parent": {
                         "$ref": "AAAAAaAABIZ/MVU="
                       },
-                      "name": "Fecha de cierre",
+                      "name": "Cerrar ronda",
                       "kind": "signal"
                     }
                   ],
@@ -7646,7 +7826,7 @@
                   "target": {
                     "$ref": "SoDTi/ni4PaFgIZi"
                   },
-                  "guard": "≥ mínimo",
+                  "guard": "recaudado ≥ mínimo",
                   "triggers": [
                     {
                       "_type": "UMLEvent",
@@ -7654,8 +7834,18 @@
                       "_parent": {
                         "$ref": "AAAAAaAABIt/MVU="
                       },
-                      "name": "Fecha de cierre",
+                      "name": "Cerrar ronda",
                       "kind": "signal"
+                    }
+                  ],
+                  "effects": [
+                    {
+                      "_type": "UMLOpaqueBehavior",
+                      "_id": "N3N3nwLJXPY7GYwG",
+                      "_parent": {
+                        "$ref": "AAAAAaAABIt/MVU="
+                      },
+                      "name": "fijar participaciones"
                     }
                   ]
                 },
@@ -7678,10 +7868,21 @@
                       "_parent": {
                         "$ref": "AAAAAaAABJB/MVU="
                       },
-                      "name": "Cargar factura de venta y costos",
+                      "name": "Cerrar ciclo",
                       "kind": "signal"
                     }
-                  ]
+                  ],
+                  "effects": [
+                    {
+                      "_type": "UMLOpaqueBehavior",
+                      "_id": "zG2AEi54eTO+5EZl",
+                      "_parent": {
+                        "$ref": "AAAAAaAABJB/MVU="
+                      },
+                      "name": "entregar cuentas"
+                    }
+                  ],
+                  "guard": "todo vendido o justificado"
                 },
                 {
                   "_type": "UMLTransition",
@@ -7776,7 +7977,7 @@
                   "target": {
                     "$ref": "AAAAAaAABF1/MVU="
                   },
-                  "guard": "ganado recibido",
+                  "guard": "todo el ganado recibido con GMA",
                   "triggers": [
                     {
                       "_type": "UMLEvent",
@@ -7784,8 +7985,88 @@
                       "_parent": {
                         "$ref": "lvyQlMqIDtrQ+pn4"
                       },
-                      "name": "Registrar traslado",
+                      "name": "Iniciar ejecución",
                       "kind": "signal"
+                    }
+                  ],
+                  "effects": [
+                    {
+                      "_type": "UMLOpaqueBehavior",
+                      "_id": "mAlqlJML3oNO5T+S",
+                      "_parent": {
+                        "$ref": "lvyQlMqIDtrQ+pn4"
+                      },
+                      "name": "avisar"
+                    }
+                  ]
+                },
+                {
+                  "_type": "UMLTransition",
+                  "_id": "/mPAwiTtniOtB4WV",
+                  "_parent": {
+                    "$ref": "AAAAAaAABEV/MVU="
+                  },
+                  "source": {
+                    "$ref": "AAAAAaAABGF/MVU="
+                  },
+                  "target": {
+                    "$ref": "AAAAAaAABF1/MVU="
+                  },
+                  "guard": "observadas",
+                  "triggers": [
+                    {
+                      "_type": "UMLEvent",
+                      "_id": "TwZo9/WNmg7DPRFV",
+                      "_parent": {
+                        "$ref": "/mPAwiTtniOtB4WV"
+                      },
+                      "name": "Devolver cuentas",
+                      "kind": "signal"
+                    }
+                  ],
+                  "effects": [
+                    {
+                      "_type": "UMLOpaqueBehavior",
+                      "_id": "FqTbzfxw6aytrV4r",
+                      "_parent": {
+                        "$ref": "/mPAwiTtniOtB4WV"
+                      },
+                      "name": "pedir corrección"
+                    }
+                  ]
+                },
+                {
+                  "_type": "UMLTransition",
+                  "_id": "4cTiTx3nX+JWMmMA",
+                  "_parent": {
+                    "$ref": "AAAAAaAABEV/MVU="
+                  },
+                  "source": {
+                    "$ref": "AAAAAaAABGV/MVU="
+                  },
+                  "target": {
+                    "$ref": "AAAAAaAABF1/MVU="
+                  },
+                  "guard": "reclamo procedente",
+                  "triggers": [
+                    {
+                      "_type": "UMLEvent",
+                      "_id": "GIGZqZ8ExjSKjkIZ",
+                      "_parent": {
+                        "$ref": "4cTiTx3nX+JWMmMA"
+                      },
+                      "name": "Devolver cuentas",
+                      "kind": "signal"
+                    }
+                  ],
+                  "effects": [
+                    {
+                      "_type": "UMLOpaqueBehavior",
+                      "_id": "wTTwEt2kus9keVbW",
+                      "_parent": {
+                        "$ref": "4cTiTx3nX+JWMmMA"
+                      },
+                      "name": "nueva versión"
                     }
                   ]
                 }
@@ -8864,7 +9145,7 @@
                           "top": 312,
                           "width": 166,
                           "height": 13,
-                          "text": "Aportes devueltos"
+                          "text": "Devuelta"
                         },
                         {
                           "_type": "LabelView",
@@ -10752,22 +11033,6 @@
                   "propertyLabel": {
                     "$ref": "sSm6SAwyWITeZYHH"
                   }
-                },
-                {
-                  "_type": "UMLNoteView",
-                  "_id": "oMqheqhAOWc8MsO8",
-                  "_parent": {
-                    "$ref": "AAAAAaAABKN/MVU="
-                  },
-                  "font": "Arial;13;0",
-                  "parentStyle": false,
-                  "lineColor": "#111111",
-                  "fillColor": "#ffffff",
-                  "left": 1900,
-                  "top": 330,
-                  "width": 470,
-                  "height": 64,
-                  "text": "Estados del código (enum EstadoInversion, Inversion.cs):\nReservada, Firmada, Pagada, Vencida y Rechazada.\nAportes devueltos y Liquidada llegan con el Sprint 3."
                 }
               ]
             }
@@ -10827,7 +11092,7 @@
                   "_parent": {
                     "$ref": "AAAAAaAABKJ/MVU="
                   },
-                  "name": "Aportes devueltos"
+                  "name": "Devuelta"
                 },
                 {
                   "_type": "UMLState",
@@ -11820,7 +12085,7 @@
                           "top": 312,
                           "width": 166,
                           "height": 13,
-                          "text": "En reclamo"
+                          "text": "EnReclamo"
                         },
                         {
                           "_type": "LabelView",
@@ -12052,7 +12317,7 @@
                           "top": 97,
                           "width": 166,
                           "height": 13,
-                          "text": "Pagando"
+                          "text": "Firme"
                         },
                         {
                           "_type": "LabelView",
@@ -12886,7 +13151,7 @@
                       "parentStyle": false,
                       "left": 810,
                       "top": 98,
-                      "width": 153.21337890625,
+                      "width": 283.8,
                       "height": 13,
                       "alpha": -4.71238898038469,
                       "distance": 14,
@@ -12894,7 +13159,7 @@
                         "$ref": "EHwPNcTS3vj7uZlj"
                       },
                       "edgePosition": 1,
-                      "text": "Aprobar [analista aprueba]"
+                      "text": "Aprobar [OTP válido] / avisar y abrir plazo"
                     }
                   ],
                   "font": "Arial;13;0",
@@ -12984,7 +13249,7 @@
                       "parentStyle": false,
                       "left": 1204,
                       "top": 218,
-                      "width": 224.70703125,
+                      "width": 283.8,
                       "height": 13,
                       "alpha": -4.71238898038469,
                       "distance": 150,
@@ -12992,7 +13257,7 @@
                         "$ref": "xrrsXXj2exvBXkG/"
                       },
                       "edgePosition": 1,
-                      "text": "Registrar reclamo / devolver al analista"
+                      "text": "Registrar reclamo [en plazo] / frenar pagos"
                     }
                   ],
                   "font": "Arial;13;0",
@@ -13082,7 +13347,7 @@
                       "parentStyle": false,
                       "left": 618,
                       "top": 234,
-                      "width": 155.34619140625,
+                      "width": 290.4,
                       "height": 13,
                       "alpha": -0.7532471567966783,
                       "distance": 128.17496522398324,
@@ -13090,7 +13355,7 @@
                         "$ref": "tpibjwClIbb5Dkx0"
                       },
                       "edgePosition": 1,
-                      "text": "Recalcular / analista revisa"
+                      "text": "Reclamo procedente / reemplazar y recalcular"
                     }
                   ],
                   "font": "Arial;13;0",
@@ -13180,7 +13445,7 @@
                       "parentStyle": false,
                       "left": 1314,
                       "top": 98,
-                      "width": 265.14794921875,
+                      "width": 349.79999999999995,
                       "height": 13,
                       "alpha": -4.71238898038469,
                       "distance": 14,
@@ -13188,7 +13453,7 @@
                         "$ref": "nFSqWgsB31+LhzyL"
                       },
                       "edgePosition": 1,
-                      "text": "Registrar conformidad [OTP válido] / transferir"
+                      "text": "Todos conformes o fin de plazo [sin reclamos] / pagar"
                     }
                   ],
                   "font": "Arial;13;0",
@@ -13278,7 +13543,7 @@
                       "parentStyle": false,
                       "left": 1890,
                       "top": 98,
-                      "width": 232.171875,
+                      "width": 231.0,
                       "height": 13,
                       "alpha": -4.71238898038469,
                       "distance": 14,
@@ -13286,7 +13551,7 @@
                         "$ref": "UVeiXLLX8ODa33J6"
                       },
                       "edgePosition": 1,
-                      "text": "Transferencia exitosa / emitir constancia"
+                      "text": "Cobraron todos / emitir constancias"
                     }
                   ],
                   "font": "Arial;13;0",
@@ -13376,7 +13641,7 @@
                       "parentStyle": false,
                       "left": 1593,
                       "top": 218,
-                      "width": 116.57470703125,
+                      "width": 198.0,
                       "height": 13,
                       "alpha": -1.583218072957739,
                       "distance": 66.287353515625,
@@ -13384,7 +13649,7 @@
                         "$ref": "UpLAJW8f7LGDRVxC"
                       },
                       "edgePosition": 1,
-                      "text": "Transferencia fallida"
+                      "text": "Transferencia fallida / avisar"
                     }
                   ],
                   "font": "Arial;13;0",
@@ -13474,7 +13739,7 @@
                       "parentStyle": false,
                       "left": 1744,
                       "top": 218,
-                      "width": 166.92431640625,
+                      "width": 277.2,
                       "height": 13,
                       "alpha": -1.5580581368312592,
                       "distance": 91.462158203125,
@@ -13482,7 +13747,7 @@
                         "$ref": "dPkgP8sJsaj5PK5X"
                       },
                       "edgePosition": 1,
-                      "text": "Reintentar [datos corregidos]"
+                      "text": "Reintentar [cuenta corregida] / transferir"
                     }
                   ],
                   "font": "Arial;13;0",
@@ -13601,6 +13866,104 @@
                   "propertyLabel": {
                     "$ref": "AAAAAAGhX/EMTON4HwI="
                   }
+                },
+                {
+                  "_type": "UMLTransitionView",
+                  "_id": "fBwZzaMvipaGWwq0",
+                  "_parent": {
+                    "$ref": "AAAAAaAABPJ/MVU="
+                  },
+                  "model": {
+                    "$ref": "JPJ5WHJ9ksoojLkX"
+                  },
+                  "subViews": [
+                    {
+                      "_type": "EdgeLabelView",
+                      "_id": "45ZZ2ZGdnk/If1lG",
+                      "_parent": {
+                        "$ref": "fBwZzaMvipaGWwq0"
+                      },
+                      "model": {
+                        "$ref": "JPJ5WHJ9ksoojLkX"
+                      },
+                      "visible": null,
+                      "font": "Arial;13;0",
+                      "parentStyle": false,
+                      "left": 907,
+                      "top": 255,
+                      "height": 13,
+                      "alpha": 1.5707963267948966,
+                      "distance": 30,
+                      "hostEdge": {
+                        "$ref": "fBwZzaMvipaGWwq0"
+                      },
+                      "edgePosition": 1
+                    },
+                    {
+                      "_type": "EdgeLabelView",
+                      "_id": "EEy8kM+1UiHScdT9",
+                      "_parent": {
+                        "$ref": "fBwZzaMvipaGWwq0"
+                      },
+                      "model": {
+                        "$ref": "JPJ5WHJ9ksoojLkX"
+                      },
+                      "visible": false,
+                      "font": "Arial;13;0",
+                      "parentStyle": false,
+                      "left": 907,
+                      "top": 256,
+                      "height": 13,
+                      "alpha": -1.5707963267948966,
+                      "distance": 15,
+                      "hostEdge": {
+                        "$ref": "fBwZzaMvipaGWwq0"
+                      },
+                      "edgePosition": 1
+                    },
+                    {
+                      "_type": "EdgeLabelView",
+                      "_id": "PwxXERzC3J9EWRb7",
+                      "_parent": {
+                        "$ref": "fBwZzaMvipaGWwq0"
+                      },
+                      "model": {
+                        "$ref": "JPJ5WHJ9ksoojLkX"
+                      },
+                      "font": "Arial;13;0",
+                      "parentStyle": false,
+                      "left": 907,
+                      "top": 255,
+                      "width": 145.2,
+                      "height": 13,
+                      "alpha": -4.71238898038469,
+                      "distance": 150,
+                      "hostEdge": {
+                        "$ref": "fBwZzaMvipaGWwq0"
+                      },
+                      "edgePosition": 1,
+                      "text": "No procede / responder"
+                    }
+                  ],
+                  "font": "Arial;13;0",
+                  "parentStyle": false,
+                  "head": {
+                    "$ref": "jFlNxfB4Z/0TOsZd"
+                  },
+                  "tail": {
+                    "$ref": "w0P1wICOXX4QYEsE"
+                  },
+                  "lineStyle": 1,
+                  "points": "1147:305;1117:265;1117:186;1147:146",
+                  "nameLabel": {
+                    "$ref": "PwxXERzC3J9EWRb7"
+                  },
+                  "stereotypeLabel": {
+                    "$ref": "45ZZ2ZGdnk/If1lG"
+                  },
+                  "propertyLabel": {
+                    "$ref": "EEy8kM+1UiHScdT9"
+                  }
                 }
               ]
             }
@@ -13644,7 +14007,7 @@
                   "_parent": {
                     "$ref": "AAAAAaAABPF/MVU="
                   },
-                  "name": "En reclamo"
+                  "name": "EnReclamo"
                 },
                 {
                   "_type": "UMLState",
@@ -13652,7 +14015,7 @@
                   "_parent": {
                     "$ref": "AAAAAaAABPF/MVU="
                   },
-                  "name": "Pagando"
+                  "name": "Firme"
                 },
                 {
                   "_type": "UMLState",
@@ -13726,7 +14089,7 @@
                   "target": {
                     "$ref": "AAAAAaAABPl/MVU="
                   },
-                  "guard": "analista aprueba",
+                  "guard": "OTP válido",
                   "triggers": [
                     {
                       "_type": "UMLEvent",
@@ -13736,6 +14099,16 @@
                       },
                       "name": "Aprobar",
                       "kind": "signal"
+                    }
+                  ],
+                  "effects": [
+                    {
+                      "_type": "UMLOpaqueBehavior",
+                      "_id": "FDZF9z8AATc4MTkz",
+                      "_parent": {
+                        "$ref": "AAAAAaAABRR/MVU="
+                      },
+                      "name": "avisar y abrir plazo"
                     }
                   ]
                 },
@@ -13769,9 +14142,10 @@
                       "_parent": {
                         "$ref": "AAAAAaAABRh/MVU="
                       },
-                      "name": "devolver al analista"
+                      "name": "frenar pagos"
                     }
-                  ]
+                  ],
+                  "guard": "en plazo"
                 },
                 {
                   "_type": "UMLTransition",
@@ -13792,7 +14166,7 @@
                       "_parent": {
                         "$ref": "AAAAAaAABR1/MVU="
                       },
-                      "name": "Recalcular",
+                      "name": "Reclamo procedente",
                       "kind": "signal"
                     }
                   ],
@@ -13803,9 +14177,10 @@
                       "_parent": {
                         "$ref": "AAAAAaAABR1/MVU="
                       },
-                      "name": "analista revisa"
+                      "name": "reemplazar y recalcular"
                     }
-                  ]
+                  ],
+                  "guard": ""
                 },
                 {
                   "_type": "UMLTransition",
@@ -13819,7 +14194,7 @@
                   "target": {
                     "$ref": "AAAAAaAABQF/MVU="
                   },
-                  "guard": "OTP válido",
+                  "guard": "sin reclamos",
                   "triggers": [
                     {
                       "_type": "UMLEvent",
@@ -13827,7 +14202,7 @@
                       "_parent": {
                         "$ref": "AAAAAaAABSJ/MVU="
                       },
-                      "name": "Registrar conformidad",
+                      "name": "Todos conformes o fin de plazo",
                       "kind": "signal"
                     }
                   ],
@@ -13838,7 +14213,7 @@
                       "_parent": {
                         "$ref": "AAAAAaAABSJ/MVU="
                       },
-                      "name": "transferir"
+                      "name": "pagar"
                     }
                   ]
                 },
@@ -13861,7 +14236,7 @@
                       "_parent": {
                         "$ref": "AAAAAaAABSd/MVU="
                       },
-                      "name": "Transferencia exitosa",
+                      "name": "Cobraron todos",
                       "kind": "signal"
                     }
                   ],
@@ -13872,9 +14247,10 @@
                       "_parent": {
                         "$ref": "AAAAAaAABSd/MVU="
                       },
-                      "name": "emitir constancia"
+                      "name": "emitir constancias"
                     }
-                  ]
+                  ],
+                  "guard": ""
                 },
                 {
                   "_type": "UMLTransition",
@@ -13898,7 +14274,18 @@
                       "name": "Transferencia fallida",
                       "kind": "signal"
                     }
-                  ]
+                  ],
+                  "effects": [
+                    {
+                      "_type": "UMLOpaqueBehavior",
+                      "_id": "/9ZayHUKyFPSILoz",
+                      "_parent": {
+                        "$ref": "AAAAAaAABSx/MVU="
+                      },
+                      "name": "avisar"
+                    }
+                  ],
+                  "guard": ""
                 },
                 {
                   "_type": "UMLTransition",
@@ -13912,7 +14299,7 @@
                   "target": {
                     "$ref": "AAAAAaAABQF/MVU="
                   },
-                  "guard": "datos corregidos",
+                  "guard": "cuenta corregida",
                   "triggers": [
                     {
                       "_type": "UMLEvent",
@@ -13922,6 +14309,16 @@
                       },
                       "name": "Reintentar",
                       "kind": "signal"
+                    }
+                  ],
+                  "effects": [
+                    {
+                      "_type": "UMLOpaqueBehavior",
+                      "_id": "rB63L0KAzBAXVqXb",
+                      "_parent": {
+                        "$ref": "AAAAAaAABTF/MVU="
+                      },
+                      "name": "transferir"
                     }
                   ]
                 },
@@ -13937,6 +14334,41 @@
                   "target": {
                     "$ref": "AAAAAaAABQ1/MVU="
                   }
+                },
+                {
+                  "_type": "UMLTransition",
+                  "_id": "JPJ5WHJ9ksoojLkX",
+                  "_parent": {
+                    "$ref": "AAAAAaAABPF/MVU="
+                  },
+                  "source": {
+                    "$ref": "AAAAAaAABP1/MVU="
+                  },
+                  "target": {
+                    "$ref": "AAAAAaAABPl/MVU="
+                  },
+                  "triggers": [
+                    {
+                      "_type": "UMLEvent",
+                      "_id": "W9AjQrLOVuFGzd3z",
+                      "_parent": {
+                        "$ref": "JPJ5WHJ9ksoojLkX"
+                      },
+                      "name": "No procede",
+                      "kind": "signal"
+                    }
+                  ],
+                  "effects": [
+                    {
+                      "_type": "UMLOpaqueBehavior",
+                      "_id": "MrBw30EgfsZYfE3P",
+                      "_parent": {
+                        "$ref": "JPJ5WHJ9ksoojLkX"
+                      },
+                      "name": "responder"
+                    }
+                  ],
+                  "guard": ""
                 }
               ]
             }
