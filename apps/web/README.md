@@ -37,7 +37,7 @@ Públicas: `/ingresar` (RF-02), `/registro` (RF-01) y `/verificar-cuenta` (OTP, 
 | Consultar expediente del proyecto | `/expedientes`, `/expedientes/:id` | Productor, Inversionista, Analista |
 | Consultar portafolio | `/portafolio`, `/portafolio/:id` | Inversionista |
 
-**Sin conexión (RNF-04).** La web es una PWA: `public/manifest.webmanifest` e íconos para instalarla, `public/sw.js` para abrirla sin red y `src/colaAvances.js` (IndexedDB) para guardar avances hasta reconectar. Fuera de `localhost` necesita HTTPS; en un celular por USB sirve `adb reverse tcp:5173 tcp:5173`.
+**Sin conexión (RNF-04).** La web es una PWA: `public/manifest.webmanifest` e íconos para instalarla, `public/sw.js` para abrirla sin red y `src/colaAvances.js` (IndexedDB) para guardar avances hasta reconectar. Las fotos grandes se achican antes (`src/fotos.js`). Fuera de `localhost` necesita HTTPS; en un celular por USB sirve `adb reverse tcp:5173 tcp:5173`.
 
 En los casos de uso con varios actores, `VistaPorRol` muestra la vista de cada rol, y el Administrador elige cuál con «Ver como».
 

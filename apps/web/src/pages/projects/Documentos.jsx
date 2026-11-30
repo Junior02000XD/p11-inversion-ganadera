@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { abrirArchivo, api, formatoFecha, mensajeDe } from '../../api'
 import { Aviso, Campo, Tarjeta } from '../../componentes'
+import { achicarFoto } from '../../fotos'
 import { ADMINISTRADOR } from '../../roles'
 import { useSesion } from '../../sesion'
 
@@ -93,7 +94,7 @@ export default function Documentos() {
           </Campo>
           <Campo etiqueta="Archivo" ayuda="PDF, JPG o PNG, hasta 5 MB. Se guarda cifrado.">
             <div className={`archivo${archivo ? ' archivo-cargado' : ''}`}>
-              <input type="file" accept="application/pdf,image/jpeg,image/png" required onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
+              <input type="file" accept="application/pdf,image/jpeg,image/png" required onChange={async (e) => setArchivo((await achicarFoto(e.target.files?.[0])) ?? null)} />
               <span>{archivo?.name ?? 'Elegir archivo'}</span>
             </div>
           </Campo>

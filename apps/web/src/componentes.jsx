@@ -5,6 +5,7 @@ import { casosDe, rutaInicial } from './casosDeUso'
 import { ADMINISTRADOR } from './roles'
 import { useSesion } from './sesion'
 import { abrirArchivo, api, mensajeDe } from './api'
+import { achicarFoto } from './fotos'
 
 /** Mensaje de error, de éxito o informativo. Si no hay texto, no muestra nada. */
 export function Aviso({ tipo = 'error', children }) {
@@ -135,8 +136,11 @@ export function Archivo({ texto, accept = 'image/jpeg,image/png,application/pdf'
       <input
         type="file"
         accept={accept}
-        onChange={(e) => {
-          const archivo = e.target.files?.[0]
+        onChange={async (e) => {
+          const original = e.target.files?.[0]
+          alElegir?.(undefined)
+          setNombre(original ? 'Preparando el archivo…' : '')
+          const archivo = await achicarFoto(original)
           setNombre(archivo?.name ?? '')
           alElegir?.(archivo)
         }}
