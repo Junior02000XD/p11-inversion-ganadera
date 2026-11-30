@@ -13,6 +13,7 @@ Hay dos materias con entregables distintos sobre el mismo proyecto: **Ingenierí
 | Sprint 1 | Proyecto de Sistemas 1 | MV1: login integrado, registro con OTP, verificación, roles, ficha en borrador | Vie 06/11/2026 | Hecho | [`sprints/sprint-1/`](sprints/sprint-1/) |
 | Patrones estructurales | Ing. de Software | Informe grupal, implementación y demo | Lun 09/11/2026 | Hecho | [`patrones/`](patrones/) |
 | Patrones de comportamiento | Ing. de Software | Informe grupal, implementación y demo | Vie 13/11/2026 | Hecho | [`patrones/`](patrones/) |
-| Sprint 2 | Proyecto de Sistemas 1 | MV2 | Vie 20/11/2026 | Pendiente | [`sprints/sprint-2/`](sprints/sprint-2/) |
-| Sprint 3 | Proyecto de Sistemas 1 | Flujo completo | Vie 04/12/2026 | Pendiente | [`sprints/sprint-3/`](sprints/sprint-3/) |
+| Sprint 2 | Proyecto de Sistemas 1 | MV2 | Vie 20/11/2026 | Hecho | [`sprints/sprint-2/`](sprints/sprint-2/) |
+| Proyecto Integrador Final | Ing. de Software | ERS, diseño, patrones y gestión ágil | Mié 02/12/2026 | En curso | [`entregas/proyecto-integrador/`](entregas/proyecto-integrador/) |
+| Sprint 3 | Proyecto de Sistemas 1 | Flujo completo | Vie 04/12/2026 | Código listo | [`sprints/sprint-3/`](sprints/sprint-3/) |
 | Defensa final | Proyecto de Sistemas 1 | Defensa del proyecto | Vie 11/12/2026 | Pendiente | — |

@@ -2,7 +2,7 @@
 
 **Alcance:** validación de la ficha (RF-08), evaluación y publicación de proyectos (RF-09, RF-10), catálogo (RF-11), simulador de escenarios (RF-12) e inversión. La inversión comprende el cupo y la reserva (RF-13), el contrato con OTP (RF-14), el pago QR simulado (RF-15) y la asignación de la participación (RF-16). La regla del sprint es la del Sprint 1: cada RF tiene endpoint, pantalla y prueba.
 
-La explicación completa, con capturas, flujo y reglas de cada casilla, está en la [guía de estudio](../../guia/guia-de-estudio.html) (sección 7).
+La explicación completa, con capturas, flujo y reglas de cada casilla, está en la [guía de estudio](../../guia/guia-de-estudio.html) (sección 9).
 
 ## Requerimientos → implementación → prueba
 
@@ -15,9 +15,9 @@ La explicación completa, con capturas, flujo y reglas de cada casilla, está en
 | RF-12 | Se muestran tres resultados y la advertencia de que no son garantizados. El inversionista puede mover los supuestos. | `POST /api/catalogo/{id}/simulacion` (Prototype) | `/catalogo/:id` | `CatalogoTests`, `PrototypeTests` |
 | RF-13 | Sin cupo o bajo el mínimo: se rechaza mostrando el cupo disponible. Válido: se reserva y vence a los 30 min. | `POST /api/inversiones` (400 bajo el mínimo, 409 sin cupo) | `/inversiones`, `/inversiones/nueva/:proyectoId` | `InversionesTests` |
 | RF-14 | Sin aceptación no se habilita el pago; la evidencia no puede borrarse. | `GET /api/inversiones/{id}/contrato`, `POST …/contrato/codigo`, `POST …/contrato/firmar` | `/inversiones/:id/contrato` | `InversionesTests` |
-| RF-15 | Confirmado: sigue la asignación. Rechazado o vencido: cupo liberado y aviso enviado. | `POST /api/inversiones/{id}/pago`, `POST …/pago/confirmar`; servicio `VencimientoReservas` | `/inversiones/:id/pago` | `InversionesTests` |
+| RF-15 | Confirmado: sigue la asignación. Rechazado o vencido: cupo liberado y aviso enviado. | `POST /api/inversiones/{id}/pago`, `POST …/pago/confirmar`; servicio de fondo (`RevisionPeriodica`) | `/inversiones/:id/pago` | `InversionesTests` |
 | RF-16 | Tras un pago confirmado la participación aparece en el portafolio con su constancia. | `GET /api/portafolio`, `GET /api/portafolio/{id}/constancia` | `/portafolio`, `/portafolio/:id` | `InversionesTests` |
-| RNF-06 | Ninguna pantalla muestra «garantizada» ni porcentajes sin advertencia. | `ConfiguracionEscenario.Advertencia` en cada simulación; cláusula 4 de `ContratoInversion.cs` | `/catalogo/:id` (simulador), `/inversiones/:id/contrato`, `/portafolio/:id` | `CatalogoTests` (`El_simulador_devuelve_tres_escenarios_con_sus_supuestos_y_la_advertencia`) |
+| RNF-06 | Ninguna pantalla muestra «garantizada» ni porcentajes sin advertencia. | `ConfiguracionEscenario.Advertencia` en cada simulación; cláusula 4 de `PlantillaContrato.cs` | `/catalogo/:id` (simulador), `/inversiones/:id/contrato`, `/portafolio/:id` | `CatalogoTests` (`El_simulador_devuelve_tres_escenarios_con_sus_supuestos_y_la_advertencia`) |
 
 Resultado: `dotnet test` → **112 pruebas, 0 fallas**: 87 antes del sprint, 13 del CRUD (Sergio, Web 3) y 12 del Sprint 2. `npm run build` sin errores. Con la revisión del 24/11 son **115**, y con las [correcciones de la defensa](correcciones-defensa.md) del 25/11, **121**.
 
@@ -51,7 +51,7 @@ Las 33 capturas del recorrido completo (Sprints 1 y 2, con la API y SQL Server r
 
 ## Fuera del Sprint 2
 
-- Cierre de la ronda (RF-17), compra, traslado, avance, incidencias, expediente y liquidación: Sprint 3. Esas pantallas siguen con `datosEjemplo.js`.
+- Cierre de la ronda (RF-17), compra, traslado, avance, incidencias, expediente y liquidación: Sprint 3. Ver [Sprint 3](../sprint-3/README.md).
 - Cliente Android: Sprint 3.
 
 Después de la defensa (25/11) se aplicaron las [correcciones del docente](correcciones-defensa.md): simulador con supuestos editables, contrato por pasos y ayudas en la ficha del proyecto.

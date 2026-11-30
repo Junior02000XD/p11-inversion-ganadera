@@ -1,4 +1,4 @@
-# Documentación del Proyecto 11
+# Documentación de Bovium
 
 Todo lo que el equipo necesita además del código: requisitos, análisis, procesos, diagramas UML, diseño, patrones y la evidencia de cada sprint. Cada archivo está en su **versión vigente**. Las versiones anteriores quedan en el historial de git (`git log -- <archivo>`).
 
@@ -8,13 +8,13 @@ Para ver los diagramas sin instalar nada, usá los PNG de [`diagramas/figuras/`]
 
 | Carpeta | Qué hay | Empezá por |
 |---|---|---|
-| [`requisitos/`](requisitos/) | ERS 2.0 (RF-01…RF-27, RNF-01…RNF-11, trazabilidad RF → CU) y la especificación ASA1 v2 de la que salió | `ers-v2.0.pdf` |
+| [`requisitos/`](requisitos/) | ERS 2.1 vigente y la 2.0 entregada (RF-01…RF-27, RNF-01…RNF-11, trazabilidad RF → CU) y la especificación ASA1 v2 de la que salió | `ers-v2.1.pdf` |
 | [`analisis/`](analisis/) | PESTEL, Business Model Canvas y Modelo de Negocio (M.A actual / M.P propuesto) | `business-model-canvas.pdf` |
 | [`procesos/`](procesos/) | BPMN de los cuatro procesos, AS-IS → TO-BE | `bpmn-procesos-completo.pdf` |
-| [`diagramas/`](diagramas/) | Los 9 diagramas UML, sus figuras, versiones con trazabilidad y mockups | [`diagramas/README.md`](diagramas/README.md) |
-| [`diseno/`](diseno/) | Documento de Diseño entregado y defensa del diagrama de casos de uso | `documento-de-diseno.pdf` |
+| [`diagramas/`](diagramas/) | Los 9 diagramas UML, el DER, sus figuras, versiones con trazabilidad y mockups | [`diagramas/README.md`](diagramas/README.md) |
+| [`diseno/`](diseno/) | Modelo de diseño vigente, Documento de Diseño del 27/10 y defensa del diagrama de casos de uso | `modelo-de-diseno.pdf` |
 | [`patrones/`](patrones/) | Mapa patrón → código → prueba, informes grupales y guías de las tres familias | [`patrones/README.md`](patrones/README.md) |
-| [`entregas/`](entregas/) | Entregas que no son de un sprint: API Integrador de Programación Web 3 (plan, aportes del equipo, evidencias) | [`entregas/web3-api-integrador/README.md`](entregas/web3-api-integrador/README.md) |
+| [`entregas/`](entregas/) | Entregas que no son de un sprint: API Integrador de Programación Web 3 y Proyecto Integrador Final de Ing. de Software | [`entregas/`](entregas/) |
 | [`sprints/`](sprints/) | Planificación (Sprint 0) y alcance, guion de demo y capturas de cada sprint | [`sprints/README.md`](sprints/README.md) |
 | [`guia/`](guia/) | Guía de estudio del proyecto completo: tecnologías, arquitectura, código, casos de uso con capturas y reglas, preguntas para practicar | [`guia/guia-de-estudio.html`](guia/guia-de-estudio.html) |
 | [`cronograma.md`](cronograma.md) | Fechas de entrega de las dos materias | — |
@@ -34,6 +34,8 @@ Para ver los diagramas sin instalar nada, usá los PNG de [`diagramas/figuras/`]
 | 18/11 | Corrección: pestañas = casos de uso (D1), Administrador con acceso a todo | Proyecto de Sistemas 1 | `sprints/sprint-2/correccion-pestanas-casos-de-uso.md` |
 | 19/11 | API Integrador: ZIP de la API + README + PDF de evidencias | Programación Web 3 | `entregas/web3-api-integrador/` |
 | 20/11 | Sprint 2 (MV2) y guía de estudio | Proyecto de Sistemas 1 | `sprints/sprint-2/`, `guia/` |
+| 02/12 | Proyecto Integrador Final: ERS 2.1, modelo de diseño, patrones y gestión de sprints | Ing. de Software | `entregas/proyecto-integrador/` |
+| 04/12 | Sprint 3 (flujo completo) | Proyecto de Sistemas 1 | `sprints/sprint-3/` |
 
 ## Reglas para mantenerla
 

@@ -1,6 +1,6 @@
-# p11-inversion-ganadera
+# Bovium
 
-Plataforma digital de inversión ganadera (Proyecto 11): conecta inversionistas urbanos con productores de engorde y lechería que necesitan capital sin garantías bancarias. Android + web.
+Plataforma digital de inversión ganadera: conecta inversionistas urbanos con productores de engorde y lechería que necesitan capital sin garantías bancarias. Web instalable en el celular. (El repositorio y los identificadores técnicos conservan el nombre provisional, P11.)
 
 Equipo **Los Cesaritos** — Universidad Privada del Valle, Santa Cruz, 2026:
 Sergio Ricardo Aguilera Pantoja (Scrum Master), Matías Raldes León (Product Owner), Julio César Cruz Kübber y Jael Brandon Quiroga Vedia (Desarrolladores).
@@ -21,11 +21,11 @@ Toda la documentación (ERS, diagramas, mockups, informes, guías, entregas de c
 apps/api/           API (backend)
 apps/web/           Cliente web
 apps/android/       Cliente Android
-docs/requisitos/    ERS 2.0 y especificación de requerimientos
+docs/requisitos/    ERS 2.1 y especificación de requerimientos
 docs/analisis/      PESTEL, Business Model Canvas y Modelo de Negocio
 docs/procesos/      BPMN de los cuatro procesos (AS-IS → TO-BE)
-docs/diagramas/     Diagramas UML (.mdj de StarUML), sus figuras PNG y los mockups
-docs/diseno/        Documento de Diseño entregado
+docs/diagramas/     Diagramas UML (.mdj de StarUML), el DER, sus figuras PNG y los mockups
+docs/diseno/        Modelo de diseño
 docs/patrones/      Mapa patrón de diseño → clase/archivo → requerimiento, informes y guías
 docs/sprints/       Planificación, alcance y evidencia de cada sprint
 docs/guia/          Guía de estudio del proyecto, con capturas
@@ -42,8 +42,8 @@ docker-compose.yml  Entorno local: SQL Server y correo de prueba (Mailpit)
 | API (`apps/api/`) | ASP.NET Core (.NET 10) | Confirmado |
 | Base de datos | SQL Server 2022 + EF Core | Confirmado (cambió de PostgreSQL el 18/11/2026, lo pide Programación Web 3) |
 | Autenticación | ASP.NET Core Identity + JWT | Confirmado |
-| Cliente web (`apps/web/`) | React + Vite + JavaScript | Confirmado |
-| Cliente Android (`apps/android/`) | Java nativo (Retrofit + Room + WorkManager) | Confirmado; se inicia en el Sprint 3 |
+| Cliente web (`apps/web/`) | React + Vite + JavaScript, instalable (PWA) y con registro sin señal | Confirmado |
+| Cliente Android (`apps/android/`) | Java nativo (Retrofit + Room + WorkManager) | Pendiente |
 
 ## Instalación en una máquina nueva
 
@@ -109,7 +109,9 @@ Abrir <http://localhost:5173>. La web le pasa las llamadas `/api/...` a la API, 
 | Productor | `productor@p11.local` | `Productor.p11-2026` |
 | Inversionista | `inversionista@p11.local` | `Inversionista.p11-2026` |
 
-Además se crean los proyectos «Engorde Chiquitania 2026» y «Tambo Warnes». Para probar la API en Swagger: `POST /api/auth/login` → *Try it out* → enviar un correo y su contraseña → copiar el `token` de la respuesta → botón **Authorize** → pegar el token (sin la palabra `Bearer`) → *Authorize*. Las rutas con candado ya responden.
+Además se crean los proyectos «Engorde Chiquitania 2026» y «Tambo Warnes». Para ver un proyecto en cada estado, carga los [datos de demostración](tools/datos-demo/README.md). Para mostrar la web con el modo sin conexión: `npm run demo` (compila y sirve en el mismo puerto).
+
+Para probar la API en Swagger: `POST /api/auth/login` → *Try it out* → enviar un correo y su contraseña → copiar el `token` de la respuesta → botón **Authorize** → pegar el token (sin la palabra `Bearer`) → *Authorize*. Las rutas con candado ya responden.
 
 ### Pruebas automáticas
 
@@ -147,7 +149,7 @@ En Windows también sirve un SQL Server Express o Developer instalado en lugar d
 
 - Guía de la API: [`docs/guia/guia-api.html`](docs/guia/guia-api.html).
 - Guía de estudio del proyecto completo: [`docs/guia/guia-de-estudio.html`](docs/guia/guia-de-estudio.html).
-- Estado y guion de la demo: [Sprint 1](docs/sprints/sprint-1/README.md) y [Sprint 2](docs/sprints/sprint-2/README.md).
+- Estado y guion de la demo: [Sprint 1](docs/sprints/sprint-1/README.md), [Sprint 2](docs/sprints/sprint-2/README.md) y [Sprint 3](docs/sprints/sprint-3/README.md).
 - El menú de la web tiene una pestaña por caso de uso: [`apps/web/src/casosDeUso.js`](apps/web/src/casosDeUso.js).
 - Patrones de diseño: [`docs/patrones/README.md`](docs/patrones/README.md). Diagramas: [`docs/diagramas/README.md`](docs/diagramas/README.md).
 

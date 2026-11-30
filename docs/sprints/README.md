@@ -7,14 +7,14 @@ Cada sprint tiene su carpeta, con un `README.md` (alcance, requerimiento → end
 | 0 — Planificación | 25/10/2026 | Perfil del proyecto, equipo, sprints y product backlog (MoSCoW) | [`sprint-0/`](sprint-0/) |
 | 1 — MV1 | 06/11/2026 | Registro con OTP, verificación de identidad (simulada), inicio de sesión y roles, postulación en borrador | [`sprint-1/`](sprint-1/) |
 | 2 — MV2 | 20/11/2026 | Evaluación y publicación, catálogo, simulador, inversión con cupo y pago QR simulado | [`sprint-2/`](sprint-2/) |
-| 3 — Flujo completo | 04/12/2026 | Avance, incidencias, expediente, liquidación y portafolio | [`sprint-3/`](sprint-3/) |
+| 3 — Flujo completo | 04/12/2026 | Ronda, compra y traslado, avance sin señal, incidencias, expediente, liquidación, pago y portafolio | [`sprint-3/`](sprint-3/) |
 | Defensa final | 11/12/2026 | Defensa del proyecto | — |
 
 ## Sprint 0
 
 | Archivo | Qué es |
 |---|---|
-| [`sprint-0/formato-proyecto.xlsx`](sprint-0/formato-proyecto.xlsx) | Plantilla «Formato Proyecto» llena: justificación, alcances, equipo, sprints y backlog ordenado por prioridad. Versión 1.2 (24/11/2026): la V1.1 de Sergio con los RF de los Sprints 1 y 2 terminados, estimaciones y el stack en herramientas; el historial de versiones está en la hoja «Requerimientos». |
+| [`sprint-0/formato-proyecto.xlsx`](sprint-0/formato-proyecto.xlsx) | Plantilla «Formato Proyecto» llena: justificación, alcances, equipo, sprints y backlog ordenado por prioridad. Versión 1.3: los RF de los tres sprints terminados y tres hojas nuevas («Tablero», «Seguimiento» y «Burndown»). «Responsable» es el autor del commit; el historial de versiones está en la hoja «Requerimientos». |
 | [`sprint-0/formato-proyecto-plantilla.xlsx`](sprint-0/formato-proyecto-plantilla.xlsx) | La plantilla original de la cátedra, vacía |
 | [`sprint-0/propuesta-estimaciones.xlsx`](sprint-0/propuesta-estimaciones.xlsx) | Propuesta de puntos de historia para completar las estimaciones (no se entregó) |
 
