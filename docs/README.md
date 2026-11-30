@@ -1,45 +1,37 @@
 # Documentación de Bovium
 
-Todo lo que el equipo necesita además del código: requisitos, análisis, procesos, diagramas UML, diseño, patrones y la evidencia de cada sprint. Cada archivo está en su **versión vigente**. Las versiones anteriores quedan en el historial de git (`git log -- <archivo>`).
+Cada carpeta es un tema y van en el orden en que se hizo el proyecto. Todo está en su **versión vigente**; lo reemplazado está en [`99_Anteriores/`](99_Anteriores/) y en el historial de git.
 
-Para ver los diagramas sin instalar nada, usá los PNG de [`diagramas/figuras/`](diagramas/figuras/). Para editarlos, abrí los `.mdj` con [StarUML](https://staruml.io).
-
-## Mapa
-
-| Carpeta | Qué hay | Empezá por |
+| Carpeta | Qué hay | Abre primero |
 |---|---|---|
-| [`requisitos/`](requisitos/) | ERS 2.1 vigente y la 2.0 entregada (RF-01…RF-27, RNF-01…RNF-11, trazabilidad RF → CU) y la especificación ASA1 v2 de la que salió | `ers-v2.1.pdf` |
-| [`analisis/`](analisis/) | PESTEL, Business Model Canvas y Modelo de Negocio (M.A actual / M.P propuesto) | `business-model-canvas.pdf` |
-| [`procesos/`](procesos/) | BPMN de los cuatro procesos, AS-IS → TO-BE | `bpmn-procesos-completo.pdf` |
-| [`diagramas/`](diagramas/) | Los 9 diagramas UML, el DER, sus figuras, versiones con trazabilidad y mockups | [`diagramas/README.md`](diagramas/README.md) |
-| [`diseno/`](diseno/) | Modelo de diseño vigente, Documento de Diseño del 27/10 y defensa del diagrama de casos de uso | `modelo-de-diseno.pdf` |
-| [`patrones/`](patrones/) | Mapa patrón → código → prueba, informes grupales y guías de las tres familias | [`patrones/README.md`](patrones/README.md) |
-| [`entregas/`](entregas/) | Entregas que no son de un sprint: API Integrador de Programación Web 3 y Proyecto Integrador Final de Ing. de Software | [`entregas/`](entregas/) |
-| [`sprints/`](sprints/) | Planificación (Sprint 0) y alcance, guion de demo y capturas de cada sprint | [`sprints/README.md`](sprints/README.md) |
-| [`guia/`](guia/) | Guía de estudio del proyecto completo: tecnologías, arquitectura, código, casos de uso con capturas y reglas, preguntas para practicar | [`guia/guia-de-estudio.html`](guia/guia-de-estudio.html) |
-| [`cronograma.md`](cronograma.md) | Fechas de entrega de las dos materias | — |
+| [`01_Requisitos/`](01_Requisitos/) | Especificación de requerimientos (ERS): qué hace el sistema | [`ERS.pdf`](01_Requisitos/ERS.pdf) |
+| [`02_Analisis/`](02_Analisis/) | PESTEL, Canvas, modelo de negocio y BPMN | [`Modelo_de_Negocio.pdf`](02_Analisis/Modelo_de_Negocio/Modelo_de_Negocio.pdf) |
+| [`03_Diagramas/`](03_Diagramas/README.md) | Los 9 diagramas UML, el DER y los mockups, uno por carpeta | [índice de diagramas](03_Diagramas/README.md) |
+| [`04_Diseno/`](04_Diseno/) | Modelo de diseño: todos los diagramas explicados en un documento | [`Modelo_de_Diseno.pdf`](04_Diseno/Modelo_de_Diseno.pdf) |
+| [`05_Patrones/`](05_Patrones/README.md) | Patrones de diseño: cuáles, dónde están en el código y qué prueba los demuestra | [`Patrones_de_Diseno.pdf`](05_Patrones/Patrones_de_Diseno.pdf) |
+| [`06_Gestion/`](06_Gestion/README.md) | Excel de sprints y lo que se hizo en cada uno | [`Gestion_de_Sprints.xlsx`](06_Gestion/Gestion_de_Sprints.xlsx) |
+| [`07_Guias/`](07_Guias/README.md) | Guía de estudio del proyecto y guía de la API | [`guia-de-estudio.html`](07_Guias/guia-de-estudio.html) |
+| [`08_Entregas/`](08_Entregas/) | Lo que se entregó en cada materia | la carpeta de la materia |
+| [`99_Anteriores/`](99_Anteriores/) | ERS 2.0, especificación ASA1 y Documento de Diseño del 27/10, como se entregaron | — |
+| [`cronograma.md`](cronograma.md) | Fechas de entrega | — |
 
-## Qué se entregó y dónde está
+## Busco…
 
-| Fecha | Entrega | Materia | Archivos |
-|---|---|---|---|
-| 09/10 | PESTEL, BPMN AS-IS/TO-BE, especificación ASA1 v2 | Ing. de Software | `analisis/pestel-v2.pdf`, `procesos/`, `requisitos/especificacion-asa1-v2.pdf` |
-| 20/10 | Diagramas de actividad por caso de uso | Ing. de Software | `diagramas/uml/02-actividad.mdj` |
-| 21/10 | Modelo de Negocio (M.A, M.P) y Canvas | Proyecto de Sistemas 1 | `analisis/modelo-negocio-*`, `analisis/business-model-canvas*` |
-| 25/10 | Sprint 0: planificación y backlog | Proyecto de Sistemas 1 | `sprints/sprint-0/` |
-| 27/10 | ERS 2.0 + Documento de Diseño (9 diagramas UML + mockups) | Ing. de Software | `requisitos/ers-v2.0.*`, `diseno/documento-de-diseno.pdf`, `diagramas/` |
-| 28/10 | Casos de uso del sistema (dos versiones) y su defensa | Proyecto de Sistemas 1 | `diagramas/uml/01-casos-de-uso-sistema-*`, `diseno/defensa-casos-de-uso.*` |
-| 03/11, 09/11, 13/11 | Patrones creacionales, estructurales y de comportamiento | Ing. de Software | `patrones/informes/`, `patrones/guias/` |
-| 06/11 | Sprint 1 (MV1) | Proyecto de Sistemas 1 | `sprints/sprint-1/` |
-| 18/11 | Corrección: pestañas = casos de uso (D1), Administrador con acceso a todo | Proyecto de Sistemas 1 | `sprints/sprint-2/correccion-pestanas-casos-de-uso.md` |
-| 19/11 | API Integrador: ZIP de la API + README + PDF de evidencias | Programación Web 3 | `entregas/web3-api-integrador/` |
-| 20/11 | Sprint 2 (MV2) y guía de estudio | Proyecto de Sistemas 1 | `sprints/sprint-2/`, `guia/` |
-| 02/12 | Proyecto Integrador Final: ERS 2.1, modelo de diseño, patrones y gestión de sprints | Ing. de Software | `entregas/proyecto-integrador/` |
-| 04/12 | Sprint 3 (flujo completo) | Proyecto de Sistemas 1 | `sprints/sprint-3/` |
+| Busco | Está en |
+|---|---|
+| Un diagrama para verlo o imprimirlo | `03_Diagramas/<diagrama>/<Diagrama>.pdf` |
+| Un diagrama para editarlo | el `.mdj` de la misma carpeta (StarUML) |
+| Una imagen para una presentación | la carpeta `png/` de ese diagrama |
+| Un diagrama con los requerimientos marcados | el `_con_RF.mdj` de la misma carpeta |
+| Las tablas de la base | [`03_Diagramas/10_DER/DER.pdf`](03_Diagramas/10_DER/DER.pdf) |
+| Qué requerimiento está en qué pantalla y prueba | [`06_Gestion/Sprint_3/`](06_Gestion/Sprint_3/README.md) y la ERS |
+| El guion de la demo | [`06_Gestion/Sprint_3/README.md`](06_Gestion/Sprint_3/README.md) |
+| Qué le toca a cada integrante | [`06_Gestion/Sprint_3/Tareas_del_Equipo.md`](06_Gestion/Sprint_3/Tareas_del_Equipo.md) |
+| Las capturas de la aplicación | [`07_Guias/capturas/`](07_Guias/capturas/) |
 
-## Reglas para mantenerla
+## Reglas
 
-- **Nombres**: minúsculas con guiones, sin fecha, sin materia y sin autor. La fecha la da git y el autor está en las tablas de los README.
-- **Una sola versión por archivo.** Para cambiar un documento se reemplaza el archivo con el mismo nombre en un Pull Request, que describe qué cambió. No se crean `-v2`, `-final` ni copias.
-- Si cambiás un diagrama, exportá también su PNG a `diagramas/figuras/` con el mismo nombre (ver [`diagramas/README.md`](diagramas/README.md)).
-- Los documentos entregados (`documento-de-diseno.pdf`, los informes de patrones, el Sprint 0) quedan como se entregaron. Si el proyecto cambia después, se actualizan los diagramas, no esos PDF.
+- **Carpetas y documentos** en `Pascal_Con_Guion`, sin fecha, materia ni autor: la fecha la da git. Las carpetas de tema llevan número.
+- **El editable y su PDF van juntos, con el mismo nombre** (`Clases.mdj`, `Clases.pdf`).
+- **Una sola versión por archivo.** Se reemplaza con el mismo nombre. Lo que ya se entregó y cambió pasa a `99_Anteriores/`.
+- Si cambias un diagrama, actualiza también su PDF, sus PNG y su versión con RF ([cómo](03_Diagramas/README.md#cómo-cambiar-un-diagrama)).

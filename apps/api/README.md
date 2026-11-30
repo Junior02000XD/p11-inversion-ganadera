@@ -73,4 +73,4 @@ Son 159. Las pruebas de integración usan una base de datos en memoria y no requ
 
 ## Evidencias
 
-Las pruebas de la API hechas desde Swagger UI (200, 201, 204, 400, 404, 409 y la consulta después de reiniciar) están en [`../../docs/entregas/web3-api-integrador/evidencias-api.pdf`](../../docs/entregas/web3-api-integrador/evidencias-api.pdf).
+Las pruebas de la API hechas desde Swagger UI (200, 201, 204, 400, 404, 409 y la consulta después de reiniciar) están en [`../../docs/08_Entregas/Programacion_Web_3/Evidencias_API.pdf`](../../docs/08_Entregas/Programacion_Web_3/Evidencias_API.pdf).

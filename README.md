@@ -9,26 +9,17 @@ Sergio Ricardo Aguilera Pantoja (Scrum Master), Matías Raldes León (Product Ow
 
 | Materia | Qué vive acá |
 |---|---|
-| Proyecto de Sistemas 1 | El producto por sprints (S1 06/11, S2 20/11, S3 04/12, defensa 11/12) — `docs/sprints/` |
+| Proyecto de Sistemas 1 | El producto por sprints (S1 06/11, S2 20/11, S3 04/12, defensa 11/12) — `docs/06_Gestion/` |
 | Programación Web 3 | La API del proyecto — `apps/api/` |
-| Ingeniería de Software | Requisitos, diagramas UML y patrones de diseño implementados en el código — `docs/requisitos/`, `docs/diagramas/`, `docs/patrones/` |
-
-Toda la documentación (ERS, diagramas, mockups, informes, guías, entregas de cada sprint) está en [`docs/`](docs/README.md), cada archivo en su versión vigente.
-
-## Estructura
-
-```
-apps/api/           API (backend)
-apps/web/           Cliente web
-apps/android/       Cliente Android
-docs/requisitos/    ERS 2.1 y especificación de requerimientos
-docs/analisis/      PESTEL, Business Model Canvas y Modelo de Negocio
-docs/procesos/      BPMN de los cuatro procesos (AS-IS → TO-BE)
-docs/diagramas/     Diagramas UML (.mdj de StarUML), el DER, sus figuras PNG y los mockups
-docs/diseno/        Modelo de diseño
-docs/patrones/      Mapa patrón de diseño → clase/archivo → requerimiento, informes y guías
-docs/sprints/       Planificación, alcance y evidencia de cada sprint
-docs/guia/          Guía de estudio del proyecto, con capturas
+| Ingeniería de Software | Requisitos, diagramas UML y patrones de diseño implementados en el código — `docs/               Documentación, un tema por carpeta (empieza por docs/README.md)
+  01_Requisitos/    ERS
+  02_Analisis/      PESTEL, Canvas, modelo de negocio y BPMN
+  03_Diagramas/     Un diagrama por carpeta: PDF, editable y PNG juntos; DER y mockups
+  04_Diseno/        Modelo de diseño
+  05_Patrones/      Patrones de diseño: código y prueba de cada uno
+  06_Gestion/       Excel de sprints y cada sprint
+  07_Guias/         Guía de estudio y guía de la API
+  08_Entregas/      Lo entregado, por materia
 tests/api/          Pruebas automáticas de la API (dotnet test tests/api)
 P11.sln             Solución de .NET: abre la API y las pruebas juntas en el IDE
 docker-compose.yml  Entorno local: SQL Server y correo de prueba (Mailpit)
@@ -147,11 +138,11 @@ En Windows también sirve un SQL Server Express o Developer instalado en lugar d
 
 ### Más sobre el proyecto
 
-- Guía de la API: [`docs/guia/guia-api.html`](docs/guia/guia-api.html).
-- Guía de estudio del proyecto completo: [`docs/guia/guia-de-estudio.html`](docs/guia/guia-de-estudio.html).
-- Estado y guion de la demo: [Sprint 1](docs/sprints/sprint-1/README.md), [Sprint 2](docs/sprints/sprint-2/README.md) y [Sprint 3](docs/sprints/sprint-3/README.md).
+- Guía de la API: [`docs/07_Guias/guia-api.html`](docs/07_Guias/guia-api.html).
+- Guía de estudio del proyecto completo: [`docs/07_Guias/guia-de-estudio.html`](docs/07_Guias/guia-de-estudio.html).
+- Estado y guion de la demo: [Sprint 1](docs/06_Gestion/Sprint_1/README.md), [Sprint 2](docs/06_Gestion/Sprint_2/README.md) y [Sprint 3](docs/06_Gestion/Sprint_3/README.md).
 - El menú de la web tiene una pestaña por caso de uso: [`apps/web/src/casosDeUso.js`](apps/web/src/casosDeUso.js).
-- Patrones de diseño: [`docs/patrones/README.md`](docs/patrones/README.md). Diagramas: [`docs/diagramas/README.md`](docs/diagramas/README.md).
+- Patrones de diseño: [`docs/05_Patrones/README.md`](docs/05_Patrones/README.md). Diagramas: [`docs/03_Diagramas/README.md`](docs/03_Diagramas/README.md).
 
 ## Convenciones
 
@@ -159,4 +150,4 @@ En Windows también sirve un SQL Server Express o Developer instalado en lugar d
 - Una rama por historia o requerimiento (`feature/rf-02-login`), Pull Request a `main` revisado por otro integrante.
 - Mensajes de commit en español, en imperativo y citando el requerimiento: `RF-02: bloquear la cuenta al 5.º intento fallido`.
 - Nunca subir secretos: las claves y contraseñas reales van en `dotnet user-secrets` o en variables de entorno, nunca en archivos versionados. `appsettings.Development.json` solo tiene valores del entorno local de Docker (incluida la clave de prueba del contenedor, que solo escucha en `127.0.0.1`).
-- Documentación en `docs/`: nombres en minúscula con guiones, sin fecha, materia ni autor, y una sola versión por archivo (la historia la lleva git). Reglas en [`docs/README.md`](docs/README.md).
+- Documentación en `docs/`: un tema por carpeta, el editable junto a su PDF, sin fecha, materia ni autor, y una sola versión por archivo (la historia la lleva git). Reglas en [`docs/README.md`](docs/README.md).
