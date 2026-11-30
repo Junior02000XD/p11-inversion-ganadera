@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Guía de la API del Proyecto 11</title>
+<title>Guía de la API de Bovium</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;600&display=swap">
 <!--
-  GUÍA DE LA API DEL PROYECTO 11 — cómo mantenerla
+  GUÍA DE LA API DE BOVIUM — cómo mantenerla
   · Este archivo es la fuente: docs/guia/guia-api.html. Las capturas están en docs/guia/capturas-api/.
   · La lista de endpoints, la tabla «Visto en clase» y las preguntas están en el bloque «DATOS DE LA GUÍA»,
     en el <script> del final: si cambia un endpoint, se corrige ahí.
@@ -328,7 +328,7 @@ dialog#visor button { position: absolute; top: 8px; right: 8px; border: 0; borde
 
 <header class="cabecera">
   <span class="logo" aria-hidden="true">API</span>
-  <a class="cabecera-titulo" href="#inicio">Guía de la API · P11</a>
+  <a class="cabecera-titulo" href="#inicio">Guía de la API · Bovium</a>
   <span class="cabecera-sub">ASP.NET Core · EF Core · SQL Server · JWT</span>
   <span class="espacio"></span>
   <button class="boton-indice" id="boton-indice" type="button" aria-expanded="false" aria-controls="indice">Índice</button>
@@ -365,9 +365,9 @@ dialog#visor button { position: absolute; top: 8px; right: 8px; border: 0; borde
 
 <!-- ============================ 0. INICIO ============================ -->
 <section class="seccion" id="inicio">
-  <p class="eyebrow">Proyecto 11 · Plataforma de inversión ganadera · Programación Web 3</p>
+  <p class="eyebrow">Bovium · Plataforma de inversión ganadera · Programación Web 3</p>
   <h1 style="font-size: clamp(2rem, 5vw, 2.8rem);">Guía de la API</h1>
-  <p class="lead">Cómo está hecha la API del Proyecto 11, por qué se decidió cada cosa y en qué se parece y en qué se diferencia de lo practicado en clase. Para poder responder cualquier pregunta sobre la API mirando el código.</p>
+  <p class="lead">Cómo está hecha la API de Bovium, por qué se decidió cada cosa y en qué se parece y en qué se diferencia de lo practicado en clase. Para poder responder cualquier pregunta sobre la API mirando el código.</p>
 
   <div class="rejilla-2">
     <div class="tarjeta">
@@ -503,10 +503,13 @@ dialog#visor button { position: absolute; top: 8px; right: 8px; border: 0; borde
         <div class="hoja">Usuario.cs, Enums.cs, Roles.cs <span class="desc">usuario de Identity con CI y verificación</span></div>
         <div class="hoja">Projects/ <span class="desc">ProyectoGanadero (Engorde / Lechería), States/ con el State</span></div>
         <div class="hoja">Investments/ <span class="desc">Inversion con sus transiciones</span></div>
+        <div class="hoja">Operations/, Finance/, Settlements/, Dossiers/, Simulation/ <span class="desc">lotes, traslados, avances, incidencias; dinero; liquidación; expediente; simulador</span></div>
       </details>
       <details><summary><b>Services/</b> <span class="desc">lógica reutilizable, agrupada por tema</span></summary>
         <div class="hoja">Auth/ <span class="desc">TokenJwtService, OtpService, ClaimsExtensiones</span></div>
-        <div class="hoja">Investments/ <span class="desc">GestorInversiones, VencimientoReservas (servicio de fondo)</span></div>
+        <div class="hoja">Investments/ <span class="desc">GestorInversiones</span></div>
+        <div class="hoja">Rounds/, Operations/, Finance/, Settlements/, Dossiers/ <span class="desc">rondas, control del ganado y avances, libro de dinero, liquidaciones y pagos, expediente</span></div>
+        <div class="hoja">RevisionPeriodica.cs <span class="desc">servicio de fondo</span></div>
         <div class="hoja">Email/, Files/, Notifications/, Projects/, Verification/, Documents/, Simulation/</div>
       </details>
       <div class="hoja">appsettings.json · appsettings.Development.json <span class="desc">configuración (sin claves reales)</span></div>
@@ -541,7 +544,7 @@ builder.Services.AddAuthorization();
 
 // 6. Servicios propios (Scoped / Singleton) y el servicio de fondo
 builder.Services.AddScoped&lt;TokenJwtService&gt;();
-builder.Services.AddHostedService&lt;VencimientoReservas&gt;();
+builder.Services.AddHostedService&lt;RevisionPeriodica&gt;();
 
 // 7. Controladores: enums como texto; documento OpenAPI
 builder.Services.AddControllers().AddJsonOptions(…JsonStringEnumConverter…);
@@ -592,7 +595,7 @@ app.Run();</code></pre>
       <path class="d-flecha" d="M640 170 H454" stroke-dasharray="6 4" marker-end="url(#p2)"/><text class="d-texto" x="545" y="164" text-anchor="middle">correcto + roles</text>
       <path class="d-flecha" d="M450 210 H831" marker-end="url(#p2)"/><text class="d-texto" x="640" y="204" text-anchor="middle">Emitir(usuario, roles)</text>
       <path class="d-flecha" d="M835 245 H454" stroke-dasharray="6 4" marker-end="url(#p2)"/><text class="d-texto" x="640" y="239" text-anchor="middle">JWT firmado con HS256</text>
-      <path class="d-flecha" d="M450 285 H84" stroke-dasharray="6 4" marker-end="url(#p2)"/><text class="d-texto" x="265" y="279" text-anchor="middle">200 { token, expiraEn, usuario } · no-store</text>
+      <path class="d-flecha" d="M450 285 H84" stroke-dasharray="6 4" marker-end="url(#p2)"/><text class="d-texto" x="265" y="279" text-anchor="middle">200 { token, fechaExpiracion, usuario } · no-store</text>
 
       <path class="d-flecha" d="M10 315 H910" stroke-dasharray="2 6"/>
       <text class="d-etiqueta" x="20" y="340">En cada petición protegida</text>
@@ -626,7 +629,7 @@ app.Run();</code></pre>
   <div class="tabla-scroll"><table class="tabla">
     <thead><tr><th>Claim</th><th>Valor</th><th>Para qué se usa</th></tr></thead>
     <tbody>
-      <tr><td><code>sub</code></td><td>Id (Guid) del usuario</td><td>Saber de quién son los datos: <code>User.IdUsuario()</code> filtra proyectos e inversiones.</td></tr>
+      <tr><td><code>sub</code></td><td>Id (Guid) del usuario</td><td>Saber de quién son los datos: <code>User.ObtenerIdUsuario()</code> filtra proyectos e inversiones.</td></tr>
       <tr><td><code>email</code></td><td>correo</td><td>Bitácora (quién hizo cada cambio) y <code>User.Identity.Name</code>.</td></tr>
       <tr><td><code>role</code></td><td>Productor, Inversionista, Analista o Administrador</td><td><code>[Authorize(Roles = …)]</code> y <code>User.IsInRole(…)</code>.</td></tr>
       <tr><td><code>jti</code></td><td>Guid nuevo en cada token</td><td>Identificador único del token (sirve para una lista de revocados, si algún día se agrega).</td></tr>
@@ -686,7 +689,7 @@ bearer.TokenValidationParameters = new TokenValidationParameters
   <h3>Probarlo en Swagger</h3>
   <div class="capturas">
     <figure class="captura"><button type="button"><img src="capturas-api/04-yo-sin-token-401.jpg" alt="GET /api/auth/yo sin token responde 401" loading="lazy"></button><figcaption><b>1.</b> <code>GET /api/auth/yo</code> sin token: <b>401</b>, sin cuerpo. Fíjate en el candado de la ruta.</figcaption></figure>
-    <figure class="captura"><button type="button"><img src="capturas-api/02-login-200-token.jpg" alt="Login correcto con token y Cache-Control no-store" loading="lazy"></button><figcaption><b>2.</b> Login correcto: <b>200</b> con <code>token</code>, <code>expiraEn</code> y el usuario. En las cabeceras, <code>cache-control: no-store</code>.</figcaption></figure>
+    <figure class="captura"><button type="button"><img src="capturas-api/02-login-200-token.jpg" alt="Login correcto con token y Cache-Control no-store" loading="lazy"></button><figcaption><b>2.</b> Login correcto: <b>200</b> con <code>token</code>, <code>fechaExpiracion</code> y el usuario. En las cabeceras, <code>cache-control: no-store</code>.</figcaption></figure>
     <figure class="captura"><button type="button"><img src="capturas-api/03-boton-authorize.jpg" alt="Diálogo Authorize de Swagger con el token pegado" loading="lazy"></button><figcaption><b>3.</b> Botón <b>Authorize</b>: se pega solo el token; Swagger agrega «Bearer ».</figcaption></figure>
     <figure class="captura"><button type="button"><img src="capturas-api/05-yo-con-token-200.jpg" alt="GET /api/auth/yo con token responde 200" loading="lazy"></button><figcaption><b>4.</b> La misma ruta con token: <b>200</b>. El curl muestra la cabecera <code>Authorization: Bearer …</code>.</figcaption></figure>
   </div>
@@ -699,7 +702,7 @@ bearer.TokenValidationParameters = new TokenValidationParameters
   <div class="breve"><strong>En breve</strong><p>La validación del token es <b>la misma</b> que en la guía de clase (firma, emisor, audiencia, vencimiento, solo HS256, sin margen de reloj). Lo que cambia es todo lo de alrededor: usuarios reales con Identity en vez de un usuario fijo en user-secrets, roles dentro del token y datos filtrados por usuario con <code>sub</code>.</p></div>
 
   <div class="tabla-scroll"><table class="tabla versus">
-    <thead><tr><th>Tema</th><th>Carrito (práctica de clase)</th><th>Proyecto 11</th></tr></thead>
+    <thead><tr><th>Tema</th><th>Carrito (práctica de clase)</th><th>Bovium</th></tr></thead>
     <tbody>
       <tr><td>Paquete</td><td><code>Microsoft.AspNetCore.Authentication.JwtBearer</code> 10.0.x</td><td>El mismo, 10.0.x (coincide con <code>net10.0</code>).</td></tr>
       <tr><td>Quién inicia sesión</td><td>Un usuario de prueba en user-secrets (<code>DemoAuth</code>), comparado con <code>FixedTimeEquals</code>. Solo en Development.</td><td>Usuarios reales en SQL Server con <b>ASP.NET Core Identity</b>: contraseña con hash, correo confirmado por OTP y bloqueo al 5.º intento. Funciona en cualquier entorno.</td></tr>
@@ -709,9 +712,9 @@ bearer.TokenValidationParameters = new TokenValidationParameters
       <tr><td>Clave</td><td>Base64 de 32 bytes en user-secrets; se valida el largo en Program.cs.</td><td>Igual: base64 de 32 bytes o más, validada al arrancar. En desarrollo se genera sola.</td></tr>
       <tr><td>Validación del token</td><td>Issuer, Audience, SigningKey, solo HS256, Lifetime, <code>ClockSkew = 0</code>, <code>MapInboundClaims = false</code>.</td><td>La misma configuración, más <code>RoleClaimType</code> y <code>NameClaimType</code> para los roles.</td></tr>
       <tr><td>Protección</td><td><code>[Authorize]</code> en el controlador del carrito.</td><td><code>[Authorize(Roles = "…")]</code> en cada controlador: además de «estar logueado», importa el rol.</td></tr>
-      <tr><td>Datos por usuario</td><td>Un carrito compartido; la guía deja «usar <code>sub</code> para filtrar» como siguiente paso.</td><td>Hecho: cada consulta filtra por <code>User.IdUsuario()</code> (el <code>sub</code>). Lo ajeno responde 404.</td></tr>
+      <tr><td>Datos por usuario</td><td>Un carrito compartido; la guía deja «usar <code>sub</code> para filtrar» como siguiente paso.</td><td>Hecho: cada consulta filtra por <code>User.ObtenerIdUsuario()</code> (el <code>sub</code>). Lo ajeno responde 404.</td></tr>
       <tr><td>Swagger</td><td>Swashbuckle (<code>AddSwaggerGen</code>) + <code>SwaggerJwtOperationFilter</code>.</td><td><code>Microsoft.AspNetCore.OpenApi</code> + Swagger UI + Scalar; el candado lo pone <code>CandadoOpenApi</code>, la misma idea que el filtro de clase.</td></tr>
-      <tr><td>Respuesta del login</td><td><code>TokenRespuesta(AccessToken, ExpiresAtUtc)</code>, <code>Cache-Control: no-store</code>.</td><td><code>LoginResponse(Token, ExpiraEn, Usuario)</code>, también <code>no-store</code>. Los errores dicen intentos restantes (401), falta de OTP (403) o bloqueo (423).</td></tr>
+      <tr><td>Respuesta del login</td><td><code>TokenRespuesta(AccessToken, ExpiresAtUtc)</code>, <code>Cache-Control: no-store</code>.</td><td><code>LoginResponse(Token, FechaExpiracion, Usuario)</code>, también <code>no-store</code>. Los errores dicen intentos restantes (401), falta de OTP (403) o bloqueo (423).</td></tr>
       <tr><td>Pruebas</td><td>A mano en Swagger.</td><td>Además, pruebas automáticas: firma alterada, otra clave, token vencido y otro emisor dan 401 (<code>tests/api/Integration/TokenJwtTests.cs</code>).</td></tr>
     </tbody>
   </table></div>
@@ -738,10 +741,10 @@ bearer.TokenValidationParameters = new TokenValidationParameters
 public class ProyectosController(AppDbContext db, …) : ControllerBase
 {
     /// El productor ve solo los suyos; el administrador, todos.
-    private IQueryable&lt;ProyectoGanadero&gt; Visibles()
+    private IQueryable&lt;ProyectoGanadero&gt; ConsultarProyectosVisibles()
     {
         if (EsAdministrador) return db.Proyectos;
-        var productorId = User.IdUsuario();                           // el "sub" del token
+        var productorId = User.ObtenerIdUsuario();                           // el "sub" del token
         return db.Proyectos.Where(p =&gt; p.ProductorId == productorId);
     }
 }</code></pre>
@@ -761,7 +764,7 @@ public class ProyectosController(AppDbContext db, …) : ControllerBase
 <section class="seccion" id="endpoints">
   <p class="eyebrow">Sección 7</p>
   <h2>Todos los endpoints</h2>
-  <div class="breve"><strong>En breve</strong><p>Once controladores, uno por tema. El <b>recurso principal</b> es <code>/api/proyectos</code> (CRUD completo) y su recurso relacionado es <code>/api/proyectos/{id}/historial</code>. Las rutas con <code>{id:guid}</code> solo aceptan un Guid: con otra cosa ni siquiera entran a la acción (404).</p></div>
+  <div class="breve"><strong>En breve</strong><p>Dieciocho controladores, uno por tema. El <b>recurso principal</b> es <code>/api/proyectos</code> (CRUD completo) y su recurso relacionado es <code>/api/proyectos/{id}/historial</code>. Las rutas con <code>{id:guid}</code> solo aceptan un Guid: con otra cosa ni siquiera entran a la acción (404).</p></div>
 
   <div id="tablas-endpoints"><!-- se llena con ENDPOINTS, en el script --></div>
   <p class="tenue">Todas las rutas, salvo las de <code>/api/auth</code> que son públicas (registro, OTP, login), exigen token. La columna «Roles» es el <code>[Authorize(Roles = …)]</code> del controlador.</p>
@@ -829,12 +832,12 @@ public class ProyectosController(AppDbContext db, …) : ControllerBase
       <path class="d-flecha" d="M650 345 L520 244" marker-end="url(#p3)"/><text class="d-etiqueta" x="560" y="318" text-anchor="middle">InversionistaId</text>
     </svg>
   </div>
-  <p class="tenue">Las flechas van de la tabla con la clave foránea a la tabla referenciada. En naranja, las del negocio de inversión.</p>
+  <p class="tenue">Las flechas van de la tabla con la clave foránea a la tabla referenciada. En naranja, las del negocio de inversión. De <code>Proyectos</code> cuelgan además las tablas de operación y cierre: <code>RondasFinanciamiento</code>, <code>EvaluacionesTecnicas</code>, <code>LotesGanado</code> → <code>TrasladosGanado</code>, <code>AvancesProductivos</code>, <code>Incidencias</code> → <code>ReclamosSeguro</code>, <code>VentasProyecto</code>, <code>GastosProyecto</code>, <code>Liquidaciones</code> → <code>PagosLiquidacion</code> → <code>ReclamosLiquidacion</code>, y <code>MovimientosDinero</code>. El plano completo es el DER (<code>docs/diagramas/der/</code>).</p>
 
   <div class="terminal">
 <pre><span class="prompt">$ docker exec p11-sqlserver sqlcmd … -Q "tablas y filas"</span>    <span class="prompt"># base recién creada por la API</span>
 Tabla                    Filas
-__EFMigrationsHistory    2        ← migraciones aplicadas: Inicial y Sprint2Inversiones
+__EFMigrationsHistory    4        ← Inicial, Sprint2Inversiones, NombresDescriptivos, Sprint3Operacion
 AspNetRoles              4
 AspNetUserRoles          5
 AspNetUsers              5
@@ -844,6 +847,7 @@ HistorialProyectos       0
 HistorialVerificaciones  0
 Inversiones              0
 Proyectos                4
+(las tablas de operación y cierre, en 0)
 
 Nombre                    LineaProductiva  Estado    MontoRequeridoBs
 Engorde Chiquitania 2026  Engorde          Borrador  500000.00
@@ -934,7 +938,7 @@ Tambo Warnes              Lecheria         Borrador  300000.00</pre>
 
   <h3>Por qué la salida es record y la entrada class</h3>
   <ul class="texto">
-    <li><b>Salida → record</b>: se crea una vez con todos sus datos y se serializa. Inmutable y en una línea; <code>LoginResponse(Token, ExpiraEn, Usuario)</code> se lee como la forma exacta del JSON. Igualdad por valor ayuda en las pruebas.</li>
+    <li><b>Salida → record</b>: se crea una vez con todos sus datos y se serializa. Inmutable y en una línea; <code>LoginResponse(Token, FechaExpiracion, Usuario)</code> se lee como la forma exacta del JSON. Igualdad por valor ayuda en las pruebas.</li>
     <li><b>Entrada → class</b>: los atributos de validación (<code>[Required]</code>, <code>[Range]</code>, <code>[EmailAddress]</code>) se escriben arriba de cada propiedad y los mensajes quedan legibles. Con records posicionales los atributos van en los parámetros (como el <code>LoginSolicitud</code> del Carrito) y es fácil confundir dónde aplican. También permite valores por defecto, como <code>Aprobado = true</code>.</li>
     <li>Las dos funcionan con <code>System.Text.Json</code>: el serializador usa el constructor del record y los <code>set</code> de la class.</li>
   </ul>
@@ -943,14 +947,14 @@ Tambo Warnes              Lecheria         Borrador  300000.00</pre>
     <div class="codigo-cabecera"><code>apps/api/Dtos/ProyectosDtos.cs</code><span>salida, resumido</span></div>
 <pre><code class="language-csharp">public record ProyectoDto(
     Guid Id, LineaProductiva Linea, string Nombre, string Ubicacion,
-    decimal MontoRequeridoBs, decimal MontoMinimoBs, int PlazoMeses,
-    EstadoProyecto Estado, DateTimeOffset CreadoEn, /* … */)
+    decimal MontoRequeridoBs, decimal InversionMinimaBs, int PlazoMeses,
+    EstadoProyecto Estado, DateTimeOffset FechaCreacion, /* … */)
 {
     // Método de fábrica: convierte la entidad en el DTO en un solo lugar
-    public static ProyectoDto Desde(ProyectoGanadero p) =&gt; new(p.Id, p.Linea, p.Nombre, /* … */);
+    public static ProyectoDto CrearDesde(ProyectoGanadero p) =&gt; new(p.Id, p.Linea, p.Nombre, /* … */);
 }</code></pre>
   </div>
-  <p class="texto">El mapeo entidad → DTO está en un método estático <code>Desde</code> dentro del record, en vez de un <code>Select(new …)</code> repetido en cada acción o una librería como AutoMapper. Si la entidad cambia, se corrige en un solo lugar.</p>
+  <p class="texto">El mapeo entidad → DTO está en un método estático <code>CrearDesde</code> dentro del record, en vez de un <code>Select(new …)</code> repetido en cada acción o una librería como AutoMapper. Si la entidad cambia, se corrige en un solo lugar.</p>
   <p class="nota">Records ya aparecieron en la práctica del Carrito (<code>ItemCarritoRespuesta</code>, <code>LoginSolicitud</code>, <code>TokenRespuesta</code>), pero sin explicarlos. Lo que hay que saber decir: <b>«un record es una clase con igualdad por valor e inmutable por defecto; la usamos para las respuestas porque son datos que no cambian después de crearse»</b>.</p>
 </section>
 
@@ -965,12 +969,12 @@ Tambo Warnes              Lecheria         Borrador  300000.00</pre>
 <pre><code class="language-csharp">if (usuario?.EstadoVerificacion != EstadoVerificacion.Verificado)
     return Conflict(new Respuesta("Tu identidad todavía no está verificada…"));        // 409: estado
 
-if (req.MontoBs &lt; proyecto.MontoMinimoBs)
+if (req.MontoBs &lt; proyecto.InversionMinimaBs)
 {
     ModelState.AddModelError(nameof(req.MontoBs), $"El mínimo para invertir es {…}."); // 400 en el campo
     return ValidationProblem(ModelState);
 }
-if (req.MontoBs &gt; cupo.LibreBs)
+if (req.MontoBs &gt; cupo.DisponibleBs)
     return Conflict(new Respuesta($"El monto supera el cupo disponible: quedan {…}.")); // 409: cupo</code></pre>
   </div>
   <ul class="explica">
@@ -978,7 +982,7 @@ if (req.MontoBs &gt; cupo.LibreBs)
     <li><b><code>ValidationProblemDetails</code></b> es el formato del RFC 9110 / RFC 7807: <code>type</code>, <code>title</code>, <code>status</code> y <code>errors</code> con una lista por campo. La web lo usa para pintar el error debajo de cada casilla.</li>
     <li><b><code>ModelState.AddModelError</code></b> agrega a mano un error de campo que los atributos no pueden saber (el mínimo depende del proyecto), con el mismo formato que los automáticos.</li>
     <li><b>Enums como texto</b>: <code>JsonStringEnumConverter(allowIntegerValues: false)</code> hace que se envíe <code>"Engorde"</code>; un <code>7</code> da 400 en vez de guardar un valor inexistente.</li>
-    <li><b>Excepciones del dominio → 409</b>: <code>ProyectoGanadero</code> e <code>Inversion</code> lanzan <code>TransicionInvalidaException</code> / <code>ReglaInversionException</code> si la acción no vale en su estado; el controlador las atrapa y responde 409 con el mensaje.</li>
+    <li><b>Excepciones del dominio → 409</b>: <code>ProyectoGanadero</code> e <code>Inversion</code> lanzan <code>TransicionInvalidaException</code> / <code>ReglaInversionException</code> si la acción no vale en su estado; responden 409 con el mensaje. Lo hace <code>FiltroReglas</code> (un <code>IExceptionFilter</code> registrado para todos los controladores): <code>ReglaNegocioException</code> → 409, <code>NoEncontradoException</code> → 404, <code>DatoInvalidoException</code> → 400 en el campo. Así no se repite <code>try/catch</code>.</li>
     <li><b>Mensajes que no revelan datos</b>: «Correo o contraseña incorrectos» sin decir cuál falló; reenviar el OTP responde igual exista o no la cuenta.</li>
   </ul>
 
@@ -1025,7 +1029,7 @@ if (req.MontoBs &gt; cupo.LibreBs)
       <tr><td><code>AddScoped</code></td><td>petición HTTP</td><td><code>AppDbContext</code> (lo pone <code>AddDbContext</code>), <code>TokenJwtService</code>, <code>OtpService</code>, <code>GestorInversiones</code>. Todo lo que usa el DbContext tiene que ser scoped o más corto.</td></tr>
       <tr><td><code>AddSingleton</code></td><td>toda la aplicación</td><td><code>TimeProvider.System</code>, el almacén cifrado de archivos, los creadores del Factory Method (no guardan estado).</td></tr>
       <tr><td><code>AddTransient</code></td><td>cada vez que se pide</td><td>No se usa: ningún servicio lo necesita.</td></tr>
-      <tr><td><code>AddHostedService</code></td><td>toda la aplicación, en segundo plano</td><td><code>VencimientoReservas</code>: cada minuto vence las reservas sin pagar.</td></tr>
+      <tr><td><code>AddHostedService</code></td><td>toda la aplicación, en segundo plano</td><td><code>RevisionPeriodica</code>: cada minuto vence reservas, cierra rondas y deja firmes las liquidaciones.</td></tr>
     </tbody>
   </table></div>
 
@@ -1085,7 +1089,7 @@ public class GestorInversiones(AppDbContext db, TimeProvider reloj, IOptions&lt;
   <h3>TimeProvider, BackgroundService y CancellationToken</h3>
   <ul class="texto">
     <li><b><code>TimeProvider</code></b>: la hora se pide con <code>reloj.GetUtcNow()</code> en vez de <code>DateTime.Now</code>. En producción es el reloj real; en una prueba se puede adelantar 31 minutos y comprobar que la reserva venció sin esperar.</li>
-    <li><b><code>BackgroundService</code></b>: <code>VencimientoReservas</code> corre aparte de las peticiones con un <code>PeriodicTimer</code> de un minuto. Como no está dentro de una petición, crea su propio <i>scope</i> para pedir el <code>GestorInversiones</code> (que usa el DbContext, scoped).</li>
+    <li><b><code>BackgroundService</code></b>: <code>RevisionPeriodica</code> corre aparte de las peticiones con un <code>PeriodicTimer</code> de un minuto. Como no está dentro de una petición, crea su propio <i>scope</i> para pedir el <code>GestorInversiones</code> (que usa el DbContext, scoped).</li>
     <li><b><code>CancellationToken ct</code></b>: casi todas las acciones lo reciben y lo pasan a EF Core. Si el cliente cierra la pestaña, la consulta a SQL Server se cancela en vez de seguir trabajando para nadie.</li>
     <li><b><code>async</code>/<code>await</code></b> en todo lo que toca la base o el correo: mientras SQL Server responde, el hilo atiende otras peticiones.</li>
   </ul>
@@ -1153,7 +1157,7 @@ public async Task&lt;IActionResult&gt; Eliminar(Guid id, CancellationToken ct)</
 <section class="seccion" id="pruebas">
   <p class="eyebrow">Sección 15</p>
   <h2>Pruebas automáticas</h2>
-  <div class="breve"><strong>En breve</strong><p><code>dotnet test tests/api</code> corre más de cien pruebas xUnit sin Docker. Las de <b>integración</b> levantan la API real en memoria con <code>WebApplicationFactory</code> y le hacen peticiones HTTP; la base es EF Core <b>InMemory</b> y el correo se guarda en una lista.</p></div>
+  <div class="breve"><strong>En breve</strong><p><code>dotnet test tests/api</code> corre 159 pruebas xUnit sin Docker. Las de <b>integración</b> levantan la API real en memoria con <code>WebApplicationFactory</code> y le hacen peticiones HTTP; la base es EF Core <b>InMemory</b> y el correo se guarda en una lista.</p></div>
   <div class="codigo">
     <div class="codigo-cabecera"><code>tests/api/Integration/TokenJwtTests.cs</code></div>
 <pre><code class="language-csharp">[Fact]
@@ -1166,7 +1170,7 @@ public async Task Un_token_vencido_da_401()
   </div>
   <ul class="explica">
     <li><b><code>ApiFactory : WebApplicationFactory&lt;Program&gt;</code></b> arranca <code>Program.cs</code> en el entorno <code>Testing</code>, cambia SQL Server por InMemory y el SMTP por un correo en memoria, y pone claves de prueba con <code>UseSetting</code>. Por eso <code>Program.cs</code> termina con <code>public partial class Program;</code>.</li>
-    <li><b>Integration/</b>: el contrato HTTP (códigos, cabecera Location, roles, bloqueo, OTP, CRUD de proyectos, inversiones). <b>Patterns/</b>: cada patrón de diseño por separado.</li>
+    <li><b>Integration/</b>: el contrato HTTP (códigos, cabecera Location, roles, bloqueo, OTP, CRUD de proyectos, inversiones, rondas, operación, liquidación). <b>Patterns/</b>: cada patrón de diseño por separado.</li>
     <li>Límite de InMemory: no aplica índices únicos ni claves foráneas. Por eso el CI repetido también se revisa en el controlador, antes de guardar.</li>
   </ul>
 </section>
@@ -1339,8 +1343,61 @@ const ENDPOINTS = [
     ['POST', '/{id}/pago/confirmar', 'Confirma o rechaza el pago', '200 · 404 · 409'],
   ] },
   { ctrl: 'PortafolioController', ruta: '/api/portafolio', roles: 'Inversionista, Administrador', filas: [
-    ['GET', '', 'Participaciones pagadas y total invertido', '200'],
+    ['GET', '', 'Mis participaciones, su estado y lo cobrado', '200'],
     ['GET', '/{inversionId}/constancia', 'Constancia de una participación', '200 · 404'],
+  ] },
+  { ctrl: 'RondasController', ruta: '/api/rondas', roles: 'Todos los roles (cerrar: Analista)', filas: [
+    ['GET', '', 'Las rondas de los proyectos que puede ver quien consulta, de la más nueva a la más vieja', '200'],
+    ['GET', '/{proyectoId}', 'La ronda de un proyecto', '200 · 404'],
+    ['POST', '/{proyectoId}/cerrar', 'Adelanta el cierre. Solo si el financiamiento mínimo ya está pagado (409 si no)', '200 · 409'],
+  ] },
+  { ctrl: 'ComprasController', ruta: '/api/compras', roles: 'Analista, Administrador', filas: [
+    ['GET', '', 'Proyectos financiados que están comprando o trasladando', '200'],
+    ['POST', '/{proyectoId}/lotes', 'Registra una compra con su factura. No puede costar más que el saldo del proyecto (409)', '201 · 400 · 409'],
+    ['POST', '/lotes/{loteId}/traslados', 'Registra un viaje con su guía GMA. Sin guía, o con la guía vencida, no se guarda (RNF-11)', '201 · 400 · 409'],
+    ['POST', '/{proyectoId}/iniciar', 'Empieza el ciclo productivo: exige al menos una compra y que todas hayan llegado', '200 · 409'],
+  ] },
+  { ctrl: 'AvancesController', ruta: '/api/avances', roles: 'Productor, Analista, Administrador', filas: [
+    ['GET', '/proyectos', 'Proyectos en ejecución sobre los que se puede registrar (el celular los guarda para trabajar sin señal)', '200'],
+    ['GET', '', 'Avances de un proyecto, del más nuevo al más viejo', '200'],
+    ['POST', '/{proyectoId}', 'RF-18: guarda el avance con foto, fecha y ubicación. Si está fuera de rango queda observado (RF-19). Si ese id ya existe responde 200 con el que está guardado: reenviar no duplica (RNF-04)', '200 · 201 · 400 · 409'],
+    ['POST', '/{id}/revision', 'RF-19: el analista valida o descarta un avance observado, con su comentario', '200 · 409'],
+  ] },
+  { ctrl: 'IncidenciasController', ruta: '/api/incidencias', roles: 'Productor, Analista, Administrador', filas: [
+    ['GET', '', 'Incidencias de los proyectos que puede ver quien consulta, de la más nueva a la más vieja', '200'],
+    ['GET', '/{id}', 'Una incidencia con su reclamo', '200 · 404'],
+    ['POST', '/{proyectoId}', 'RF-20: reporta con evidencia y avisa a los inversionistas', '201 · 400 · 409'],
+    ['POST', '/{id}/solicitar-informe', 'El analista pide el certificado veterinario u otro informe', '200'],
+    ['POST', '/{id}/certificado', 'El productor adjunta el certificado veterinario', '200'],
+    ['POST', '/{id}/resolucion', 'El analista valida o descarta. Al validar, el gasto extraordinario sale del saldo del proyecto', '200 · 409'],
+    ['POST', '/{id}/reclamo', 'RF-21: presenta el reclamo a la aseguradora (solo de una incidencia validada)', '200 · 409'],
+    ['POST', '/{id}/reclamo/respuesta', 'RF-21: registra la respuesta de la aseguradora. Si paga, la indemnización entra al proyecto', '200 · 409'],
+  ] },
+  { ctrl: 'CuentasController', ruta: '/api/cuentas', roles: 'Productor, Administrador', filas: [
+    ['GET', '', 'Las cuentas de mis proyectos en ejecución o ya vendidos', '200'],
+    ['POST', '/{proyectoId}/gastos', 'Registra un gasto con su comprobante. No puede superar el saldo del proyecto (409)', '201 · 400 · 409'],
+    ['POST', '/{proyectoId}/ventas', 'Registra una venta con su factura. No se venden más cabezas de las que hay (400)', '201 · 400 · 409'],
+    ['POST', '/{proyectoId}/gastos/{id}/anular', 'Anula un gasto con su motivo: no se borra, se agrega el movimiento contrario (RNF-03)', '200'],
+    ['POST', '/{proyectoId}/ventas/{id}/anular', 'Anula una venta con su motivo (RNF-03). No puede dejar el saldo en negativo', '200'],
+    ['POST', '/{proyectoId}/cerrar-ciclo', 'Cierra el ciclo y entrega las cuentas. Todo animal tiene que estar vendido o justificado (409)', '200 · 409'],
+  ] },
+  { ctrl: 'LiquidacionesController', ruta: '/api/liquidaciones', roles: 'Analista (calcular, aprobar), Inversionista (cobrar, reclamar)', filas: [
+    ['GET', '', 'Proyectos vendidos, en liquidación o liquidados, con la cuenta de hoy', '200'],
+    ['POST', '/{proyectoId}/calcular', 'RF-23: calcula y guarda la liquidación de un proyecto vendido', '200 · 409'],
+    ['POST', '/{proyectoId}/devolver', 'Devuelve las cuentas al productor con el motivo. Si ya había un cálculo, queda reemplazado', '200 · 409'],
+    ['POST', '/{proyectoId}/aprobar/codigo', 'RNF-01: envía al analista el código para aprobar', '200'],
+    ['POST', '/{proyectoId}/aprobar', 'RF-24: aprueba la liquidación con el código y avisa a los inversionistas. Sin aprobación no se paga', '200 · 400 · 409'],
+    ['POST', '/pagos/{pagoId}/reclamo/respuesta', 'RF-24: responde un reclamo. Procedente: las cuentas vuelven al productor y habrá otra versión', '200 · 409'],
+    ['GET', '/mias', 'Mis liquidaciones: cada una con el cálculo completo y solo mi pago', '200'],
+    ['POST', '/pagos/{pagoId}/codigo', 'RNF-01: envía al inversionista el código para cobrar', '200'],
+    ['POST', '/pagos/{pagoId}/conformidad', 'RF-24 y RF-25: conformidad con OTP y cuenta. También corrige la cuenta si la transferencia falló', '200 · 400 · 409'],
+    ['POST', '/pagos/{pagoId}/reclamo', 'RF-24: reclama dentro del plazo, con su motivo', '200 · 409'],
+  ] },
+  { ctrl: 'ExpedientesController', ruta: '/api/expedientes', roles: 'Todos los involucrados en el proyecto', filas: [
+    ['GET', '', 'Proyectos publicados cuyo expediente puede ver quien consulta', '200'],
+    ['GET', '/{proyectoId}', 'El expediente completo. Se arma en el momento con los registros del proyecto: no tiene tabla propia', '200 · 404'],
+    ['GET', '/{proyectoId}/conciliacion', 'RNF-09: cada movimiento de dinero y el saldo. En un proyecto liquidado el saldo es cero', '200 · 404'],
+    ['GET', '/documentos/{id}', 'Abre un documento del expediente, descifrado. El proxy revisa que quien lo pide pueda ver el proyecto', '200 · 404'],
   ] },
   { ctrl: 'AdminUsuariosController', ruta: '/api/admin/usuarios', roles: 'Administrador', filas: [
     ['GET', '', 'Lista de cuentas con rol y bloqueo', '200'],
@@ -1370,7 +1427,8 @@ const CLASE = [
   ['CreatedAtAction y cabecera Location', 'pasada', 'ProyectosController.CrearBorrador', 'El 201 dice dónde quedó el recurso nuevo, como manda REST.'],
   ['IOptions<T> + ValidateOnStart', 'nuevo', 'Configuration/Opciones.cs', 'Configuración con tipo, validada al arrancar; reemplaza al Singleton (sección 12).'],
   ['TimeProvider', 'nuevo', 'TokenJwtService, GestorInversiones', 'Reloj inyectable: en pruebas se adelanta la hora para probar vencimientos sin esperar.'],
-  ['BackgroundService', 'nuevo', 'Services/Investments/VencimientoReservas.cs', 'Tarea que corre cada minuto fuera de las peticiones para vencer reservas.'],
+  ['IExceptionFilter', 'nuevo', 'Configuration/FiltroReglas.cs', 'Convierte las excepciones del negocio en 400, 404 o 409 en un solo lugar.'],
+  ['BackgroundService', 'nuevo', 'Services/RevisionPeriodica.cs', 'Tarea que corre cada minuto fuera de las peticiones: reservas, rondas y liquidaciones.'],
   ['CancellationToken', 'nuevo', 'parámetro ct de las acciones', 'Si el cliente abandona, se cancela la consulta a la base.'],
   ['ProblemDetails / ValidationProblemDetails', 'nuevo', 'respuestas 400', 'Formato estándar de error (RFC 9110); ValidationProblem(ModelState).'],
   ['[ProducesResponseType] y comentarios ///', 'nuevo', 'todos los controladores', 'Documentan en Swagger cada código posible y su cuerpo.'],
@@ -1390,7 +1448,7 @@ const PREGUNTAS = [
   ['jwt', '¿Dónde está la clave de firma?', 'Nunca en el repositorio. En desarrollo la genera ClavesDesarrollo en App_Data/claves-desarrollo.json (ignorado por git). Fuera de desarrollo, en user-secrets o variables de entorno; si falta o tiene menos de 32 bytes, la API no arranca.'],
   ['jwt', '¿Por qué el token dura 120 minutos y no 15 como en el Carrito?', 'No hay refresh token: con 15 minutos el usuario quedaría afuera a mitad de una inversión. Es configurable en Jwt:MinutosVigencia. Lo correcto a futuro es token corto + refresh token.'],
   ['jwt', 'Si el administrador le cambia el rol a alguien, ¿cuándo se nota?', 'En su próximo inicio de sesión: el rol viaja dentro del token y el token no se consulta contra la base.'],
-  ['jwt', '¿Cómo sabe la API de quién es cada proyecto?', 'Por el claim sub del token (User.IdUsuario()). Nunca se toma el id del cuerpo de la petición; las consultas se filtran por ese id.'],
+  ['jwt', '¿Cómo sabe la API de quién es cada proyecto?', 'Por el claim sub del token (User.ObtenerIdUsuario()). Nunca se toma el id del cuerpo de la petición; las consultas se filtran por ese id.'],
   ['jwt', '¿Por qué lo ajeno responde 404 y no 403?', 'Para no confirmar que ese id existe. El 403 queda para «tu rol no puede usar esta ruta».'],
   ['jwt', '¿Qué hace MapInboundClaims = false?', 'Evita que .NET renombre los claims a URLs largas (sub → nameidentifier). Así se leen como "sub" y "role", igual que en el token.'],
   ['jwt', '¿Cómo se protege el login de ataques de fuerza bruta?', 'Identity bloquea la cuenta 15 minutos al 5.º intento fallido (423) y se avisa por correo. El mensaje de error no dice si falló el correo o la contraseña.'],
@@ -1412,7 +1470,10 @@ const PREGUNTAS = [
   ['csharp', '¿Qué diferencia hay entre AddScoped, AddSingleton y AddTransient?', 'Scoped: una instancia por petición (el DbContext). Singleton: una para toda la app (TimeProvider). Transient: una nueva cada vez que se pide (no se usa).'],
   ['csharp', '¿Por qué IOptions en vez de leer IConfiguration directo?', 'Tiene tipo, valores por defecto y se valida al arrancar con ValidateOnStart: un error de configuración aparece antes de atender a nadie.'],
   ['csharp', '¿Para qué sirve TimeProvider?', 'Para pedir la hora a un servicio inyectado: en las pruebas se adelanta el reloj y se comprueba que una reserva vence sin esperar 30 minutos.'],
-  ['csharp', '¿Qué hace VencimientoReservas?', 'Es un BackgroundService: cada minuto busca reservas vencidas sin pago, las marca como Vencida y libera el cupo. Crea su propio scope porque usa el DbContext.'],
+  ['datos', '¿Qué clases del dominio no son tablas?', 'Las que se calculan en el momento: CalculoLiquidacion, VistaExpediente, ConfiguracionEscenario, CupoProyecto y ExistenciasGanado. No se guardan porque serían copias de datos que ya están en otras tablas. El saldo tampoco es columna: es la suma de MovimientosDinero.'],
+  ['datos', '¿Cómo se impide borrar dinero o bitácora?', 'AppDbContext revisa los cambios antes de guardar y rechaza modificar o borrar esas filas. Una corrección es otra fila: la anulación con su motivo.'],
+  ['csharp', '¿Por qué los controladores nuevos no tienen try/catch?', 'Porque FiltroReglas atrapa las excepciones del negocio y las convierte en 400, 404 o 409.'],
+  ['csharp', '¿Qué hace RevisionPeriodica?', 'Es un BackgroundService: cada minuto vence las reservas sin pago, cierra las rondas que llegaron a su fecha y deja firmes las liquidaciones cuyo plazo de reclamo terminó. Si una tarea falla, las otras corren igual. Crea su propio scope porque usa el DbContext.'],
   ['csharp', '¿Cómo se prueba la API sin SQL Server?', 'WebApplicationFactory levanta Program.cs en el entorno Testing con EF Core InMemory y un correo en memoria; las pruebas hacen peticiones HTTP reales a esa API.'],
   ['entorno', '¿Qué hace falta para correrla en una máquina nueva?', 'Docker, .NET 10 y Node. docker compose up -d --wait, dotnet run --project apps/api --launch-profile https y npm run dev en apps/web. No hay que crear archivos de configuración.'],
   ['entorno', '¿La clave de SQL Server en appsettings.Development.json no es un secreto subido al repo?', 'Es una clave de prueba de un contenedor local que solo escucha en 127.0.0.1; no protege nada real. Las claves de verdad (JWT, AES) nunca se suben, y fuera de Development la API exige que vengan de afuera.'],
@@ -1458,7 +1519,7 @@ $$('#filtro-preguntas button').forEach((b) => b.addEventListener('click', () => 
 
 // Decodificador de JWT (solo lee; no verifica la firma)
 const EXPLICA_CLAIM = {
-  sub: 'Id del usuario (Guid). Es lo que usa User.IdUsuario().', email: 'Correo de la cuenta.',
+  sub: 'Id del usuario (Guid). Es lo que usa User.ObtenerIdUsuario().', email: 'Correo de la cuenta.',
   role: 'Rol; lo lee [Authorize(Roles)].', jti: 'Id único de este token.',
   nbf: 'No vale antes de esta fecha.', exp: 'Vence en esta fecha.', iat: 'Emitido en esta fecha.',
   iss: 'Quién lo emitió.', aud: 'Para quién es.',
