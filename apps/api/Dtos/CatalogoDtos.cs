@@ -45,10 +45,10 @@ public record ProyectoCatalogoDto(
 
     // Financiamiento
     decimal MetaBs,
-    decimal MinimoBs,
+    decimal InversionMinimaBs,
     decimal RecaudadoBs,
     decimal ReservadoBs,
-    decimal CupoLibreBs,
+    decimal CupoDisponibleBs,
     decimal PorcentajeFinanciado,
 
     // Riesgos y supuestos de los escenarios
@@ -59,9 +59,13 @@ public record ProyectoCatalogoDto(
     decimal? MortalidadPct,
     decimal? VariacionPct,
 
-    DateTimeOffset? CierreRondaEn)
+    decimal FinanciamientoMinimoBs,
+    decimal ParticipacionProductorPct,
+    decimal? ComisionPct,
+    DateTimeOffset? FechaCierrePrevista,
+    int MinutosReserva)
 {
-    public static ProyectoCatalogoDto Desde(ProyectoGanadero p, CupoProyecto cupo) => new(
+    public static ProyectoCatalogoDto CrearDesde(ProyectoGanadero p, CupoProyecto cupo, int minutosReserva) => new(
         Id: p.Id,
         Linea: p.Linea,
         Nombre: p.Nombre,
@@ -69,10 +73,10 @@ public record ProyectoCatalogoDto(
         PlazoMeses: p.PlazoMeses,
 
         MetaBs: p.MontoRequeridoBs,
-        MinimoBs: p.MontoMinimoBs,
+        InversionMinimaBs: p.InversionMinimaBs,
         RecaudadoBs: cupo.RecaudadoBs,
         ReservadoBs: cupo.ReservadoBs,
-        CupoLibreBs: cupo.LibreBs,
+        CupoDisponibleBs: cupo.DisponibleBs,
         PorcentajeFinanciado: cupo.PorcentajeFinanciado,
 
         NivelRiesgo: p.NivelRiesgo,
@@ -82,7 +86,11 @@ public record ProyectoCatalogoDto(
         MortalidadPct: p.MortalidadPct,
         VariacionPct: p.VariacionPct,
 
-        CierreRondaEn: p.CierreRondaEn);
+        FinanciamientoMinimoBs: p.FinanciamientoMinimoBs,
+        ParticipacionProductorPct: p.ParticipacionProductorPct,
+        ComisionPct: p.ComisionPct,
+        FechaCierrePrevista: p.Ronda?.FechaCierrePrevista,
+        MinutosReserva: minutosReserva);
 }
 
 /// <summary>Un escenario del simulador (optimista, esperado o pesimista) con sus supuestos y su resultado.</summary>
@@ -92,7 +100,9 @@ public record EscenarioDto(
     decimal CostosPct,
     decimal MortalidadPct,
     decimal ValorEstimadoBs,
-    decimal ResultadoBs);
+    decimal ResultadoBs,
+    decimal ComisionBs,
+    decimal ParteProductorBs);
 
 /// <summary>
 /// RF-12: tres escenarios con sus supuestos y la advertencia de que no son garantizados (RNF-06).
@@ -101,7 +111,7 @@ public record EscenarioDto(
 public record SimulacionDto(
     Guid ProyectoId,
     decimal MontoBs,
-    decimal MinimoBs,
+    decimal InversionMinimaBs,
     IReadOnlyList<EscenarioDto> Escenarios,
     bool SupuestosPropios,
     string Advertencia,

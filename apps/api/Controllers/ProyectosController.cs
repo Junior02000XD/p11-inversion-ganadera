@@ -43,7 +43,7 @@ public class ProyectosController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType)]
     public async Task<ActionResult<ProyectoDto>> CrearBorrador(ProyectoEntradaDto entrada, CancellationToken ct)
     {
-        var productorId = User.IdUsuario();
+        var productorId = User.ObtenerIdUsuario();
         if (EsAdministrador)
         {
             // El administrador postula en nombre de un productor: la referencia tiene que existir (si no, 400).
@@ -55,13 +55,13 @@ public class ProyectosController(
             productorId = id;
         }
 
-        var datos = entrada.ADatosFicha();
-        var resultado = selector.Para(datos.Linea).CrearBorrador(productorId, datos);
-        if (resultado.Proyecto is null) return Errores(resultado.Errores);
+        var datos = entrada.ConvertirADatosFicha();
+        var resultado = selector.ObtenerCreador(datos.Linea).CrearBorrador(productorId, datos);
+        if (resultado.Proyecto is null) return ResponderErroresValidacion(resultado.Errores);
 
         db.Proyectos.Add(resultado.Proyecto);
         await db.SaveChangesAsync(ct);
-        return CreatedAtAction(nameof(Obtener), new { id = resultado.Proyecto.Id }, ProyectoDto.Desde(resultado.Proyecto));
+        return CreatedAtAction(nameof(Obtener), new { id = resultado.Proyecto.Id }, ProyectoDto.CrearDesde(resultado.Proyecto));
     }
 
     /// <summary>Lista los proyectos, del más nuevo al más viejo.</summary>
@@ -73,10 +73,10 @@ public class ProyectosController(
     [ProducesResponseType<IReadOnlyList<ProyectoDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<ProyectoDto>>> Listar(CancellationToken ct)
     {
-        var proyectos = await Visibles()
-            .OrderByDescending(p => p.CreadoEn)
+        var proyectos = await ConsultarProyectosVisibles()
+            .OrderByDescending(p => p.FechaCreacion)
             .ToListAsync(ct);
-        return proyectos.Select(ProyectoDto.Desde).ToList();
+        return proyectos.Select(ProyectoDto.CrearDesde).ToList();
     }
 
     /// <summary>Un proyecto por su id; 404 si no existe o no es del productor.</summary>
@@ -92,7 +92,7 @@ public class ProyectosController(
     public async Task<ActionResult<ProyectoDto>> Obtener(Guid id, CancellationToken ct)
     {
         var proyecto = await BuscarAsync(id, ct);
-        return proyecto is null ? NotFound(new Respuesta("No encontramos el proyecto.")) : ProyectoDto.Desde(proyecto);
+        return proyecto is null ? NotFound(new Respuesta("No encontramos el proyecto.")) : ProyectoDto.CrearDesde(proyecto);
     }
 
     /// <summary>Corrige la ficha. Solo en borrador (409 si no); la línea productiva no cambia (400).</summary>
@@ -120,16 +120,16 @@ public class ProyectosController(
         IReadOnlyList<ErrorCampo> errores;
         try
         {
-            errores = proyecto.Actualizar(entrada.ADatosFicha());
+            errores = proyecto.Actualizar(entrada.ConvertirADatosFicha());
         }
         catch (TransicionInvalidaException ex)
         {
             return Conflict(new Respuesta(ex.Message));
         }
-        if (errores.Count > 0) return Errores(errores);
+        if (errores.Count > 0) return ResponderErroresValidacion(errores);
 
         await db.SaveChangesAsync(ct);
-        return ProyectoDto.Desde(proyecto);
+        return ProyectoDto.CrearDesde(proyecto);
     }
 
     /// <summary>Elimina un borrador (204). Lo que ya pasó por evaluación no se borra (409).</summary>
@@ -160,6 +160,7 @@ public class ProyectosController(
 
         // Un borrador que volvió observado ya tiene historial; la FK es Restrict, así que se borra primero.
         db.HistorialProyectos.RemoveRange(db.HistorialProyectos.Where(h => h.ProyectoId == id));
+        db.EvaluacionesTecnicas.RemoveRange(db.EvaluacionesTecnicas.Where(e => e.ProyectoId == id));
         db.Proyectos.Remove(proyecto);
         await db.SaveChangesAsync(ct);
         return NoContent();
@@ -175,14 +176,14 @@ public class ProyectosController(
     [HttpGet("{id:guid}/historial")]
     [ProducesResponseType<IReadOnlyList<HistorialProyectoDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<IReadOnlyList<HistorialProyectoDto>>> Historial(Guid id, CancellationToken ct)
+    public async Task<ActionResult<IReadOnlyList<HistorialProyectoDto>>> ListarHistorial(Guid id, CancellationToken ct)
     {
         if (await BuscarAsync(id, ct) is null) return NotFound(new Respuesta("No encontramos el proyecto."));
         var historial = await db.HistorialProyectos
             .Where(h => h.ProyectoId == id)
             .OrderBy(h => h.Fecha)
             .ToListAsync(ct);
-        return historial.Select(HistorialProyectoDto.Desde).ToList();
+        return historial.Select(HistorialProyectoDto.CrearDesde).ToList();
     }
 
     /// <summary>
@@ -212,25 +213,25 @@ public class ProyectosController(
         try
         {
             // Comando del mismo nombre que esta acción: por eso va con su namespace.
-            await ciclo.EjecutarAsync(new Services.Projects.EnviarARevision(proyecto.Id, User.Correo()), ct);
+            await ciclo.EjecutarAsync(new Services.Projects.EnviarARevision(proyecto.Id, User.ObtenerCorreo()), ct);
         }
         catch (TransicionInvalidaException ex)
         {
             return Conflict(new Respuesta(ex.Message));
         }
-        return ProyectoDto.Desde(proyecto);
+        return ProyectoDto.CrearDesde(proyecto);
     }
 
     /// <summary>El productor ve solo los suyos; el administrador, todos.</summary>
-    private IQueryable<ProyectoGanadero> Visibles()
+    private IQueryable<ProyectoGanadero> ConsultarProyectosVisibles()
     {
         if (EsAdministrador) return db.Proyectos;
-        var productorId = User.IdUsuario();
+        var productorId = User.ObtenerIdUsuario();
         return db.Proyectos.Where(p => p.ProductorId == productorId);
     }
 
     private Task<ProyectoGanadero?> BuscarAsync(Guid id, CancellationToken ct) =>
-        Visibles().FirstOrDefaultAsync(p => p.Id == id, ct);
+        ConsultarProyectosVisibles().FirstOrDefaultAsync(p => p.Id == id, ct);
 
     private async Task<bool> EsProductorAsync(Guid id)
     {
@@ -238,7 +239,7 @@ public class ProyectosController(
         return usuario is not null && await usuarios.IsInRoleAsync(usuario, Roles.Productor);
     }
 
-    private ActionResult Errores(IReadOnlyList<ErrorCampo> errores) =>
+    private ActionResult ResponderErroresValidacion(IReadOnlyList<ErrorCampo> errores) =>
         ValidationProblem(new ValidationProblemDetails(errores
             .GroupBy(e => e.Campo)
             .ToDictionary(g => g.Key, g => g.Select(e => e.Mensaje).ToArray())));

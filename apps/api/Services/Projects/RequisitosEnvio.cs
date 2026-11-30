@@ -13,8 +13,8 @@ public abstract class RequisitoEnvio
 {
     private RequisitoEnvio? _siguiente;
 
-    /// <summary>Engancha el siguiente eslabón y lo devuelve, para encadenar: a.Luego(b).Luego(c).</summary>
-    public RequisitoEnvio Luego(RequisitoEnvio siguiente)
+    /// <summary>Engancha el siguiente eslabón y lo devuelve, para encadenar: a.EncadenarSiguiente(b).EncadenarSiguiente(c).</summary>
+    public RequisitoEnvio EncadenarSiguiente(RequisitoEnvio siguiente)
     {
         _siguiente = siguiente;
         return siguiente;
@@ -23,18 +23,18 @@ public abstract class RequisitoEnvio
     /// <summary>Devuelve el motivo del primer requisito que no se cumple, o null si se cumplen todos.</summary>
     public async Task<string?> RevisarAsync(ProyectoGanadero proyecto, CancellationToken ct)
     {
-        var incumplido = await IncumplidoAsync(proyecto, ct);
+        var incumplido = await ObtenerMotivoIncumplimientoAsync(proyecto, ct);
         if (incumplido is not null || _siguiente is null) return incumplido;
         return await _siguiente.RevisarAsync(proyecto, ct);
     }
 
-    protected abstract Task<string?> IncumplidoAsync(ProyectoGanadero proyecto, CancellationToken ct);
+    protected abstract Task<string?> ObtenerMotivoIncumplimientoAsync(ProyectoGanadero proyecto, CancellationToken ct);
 }
 
 /// <summary>RF-08: una ficha incompleta o fuera de rango no se envía.</summary>
 public class FichaCompleta : RequisitoEnvio
 {
-    protected override Task<string?> IncumplidoAsync(ProyectoGanadero proyecto, CancellationToken ct)
+    protected override Task<string?> ObtenerMotivoIncumplimientoAsync(ProyectoGanadero proyecto, CancellationToken ct)
     {
         var errores = proyecto.Validar();
         return Task.FromResult(errores.Count == 0 ? null : "La ficha tiene campos con error: " + string.Join(" ", errores.Select(e => e.Mensaje)));
@@ -44,7 +44,7 @@ public class FichaCompleta : RequisitoEnvio
 /// <summary>RF-04: un usuario no verificado no puede publicar.</summary>
 public class ProductorVerificado(AppDbContext db) : RequisitoEnvio
 {
-    protected override async Task<string?> IncumplidoAsync(ProyectoGanadero proyecto, CancellationToken ct)
+    protected override async Task<string?> ObtenerMotivoIncumplimientoAsync(ProyectoGanadero proyecto, CancellationToken ct)
     {
         var productor = await db.Users.FindAsync([proyecto.ProductorId], ct);
         return productor?.EstadoVerificacion == EstadoVerificacion.Verificado ? null : "Tu identidad todavía no está verificada.";
@@ -54,7 +54,7 @@ public class ProductorVerificado(AppDbContext db) : RequisitoEnvio
 /// <summary>RF-05: sin el RUNSA y el título o el contrato del predio aprobados, el proyecto no pasa a revisión técnica.</summary>
 public class DocumentosDelPredio(AppDbContext db) : RequisitoEnvio
 {
-    protected override async Task<string?> IncumplidoAsync(ProyectoGanadero proyecto, CancellationToken ct)
+    protected override async Task<string?> ObtenerMotivoIncumplimientoAsync(ProyectoGanadero proyecto, CancellationToken ct)
     {
         var aprobados = await db.Documentos
             .Where(d => d.UsuarioId == proyecto.ProductorId && d.Estado == EstadoDocumento.Aprobado)
@@ -75,8 +75,8 @@ public class RequisitosEnvio(AppDbContext db)
     public Task<string?> RevisarAsync(ProyectoGanadero proyecto, CancellationToken ct = default)
     {
         var cadena = new FichaCompleta();
-        cadena.Luego(new ProductorVerificado(db))
-              .Luego(new DocumentosDelPredio(db));
+        cadena.EncadenarSiguiente(new ProductorVerificado(db))
+              .EncadenarSiguiente(new DocumentosDelPredio(db));
         return cadena.RevisarAsync(proyecto, ct);
     }
 }

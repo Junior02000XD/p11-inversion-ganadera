@@ -34,11 +34,11 @@ public class CatalogoController(AppDbContext db, GestorInversiones inversiones) 
         [FromQuery] LineaProductiva? linea, [FromQuery] int? plazoMaximo, [FromQuery] decimal? minimoHasta,
         [FromQuery] string? zona, [FromQuery] NivelRiesgo? riesgo, CancellationToken ct)
     {
-        var consulta = Publicados();
+        var consulta = ConsultarProyectosPublicados();
         if (linea == LineaProductiva.Engorde) consulta = consulta.Where(p => p is ProyectoEngorde);
         if (linea == LineaProductiva.Lecheria) consulta = consulta.Where(p => p is ProyectoLecheria);
         if (plazoMaximo is { } plazo) consulta = consulta.Where(p => p.PlazoMeses <= plazo);
-        if (minimoHasta is { } tope) consulta = consulta.Where(p => p.MontoMinimoBs <= tope);
+        if (minimoHasta is { } tope) consulta = consulta.Where(p => p.InversionMinimaBs <= tope);
         if (riesgo is { } nivel) consulta = consulta.Where(p => p.NivelRiesgo == nivel);
         if (!string.IsNullOrWhiteSpace(zona))
         {
@@ -46,9 +46,9 @@ public class CatalogoController(AppDbContext db, GestorInversiones inversiones) 
             consulta = consulta.Where(p => p.Ubicacion.ToLower().Contains(texto));
         }
 
-        var proyectos = await consulta.OrderBy(p => p.CierreRondaEn).ToListAsync(ct);
+        var proyectos = await consulta.OrderBy(p => p.Ronda!.FechaCierrePrevista).ToListAsync(ct);
         var cupos = await inversiones.CuposAsync(proyectos.Select(p => (p.Id, p.MontoRequeridoBs)).ToList(), ct);
-        return proyectos.Select(p => ProyectoCatalogoDto.Desde(p, cupos[p.Id])).ToList();
+        return proyectos.Select(p => ProyectoCatalogoDto.CrearDesde(p, cupos[p.Id], inversiones.MinutosReserva)).ToList();
     }
 
     /// <summary>Un proyecto del catálogo, con sus riesgos y supuestos.</summary>
@@ -57,9 +57,9 @@ public class CatalogoController(AppDbContext db, GestorInversiones inversiones) 
     [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ProyectoCatalogoDto>> Obtener(Guid id, CancellationToken ct)
     {
-        var proyecto = await Publicados().FirstOrDefaultAsync(p => p.Id == id, ct);
+        var proyecto = await ConsultarProyectosPublicados().FirstOrDefaultAsync(p => p.Id == id, ct);
         if (proyecto is null) return NotFound(new Respuesta("Ese proyecto no está en el catálogo."));
-        return ProyectoCatalogoDto.Desde(proyecto, await inversiones.CupoAsync(proyecto.Id, proyecto.MontoRequeridoBs, ct));
+        return ProyectoCatalogoDto.CrearDesde(proyecto, await inversiones.CupoAsync(proyecto.Id, proyecto.MontoRequeridoBs, ct), inversiones.MinutosReserva);
     }
 
     /// <summary>RF-12: tres escenarios para el monto indicado, con los supuestos del analista o los que elija el inversionista.</summary>
@@ -69,19 +69,19 @@ public class CatalogoController(AppDbContext db, GestorInversiones inversiones) 
     [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<SimulacionDto>> Simular(Guid id, SimulacionRequest req, CancellationToken ct)
     {
-        var proyecto = await Publicados().FirstOrDefaultAsync(p => p.Id == id, ct);
+        var proyecto = await ConsultarProyectosPublicados().FirstOrDefaultAsync(p => p.Id == id, ct);
         if (proyecto is null) return NotFound(new Respuesta("Ese proyecto no está en el catálogo."));
 
         var supuestos = new SupuestosSimulacion(req.RendimientoPct, req.CostosPct, req.MortalidadPct, req.VariacionPct);
         var escenarios = SimuladorEscenarios.Simular(proyecto, req.MontoBs, supuestos)
-            .Select(e => new EscenarioDto(e.Tipo, e.RendimientoPct, e.CostosPct, e.MortalidadPct, e.ValorEstimadoBs, e.ResultadoBs(req.MontoBs)))
+            .Select(e => new EscenarioDto(e.Tipo, e.RendimientoPct, e.CostosPct, e.MortalidadPct, e.ValorEstimadoBs, e.ResultadoBs(req.MontoBs), e.ComisionBs, e.ParteProductorBs))
             .ToList();
-        var propios = SimuladorEscenarios.SonPropios(proyecto, supuestos);
+        var propios = SimuladorEscenarios.UsaSupuestosPropios(proyecto, supuestos);
         var advertencia = propios
             ? ConfiguracionEscenario.Advertencia + " Calculado con supuestos elegidos por ti, no con los del analista."
             : ConfiguracionEscenario.Advertencia;
-        return new SimulacionDto(proyecto.Id, req.MontoBs, proyecto.MontoMinimoBs, escenarios, propios, advertencia, proyecto.Riesgos);
+        return new SimulacionDto(proyecto.Id, req.MontoBs, proyecto.InversionMinimaBs, escenarios, propios, advertencia, proyecto.Riesgos);
     }
 
-    private IQueryable<ProyectoGanadero> Publicados() => db.Proyectos.Where(p => p.Estado == EstadoProyecto.EnFinanciamiento);
+    private IQueryable<ProyectoGanadero> ConsultarProyectosPublicados() => db.Proyectos.Where(p => p.Estado == EstadoProyecto.EnFinanciamiento);
 }

@@ -7,7 +7,7 @@ using P11.Api.Models;
 
 namespace P11.Api.Services.Auth;
 
-public record TokenEmitido(string Token, DateTimeOffset ExpiraEn);
+public record TokenEmitido(string Token, DateTimeOffset FechaExpiracion);
 
 public class TokenJwtService(IOptions<JwtOptions> opciones, TimeProvider reloj)
 {
@@ -26,11 +26,11 @@ public class TokenJwtService(IOptions<JwtOptions> opciones, TimeProvider reloj)
         };
         claims.AddRange(roles.Select(r => new Claim(ClaimRol, r)));
 
-        var credenciales = new SigningCredentials(ClaveDeFirma(_o), SecurityAlgorithms.HmacSha256);
+        var credenciales = new SigningCredentials(ObtenerClaveFirma(_o), SecurityAlgorithms.HmacSha256);
         var jwt = new JwtSecurityToken(_o.Emisor, _o.Audiencia, claims,
             notBefore: reloj.GetUtcNow().UtcDateTime, expires: expira.UtcDateTime, signingCredentials: credenciales);
         return new TokenEmitido(new JwtSecurityTokenHandler().WriteToken(jwt), expira);
     }
 
-    public static SymmetricSecurityKey ClaveDeFirma(JwtOptions o) => new(Convert.FromBase64String(o.ClaveFirma));
+    public static SymmetricSecurityKey ObtenerClaveFirma(JwtOptions o) => new(Convert.FromBase64String(o.ClaveFirma));
 }

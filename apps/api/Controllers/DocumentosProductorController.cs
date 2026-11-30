@@ -21,23 +21,23 @@ public class DocumentosProductorController(AppDbContext db, IAlmacenArchivos alm
     /// <summary>Mis documentos del predio, con su estado de revisión.</summary>
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<DocumentoDto>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<DocumentoDto>>> Mios(CancellationToken ct)
+    public async Task<ActionResult<IReadOnlyList<DocumentoDto>>> ListarDocumentosPropios(CancellationToken ct)
     {
         // El administrador ve los documentos del predio de todos los productores.
-        var id = User.IdUsuario();
+        var id = User.ObtenerIdUsuario();
         var todos = User.IsInRole(Roles.Administrador);
         var documentos = await db.Documentos
             .Where(d => (todos || d.UsuarioId == id) && DocumentoArchivo.TiposPredio.Contains(d.Tipo))
-            .OrderByDescending(d => d.SubidoEn)
+            .OrderByDescending(d => d.FechaCarga)
             .ToListAsync(ct);
-        return documentos.Select(DocumentoDto.Desde).ToList();
+        return documentos.Select(DocumentoDto.CrearDesde).ToList();
     }
 
     /// <summary>Descarga uno de mis documentos, descifrado.</summary>
     [HttpGet("{id:guid}/archivo")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Archivo(Guid id, CancellationToken ct)
+    public async Task<IActionResult> DescargarArchivo(Guid id, CancellationToken ct)
     {
         var archivo = await visor.AbrirAsync(id, User, ct);
         return archivo is null ? NotFound() : File(archivo.Datos, archivo.ContentType, archivo.Nombre);
@@ -64,7 +64,7 @@ public class DocumentosProductorController(AppDbContext db, IAlmacenArchivos alm
 
         var documento = new DocumentoArchivo
         {
-            UsuarioId = User.IdUsuario(),
+            UsuarioId = User.ObtenerIdUsuario(),
             Tipo = tipo,
             NombreOriginal = Path.GetFileName(archivo.FileName),
             ContentType = archivo.ContentType,
@@ -72,6 +72,6 @@ public class DocumentosProductorController(AppDbContext db, IAlmacenArchivos alm
         };
         db.Documentos.Add(documento);
         await db.SaveChangesAsync(ct);
-        return Created("/api/productor/documentos", DocumentoDto.Desde(documento));
+        return Created("/api/productor/documentos", DocumentoDto.CrearDesde(documento));
     }
 }

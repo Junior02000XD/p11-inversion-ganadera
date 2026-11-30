@@ -19,26 +19,26 @@ public class AnalistaController(AppDbContext db, IVisorDocumentos visor, Verific
     /// <summary>Verificaciones de identidad en revisión manual, con sus imágenes (RF-03).</summary>
     [HttpGet("verificaciones")]
     [ProducesResponseType<IReadOnlyList<VerificacionPendienteDto>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<VerificacionPendienteDto>>> VerificacionesEnRevision(CancellationToken ct)
+    public async Task<ActionResult<IReadOnlyList<VerificacionPendienteDto>>> ListarVerificacionesEnRevision(CancellationToken ct)
     {
         var pendientes = await (
             from u in db.Users
             where u.EstadoVerificacion == EstadoVerificacion.EnRevision
             join ur in db.UserRoles on u.Id equals ur.UserId
             join r in db.Roles on ur.RoleId equals r.Id
-            select new { u.Id, u.NombreCompleto, u.Email, u.Ci, Rol = r.Name, u.ConsentimientoDatosEn })
+            select new { u.Id, u.NombreCompleto, u.Email, u.Ci, Rol = r.Name, u.FechaConsentimiento })
             .ToListAsync(ct);
 
         var ids = pendientes.Select(p => p.Id).ToList();
         var documentos = await db.Documentos
-            .Where(d => ids.Contains(d.UsuarioId) && !DocumentoArchivo.TiposPredio.Contains(d.Tipo))
-            .OrderByDescending(d => d.SubidoEn)
+            .Where(d => ids.Contains(d.UsuarioId) && DocumentoArchivo.TiposIdentidad.Contains(d.Tipo))
+            .OrderByDescending(d => d.FechaCarga)
             .ToListAsync(ct);
 
         return pendientes.Select(p => new VerificacionPendienteDto(
-            p.Id, p.NombreCompleto, p.Email!, p.Ci, p.Rol!, p.ConsentimientoDatosEn,
+            p.Id, p.NombreCompleto, p.Email!, p.Ci, p.Rol!, p.FechaConsentimiento,
             // El envío más reciente de cada tipo (CI anverso, reverso y selfie).
-            documentos.Where(d => d.UsuarioId == p.Id).DistinctBy(d => d.Tipo).Select(DocumentoDto.Desde).ToList()))
+            documentos.Where(d => d.UsuarioId == p.Id).DistinctBy(d => d.Tipo).Select(DocumentoDto.CrearDesde).ToList()))
             .ToList();
     }
 
@@ -53,27 +53,27 @@ public class AnalistaController(AppDbContext db, IVisorDocumentos visor, Verific
         var usuario = await db.Users.FindAsync([usuarioId], ct);
         if (usuario is null) return NotFound(new Respuesta("No encontramos al usuario."));
         if (usuario.EstadoVerificacion != EstadoVerificacion.EnRevision)
-            return Conflict(new Respuesta($"La verificación está en estado {VerificacionService.Texto(usuario.EstadoVerificacion)}, no en revisión."));
+            return Conflict(new Respuesta($"La verificación está en estado {VerificacionService.ObtenerTexto(usuario.EstadoVerificacion)}, no en revisión."));
         if (!req.Aprobar && string.IsNullOrWhiteSpace(req.Motivo))
             return BadRequest(new Respuesta("Para rechazar hay que indicar el motivo."));
 
         var motivo = string.IsNullOrWhiteSpace(req.Motivo) ? "Aprobado en revisión manual." : req.Motivo.Trim();
-        await verificacion.DecidirAsync(usuario, req.Aprobar, User.Correo(), motivo, ct);
-        return Ok(new Respuesta($"Verificación de {usuario.NombreCompleto}: {VerificacionService.Texto(usuario.EstadoVerificacion)}."));
+        await verificacion.DecidirAsync(usuario, req.Aprobar, User.ObtenerCorreo(), motivo, ct);
+        return Ok(new Respuesta($"Verificación de {usuario.NombreCompleto}: {VerificacionService.ObtenerTexto(usuario.EstadoVerificacion)}."));
     }
 
     /// <summary>Documentos del predio por estado, por defecto los pendientes (RF-05).</summary>
     [HttpGet("documentos")]
     [ProducesResponseType<IReadOnlyList<DocumentoRevisionDto>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<DocumentoRevisionDto>>> DocumentosDelPredio(
+    public async Task<ActionResult<IReadOnlyList<DocumentoRevisionDto>>> ListarDocumentosPredio(
         [FromQuery] EstadoDocumento estado = EstadoDocumento.Pendiente, CancellationToken ct = default)
     {
         return await (
             from d in db.Documentos
             join u in db.Users on d.UsuarioId equals u.Id
             where d.Estado == estado && DocumentoArchivo.TiposPredio.Contains(d.Tipo)
-            orderby d.SubidoEn
-            select new DocumentoRevisionDto(d.Id, d.UsuarioId, u.Email!, d.Tipo, d.NombreOriginal, d.Estado, d.SubidoEn))
+            orderby d.FechaCarga
+            select new DocumentoRevisionDto(d.Id, d.UsuarioId, u.Email!, d.Tipo, d.NombreOriginal, d.Estado, d.FechaCarga))
             .ToListAsync(ct);
     }
 
@@ -91,8 +91,8 @@ public class AnalistaController(AppDbContext db, IVisorDocumentos visor, Verific
 
         documento.Estado = req.Aprobar ? EstadoDocumento.Aprobado : EstadoDocumento.Rechazado;
         documento.Motivo = req.Motivo?.Trim();
-        documento.RevisadoPor = User.Correo();
-        documento.RevisadoEn = reloj.GetUtcNow();
+        documento.CorreoRevisor = User.ObtenerCorreo();
+        documento.FechaRevision = reloj.GetUtcNow();
         await db.SaveChangesAsync(ct);
         return Ok(new Respuesta(req.Aprobar ? "Documento aprobado." : "Documento rechazado."));
     }
@@ -101,7 +101,7 @@ public class AnalistaController(AppDbContext db, IVisorDocumentos visor, Verific
     [HttpGet("archivos/{id:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Archivo(Guid id, CancellationToken ct)
+    public async Task<IActionResult> DescargarArchivo(Guid id, CancellationToken ct)
     {
         var archivo = await visor.AbrirAsync(id, User, ct);
         return archivo is null ? NotFound() : File(archivo.Datos, archivo.ContentType, archivo.Nombre);

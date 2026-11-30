@@ -27,7 +27,7 @@ public class VerificacionService(
     /// <summary>Guarda las imágenes cifradas, compara el rostro y deja al usuario Verificado o En revisión.</summary>
     public async Task EnviarAsync(Usuario usuario, IReadOnlyList<ImagenVerificacion> imagenes, CancellationToken ct = default)
     {
-        usuario.ConsentimientoDatosEn = reloj.GetUtcNow();
+        usuario.FechaConsentimiento = reloj.GetUtcNow();
         foreach (var imagen in imagenes)
         {
             db.Documentos.Add(new DocumentoArchivo
@@ -58,7 +58,7 @@ public class VerificacionService(
     public Task DecidirAsync(Usuario usuario, bool aprobar, string responsable, string motivo, CancellationToken ct = default) =>
         CambiarEstadoAsync(usuario, aprobar ? EstadoVerificacion.Verificado : EstadoVerificacion.Rechazado, responsable, motivo, ct);
 
-    public static string Texto(EstadoVerificacion e) => e switch
+    public static string ObtenerTexto(EstadoVerificacion e) => e switch
     {
         EstadoVerificacion.EnRevision => "En revisión",
         _ => e.ToString(),

@@ -37,7 +37,7 @@ public class AdminUsuariosController(
             from ur in rolesDelUsuario.DefaultIfEmpty()
             join r in db.Roles on ur.RoleId equals r.Id into rol
             from r in rol.DefaultIfEmpty()
-            orderby u.CreadoEn
+            orderby u.FechaCreacion
             select new { Usuario = u, Rol = r != null ? r.Name : null })
             .ToListAsync(ct);
 
@@ -66,7 +66,7 @@ public class AdminUsuariosController(
     public async Task<ActionResult<Respuesta>> CambiarRol(Guid id, CambiarRolRequest req)
     {
         if (!Roles.Todos.Contains(req.Rol)) return BadRequest(new Respuesta("Ese rol no existe."));
-        if (id == User.IdUsuario()) return BadRequest(new Respuesta("No puedes cambiar tu propio rol."));
+        if (id == User.ObtenerIdUsuario()) return BadRequest(new Respuesta("No puedes cambiar tu propio rol."));
 
         var usuario = await usuarios.FindByIdAsync(id.ToString());
         if (usuario is null) return NotFound(new Respuesta("No encontramos al usuario."));
@@ -117,7 +117,7 @@ public class AdminUsuariosController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Eliminar(Guid id, CancellationToken ct)
     {
-        if (id == User.IdUsuario()) return BadRequest(new Respuesta("No puedes eliminar tu propia cuenta."));
+        if (id == User.ObtenerIdUsuario()) return BadRequest(new Respuesta("No puedes eliminar tu propia cuenta."));
 
         var usuario = await usuarios.FindByIdAsync(id.ToString());
         if (usuario is null) return NotFound(new Respuesta("No encontramos al usuario."));

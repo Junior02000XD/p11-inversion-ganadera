@@ -7,8 +7,8 @@ public class CodigoOtp
     public Guid UsuarioId { get; set; }
     public PropositoOtp Proposito { get; set; }
     public string CodigoHash { get; set; } = "";
-    public DateTimeOffset ExpiraEn { get; set; }
+    public DateTimeOffset FechaExpiracion { get; set; }
     public int Intentos { get; set; }
-    public DateTimeOffset? UsadoEn { get; set; }
+    public DateTimeOffset? FechaUso { get; set; }
     public bool Anulado { get; set; }
 }

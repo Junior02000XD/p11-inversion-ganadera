@@ -14,7 +14,7 @@ public class RolesTests(ApiFactory f) : IClassFixture<ApiFactory>
         nombre = "Engorde Chiquitania",
         ubicacion = "San Ignacio",
         montoRequeridoBs = 100000,
-        montoMinimoBs = 100,
+        inversionMinimaBs = 100, financiamientoMinimoBs = 100000, participacionProductorPct = 30,
         plazoMeses = 8,
         cantidadAnimales = 50,
         pesoInicialKg = 180,

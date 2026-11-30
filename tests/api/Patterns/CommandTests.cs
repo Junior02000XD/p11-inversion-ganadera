@@ -59,11 +59,11 @@ public class CommandTests
 
         var ex = await Assert.ThrowsAsync<TransicionInvalidaException>(() =>
             gestor.EjecutarAsync(new AprobarYPublicarProyecto(p.Id, "analista@test.bo", "ok",
-                Fichas.Publicacion with { VariacionPct = null }, Fichas.Ahora, Fichas.DiasRonda)));
+                Fichas.Publicacion with { VariacionPct = null }, Fichas.Ahora, Fichas.DiasRonda, Fichas.ComisionPct)));
         Assert.Contains("tres escenarios", ex.Message);
         Assert.Equal(EstadoProyecto.EnRevision, p.Estado);
 
-        await gestor.EjecutarAsync(new AprobarYPublicarProyecto(p.Id, "analista@test.bo", "ok", Fichas.Publicacion, Fichas.Ahora, Fichas.DiasRonda));
+        await gestor.EjecutarAsync(new AprobarYPublicarProyecto(p.Id, "analista@test.bo", "ok", Fichas.Publicacion, Fichas.Ahora, Fichas.DiasRonda, Fichas.ComisionPct));
         Assert.Equal(EstadoProyecto.EnFinanciamiento, p.Estado);
     }
 

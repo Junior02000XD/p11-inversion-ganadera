@@ -12,7 +12,7 @@ public class ChainOfResponsibilityTests
     // Eslabón de prueba: anota que lo consultaron y responde lo que se le indique.
     private class Eslabon(string nombre, List<string> llamados, string? falla = null) : RequisitoEnvio
     {
-        protected override Task<string?> IncumplidoAsync(ProyectoGanadero proyecto, CancellationToken ct)
+        protected override Task<string?> ObtenerMotivoIncumplimientoAsync(ProyectoGanadero proyecto, CancellationToken ct)
         {
             llamados.Add(nombre);
             return Task.FromResult(falla);
@@ -24,7 +24,7 @@ public class ChainOfResponsibilityTests
     {
         var llamados = new List<string>();
         var cadena = new Eslabon("a", llamados);
-        cadena.Luego(new Eslabon("b", llamados)).Luego(new Eslabon("c", llamados));
+        cadena.EncadenarSiguiente(new Eslabon("b", llamados)).EncadenarSiguiente(new Eslabon("c", llamados));
 
         Assert.Null(await cadena.RevisarAsync(Fichas.Engorde(), default));
         Assert.Equal(["a", "b", "c"], llamados);
@@ -35,7 +35,7 @@ public class ChainOfResponsibilityTests
     {
         var llamados = new List<string>();
         var cadena = new Eslabon("a", llamados);
-        cadena.Luego(new Eslabon("b", llamados, falla: "falta b")).Luego(new Eslabon("c", llamados));
+        cadena.EncadenarSiguiente(new Eslabon("b", llamados, falla: "falta b")).EncadenarSiguiente(new Eslabon("c", llamados));
 
         Assert.Equal("falta b", await cadena.RevisarAsync(Fichas.Engorde(), default));
         Assert.Equal(["a", "b"], llamados);

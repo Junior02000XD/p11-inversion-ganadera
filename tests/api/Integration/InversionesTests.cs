@@ -22,7 +22,7 @@ public class InversionesTests(ApiFactoryConReloj f) : IClassFixture<ApiFactoryCo
         var inversion = await reserva.Content.ReadFromJsonAsync<JsonElement>();
         var id = inversion.GetProperty("id").GetGuid();
         Assert.Equal("Reservada", inversion.GetProperty("estado").GetString());
-        Assert.Equal(f.Reloj.GetUtcNow().AddMinutes(30), inversion.GetProperty("reservadaHasta").GetDateTimeOffset());
+        Assert.Equal(f.Reloj.GetUtcNow().AddMinutes(30), inversion.GetProperty("fechaLimiteReserva").GetDateTimeOffset());
 
         // RF-14: sin aceptar el contrato no se habilita el pago.
         Assert.Equal(HttpStatusCode.Conflict, (await inv.PostAsync($"/api/inversiones/{id}/pago", null)).StatusCode);
@@ -43,11 +43,11 @@ public class InversionesTests(ApiFactoryConReloj f) : IClassFixture<ApiFactoryCo
         var firmada = await inv.PostAsJsonAsync($"/api/inversiones/{id}/contrato/firmar", new { aceptaRiesgos = true, codigo });
         var datosFirma = await firmada.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Firmada", datosFirma.GetProperty("estado").GetString());
-        Assert.Equal("1.0 (2026-11)", datosFirma.GetProperty("contratoVersion").GetString());
+        Assert.Equal("2.0 (2026-12)", datosFirma.GetProperty("versionContrato").GetString());
 
         // RF-15: QR simulado y confirmación de la pasarela.
         var qr = await (await inv.PostAsync($"/api/inversiones/{id}/pago", null)).Content.ReadFromJsonAsync<JsonElement>();
-        Assert.StartsWith("P11|", qr.GetProperty("contenidoQr").GetString());
+        Assert.StartsWith("BOVIUM|", qr.GetProperty("contenidoQr").GetString());
         var pagada = await (await inv.PostAsJsonAsync($"/api/inversiones/{id}/pago/confirmar", new { aprobado = true }))
             .Content.ReadFromJsonAsync<JsonElement>();
 
@@ -59,13 +59,13 @@ public class InversionesTests(ApiFactoryConReloj f) : IClassFixture<ApiFactoryCo
         Assert.Contains(f.Correo.Para(correo), c => c.Asunto == $"Constancia de participación {constancia}");
 
         var portafolio = await inv.GetFromJsonAsync<JsonElement>("/api/portafolio");
-        Assert.Equal(1000m, portafolio.GetProperty("totalInvertidoBs").GetDecimal());
+        Assert.Equal(1000m, portafolio.GetProperty("invertidoActivoBs").GetDecimal());
         var doc = await inv.GetFromJsonAsync<JsonElement>($"/api/portafolio/{id}/constancia");
         Assert.Equal(constancia, doc.GetProperty("codigo").GetString());
 
         var enCatalogo = await inv.GetFromJsonAsync<JsonElement>($"/api/catalogo/{proyecto}");
         Assert.Equal(1000m, enCatalogo.GetProperty("recaudadoBs").GetDecimal());
-        Assert.Equal(99_000m, enCatalogo.GetProperty("cupoLibreBs").GetDecimal());
+        Assert.Equal(99_000m, enCatalogo.GetProperty("cupoDisponibleBs").GetDecimal());
     }
 
     [Fact]
@@ -142,10 +142,10 @@ public class InversionesTests(ApiFactoryConReloj f) : IClassFixture<ApiFactoryCo
         Assert.Contains(f.Correo.Para(correo), c => c.Asunto.Contains("se liberó") && c.Cuerpo.Contains("rechazó el pago"));
 
         var cupo = await inv.GetFromJsonAsync<JsonElement>($"/api/catalogo/{proyecto}");
-        Assert.Equal(10_000m, cupo.GetProperty("cupoLibreBs").GetDecimal());
+        Assert.Equal(10_000m, cupo.GetProperty("cupoDisponibleBs").GetDecimal());
         // Una inversión rechazada no aparece en el portafolio.
         var portafolio = await inv.GetFromJsonAsync<JsonElement>("/api/portafolio");
-        Assert.DoesNotContain(portafolio.GetProperty("participaciones").EnumerateArray(), p => p.GetProperty("id").GetGuid() == id);
+        Assert.DoesNotContain(portafolio.GetProperty("participaciones").EnumerateArray(), p => p.GetProperty("inversion").GetProperty("id").GetGuid() == id);
     }
 
     [Fact]

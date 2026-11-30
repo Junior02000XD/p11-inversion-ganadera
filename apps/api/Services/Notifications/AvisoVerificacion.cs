@@ -6,7 +6,7 @@ namespace P11.Api.Services.Notifications;
 /// <summary>RF-04: cada cambio de estado de la verificación se le avisa al usuario.</summary>
 public class AvisoVerificacion(ICanalAviso canal, EstadoVerificacion estado, string motivo) : Aviso(canal)
 {
-    protected override string Asunto => $"Verificación de identidad: {VerificacionService.Texto(estado)}";
+    protected override string Asunto => $"Verificación de identidad: {VerificacionService.ObtenerTexto(estado)}";
 
     protected override string Cuerpo => estado switch
     {

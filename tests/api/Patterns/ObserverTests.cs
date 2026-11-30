@@ -12,7 +12,7 @@ public class ObserverTests
     private class Anotador : IObservadorProyecto
     {
         public List<(EstadoProyecto Anterior, EstadoProyecto Nuevo)> Cambios { get; } = [];
-        public Task EstadoCambiadoAsync(CambioEstadoProyecto c, CancellationToken ct)
+        public Task ProcesarCambioEstadoAsync(CambioEstadoProyecto c, CancellationToken ct)
         {
             Cambios.Add((c.Anterior, c.Proyecto.Estado));
             return Task.CompletedTask;
@@ -21,7 +21,7 @@ public class ObserverTests
 
     private class QueFalla : IObservadorProyecto
     {
-        public Task EstadoCambiadoAsync(CambioEstadoProyecto c, CancellationToken ct) => throw new InvalidOperationException("SMTP caído");
+        public Task ProcesarCambioEstadoAsync(CambioEstadoProyecto c, CancellationToken ct) => throw new InvalidOperationException("SMTP caído");
     }
 
     [Fact]

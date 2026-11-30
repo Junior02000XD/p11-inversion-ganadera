@@ -28,7 +28,9 @@ public abstract class CreadorProyecto
         proyecto.Nombre = datos.Nombre?.Trim() ?? "";
         proyecto.Ubicacion = datos.Ubicacion?.Trim() ?? "";
         proyecto.MontoRequeridoBs = datos.MontoRequeridoBs;
-        proyecto.MontoMinimoBs = datos.MontoMinimoBs;
+        proyecto.InversionMinimaBs = datos.InversionMinimaBs;
+        proyecto.FinanciamientoMinimoBs = datos.FinanciamientoMinimoBs;
+        proyecto.ParticipacionProductorPct = datos.ParticipacionProductorPct;
         proyecto.PlazoMeses = datos.PlazoMeses;
 
         var errores = proyecto.Validar();
@@ -66,6 +68,6 @@ public class SelectorCreadorProyecto(IEnumerable<CreadorProyecto> creadores)
 {
     private readonly Dictionary<LineaProductiva, CreadorProyecto> _porLinea = creadores.ToDictionary(c => c.Linea);
 
-    public CreadorProyecto Para(LineaProductiva linea) =>
+    public CreadorProyecto ObtenerCreador(LineaProductiva linea) =>
         _porLinea.TryGetValue(linea, out var c) ? c : throw new ArgumentOutOfRangeException(nameof(linea), linea, "Línea sin creador registrado.");
 }

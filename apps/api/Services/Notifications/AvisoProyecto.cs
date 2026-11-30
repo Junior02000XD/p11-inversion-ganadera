@@ -13,6 +13,12 @@ public class AvisoProyecto(ICanalAviso canal, string proyecto, EstadoProyecto es
         (EstadoProyecto.EnRevision, EstadoProyecto.Borrador) => "tiene observaciones",
         (_, EstadoProyecto.Rechazado) => "fue rechazado",
         (_, EstadoProyecto.EnFinanciamiento) => "fue publicado",
+        (_, EstadoProyecto.EnCompraYTraslado) => "se financió",
+        (_, EstadoProyecto.CerradoSinFondos) => "cerró sin fondos",
+        (EstadoProyecto.EnCompraYTraslado, EstadoProyecto.EnEjecucion) => "en ejecución",
+        (_, EstadoProyecto.EnEjecucion) => "cuentas con observaciones",
+        (_, EstadoProyecto.EnLiquidacion) => "en liquidación",
+        (_, EstadoProyecto.Liquidado) => "liquidado",
         _ => "cambió de estado",
     };
 
@@ -23,6 +29,13 @@ public class AvisoProyecto(ICanalAviso canal, string proyecto, EstadoProyecto es
             $"El analista dejó observaciones. Corrige la ficha y vuelve a enviarla.\nObservaciones: {motivo}",
         (_, EstadoProyecto.Rechazado) => $"El proyecto no se va a publicar.\nMotivo: {motivo}",
         (_, EstadoProyecto.EnFinanciamiento) => "El proyecto ya está en el catálogo y puede recibir inversiones.",
+        (_, EstadoProyecto.EnCompraYTraslado) => "La ronda alcanzó el financiamiento. Ahora se compra y traslada el ganado.",
+        (_, EstadoProyecto.CerradoSinFondos) => "La ronda no llegó al financiamiento mínimo y se devolvieron los aportes.",
+        (EstadoProyecto.EnCompraYTraslado, EstadoProyecto.EnEjecucion) => "El ganado llegó a tu predio. Desde hoy registra los avances, gastos e incidencias.",
+        (_, EstadoProyecto.EnEjecucion) => $"Las cuentas volvieron para corregir.\nMotivo: {motivo}",
+        (_, EstadoProyecto.Vendido) => "Recibimos tus cuentas. El analista va a calcular la liquidación.",
+        (_, EstadoProyecto.EnLiquidacion) => "La liquidación está calculada y en revisión.",
+        (_, EstadoProyecto.Liquidado) => "Todos los inversionistas cobraron. El proyecto quedó liquidado.",
         _ => $"Estado actual: {estado}.",
     };
 }

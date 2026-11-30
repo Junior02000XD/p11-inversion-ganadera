@@ -1,3 +1,5 @@
+using P11.Api.Models.Settlements;
+
 namespace P11.Api.Models.Simulation;
 
 public enum TipoEscenario { Base, Pesimista, Esperado, Optimista }
@@ -6,7 +8,8 @@ public enum TipoEscenario { Base, Pesimista, Esperado, Optimista }
 public interface IPrototipo<out T> { T Clonar(); }
 
 /// <summary>Resultado estimado de un escenario. Nunca es una rentabilidad garantizada (RNF-06).</summary>
-public record ResultadoEscenario(TipoEscenario Tipo, decimal MontoInvertidoBs, decimal ValorEstimadoBs, string Advertencia);
+public record ResultadoEscenario(TipoEscenario Tipo, decimal MontoInvertidoBs, decimal ValorEstimadoBs,
+    decimal ComisionBs, decimal ParteProductorBs, string Advertencia);
 
 /// <summary>
 /// Patrón Prototype (GoF) para RF-12. La configuración base del simulador se copia para preparar
@@ -43,7 +46,7 @@ public sealed class ConfiguracionEscenario : IPrototipo<ConfiguracionEscenario>
         Resultado = null,
     };
 
-    public ConfiguracionEscenario ComoVariante(TipoEscenario tipo, IReadOnlyDictionary<string, decimal> ajustes)
+    public ConfiguracionEscenario CrearVariante(TipoEscenario tipo, IReadOnlyDictionary<string, decimal> ajustes)
     {
         var copia = Clonar();
         copia.Tipo = tipo;
@@ -53,13 +56,17 @@ public sealed class ConfiguracionEscenario : IPrototipo<ConfiguracionEscenario>
     }
 
     /// <summary>
-    /// Fórmula provisional (la definitiva está pendiente con el cliente, ERS RF-12):
-    /// valor = monto × (1 + rendimiento − costos − mortalidad).
+    /// RF-12: utilidad = monto × (rendimiento − costos − mortalidad); si es ganancia, se descuentan la comisión y la
+    /// parte del productor con la misma regla que la liquidación (RF-23). Valor = monto + utilidad que queda.
+    /// Los supuestos son del equipo: el cliente todavía no los validó.
     /// </summary>
-    public ResultadoEscenario Calcular()
+    public ResultadoEscenario Calcular(IReglaReparto? regla = null)
     {
-        var factor = 1 + Supuestos.GetValueOrDefault("rendimiento") - Supuestos.GetValueOrDefault("costos") - Supuestos.GetValueOrDefault("mortalidad");
-        Resultado = new ResultadoEscenario(Tipo, MontoInversionBs, Math.Round(MontoInversionBs * factor, 2), Advertencia);
+        var bruta = MontoInversionBs * (Supuestos.GetValueOrDefault("rendimiento") - Supuestos.GetValueOrDefault("costos") - Supuestos.GetValueOrDefault("mortalidad"));
+        var comision = bruta > 0 ? Math.Round(bruta * Supuestos.GetValueOrDefault("comision"), 2) : 0;
+        var reparto = (regla ?? RepartoConProductor.Instancia).Repartir(bruta - comision, Supuestos.GetValueOrDefault("productor") * 100);
+        Resultado = new ResultadoEscenario(Tipo, MontoInversionBs, Math.Round(MontoInversionBs + reparto.InversionistasBs, 2),
+            comision, reparto.ProductorBs, Advertencia);
         return Resultado;
     }
 }
@@ -69,8 +76,8 @@ public static class PreparadorEscenarios
 {
     public static IReadOnlyList<ConfiguracionEscenario> Preparar(ConfiguracionEscenario baseConfig, decimal desvioRendimiento = 0.05m) =>
     [
-        baseConfig.ComoVariante(TipoEscenario.Pesimista, new Dictionary<string, decimal> { ["rendimiento"] = -desvioRendimiento }),
-        baseConfig.ComoVariante(TipoEscenario.Esperado, new Dictionary<string, decimal>()),
-        baseConfig.ComoVariante(TipoEscenario.Optimista, new Dictionary<string, decimal> { ["rendimiento"] = desvioRendimiento }),
+        baseConfig.CrearVariante(TipoEscenario.Pesimista, new Dictionary<string, decimal> { ["rendimiento"] = -desvioRendimiento }),
+        baseConfig.CrearVariante(TipoEscenario.Esperado, new Dictionary<string, decimal>()),
+        baseConfig.CrearVariante(TipoEscenario.Optimista, new Dictionary<string, decimal> { ["rendimiento"] = desvioRendimiento }),
     ];
 }

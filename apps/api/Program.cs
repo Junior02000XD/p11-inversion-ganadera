@@ -1,3 +1,10 @@
+using System.Globalization;
+using P11.Api.Services;
+using P11.Api.Services.Dossiers;
+using P11.Api.Services.Finance;
+using P11.Api.Services.Operations;
+using P11.Api.Services.Rounds;
+using P11.Api.Services.Settlements;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -17,6 +24,9 @@ using P11.Api.Services.Auth;
 using P11.Api.Services.Email;
 using P11.Api.Services.Files;
 using P11.Api.Services.Verification;
+
+// Los formularios con archivos traen los decimales con punto, sin importar el idioma de la máquina.
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,6 +48,7 @@ AgregarOpciones<JwtOptions>(JwtOptions.Seccion)
 AgregarOpciones<CorreoOptions>(CorreoOptions.Seccion);
 AgregarOpciones<VerificacionOptions>(VerificacionOptions.Seccion);
 AgregarOpciones<PlazosOptions>(PlazosOptions.Seccion);
+AgregarOpciones<ReglasNegocioOptions>(ReglasNegocioOptions.Seccion);
 AgregarOpciones<ArchivosOptions>(ArchivosOptions.Seccion)
     .Validate(o => ArchivosOptions.EsClaveAes256(o.ClaveBase64), "Archivos:ClaveBase64 debe ser una clave AES-256 en base64 (32 bytes).");
 
@@ -78,7 +89,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
             ValidateAudience = true,
             ValidAudience = jwt.Audiencia,
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = TokenJwtService.ClaveDeFirma(jwt),
+            IssuerSigningKey = TokenJwtService.ObtenerClaveFirma(jwt),
             RequireSignedTokens = true,
             ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
             RequireExpirationTime = true,
@@ -127,13 +138,25 @@ builder.Services.AddScoped<GestorCicloProyecto>();
 builder.Services.AddScoped<IObservadorProyecto, AvisarAlProductor>();
 builder.Services.AddScoped<IObservadorProyecto, AvisarALosAnalistas>();
 
-// Inversión: cupo, reservas y avisos (RF-13 a RF-16). El servicio de fondo libera cada
-// minuto las reservas vencidas; en las pruebas no corre, porque ahí el reloj lo controla cada prueba.
-builder.Services.AddScoped<GestorInversiones>();
-if (!builder.Environment.IsEnvironment("Testing"))
-    builder.Services.AddHostedService<VencimientoReservas>();
+// Quién ve cada proyecto, evidencias, dinero y avisos: los usan todos los casos de uso del Sprint 3.
+builder.Services.AddScoped<AccesoProyectos>();
+builder.Services.AddScoped<RegistroEvidencias>();
+builder.Services.AddScoped<LibroDinero>();
+builder.Services.AddScoped<Notificador>();
 
-builder.Services.AddControllers()
+// Inversión y ronda (RF-13 a RF-17), operación (RF-18 a RF-21), expediente (RF-22) y liquidación (RF-23 a RF-25).
+builder.Services.AddScoped<GestorInversiones>();
+builder.Services.AddScoped<GestorRondas>();
+builder.Services.AddScoped<ControlGanado>();
+builder.Services.AddScoped<ArmadorExpediente>();
+builder.Services.AddScoped<GestorLiquidaciones>();
+builder.Services.AddScoped<IPasarelaPagos, PasarelaSimulada>();
+
+// Reservas, rondas y plazos de reclamo se revisan cada minuto; en las pruebas no corre, porque ahí el reloj lo maneja cada prueba.
+if (!builder.Environment.IsEnvironment("Testing"))
+    builder.Services.AddHostedService<RevisionPeriodica>();
+
+builder.Services.AddControllers(o => o.Filters.Add<FiltroReglas>())
     // Los enum viajan como texto ("Aprobar"); un número como 7 no se acepta y da 400.
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddOpenApi(o =>
@@ -151,8 +174,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi(); // documento en /openapi/v1.json
     app.UseSwaggerUI(o =>
     {
-        o.SwaggerEndpoint("/openapi/v1.json", "P11 API v1");
-        o.DocumentTitle = "P11 – Swagger UI";
+        o.SwaggerEndpoint("/openapi/v1.json", "Bovium API v1");
+        o.DocumentTitle = "Bovium – Swagger UI";
         o.EnablePersistAuthorization(); // el token pegado en «Authorize» sobrevive a un F5
     }); // Swagger UI en /swagger
     app.MapScalarApiReference(); // la misma documentación en /scalar

@@ -49,7 +49,7 @@ public class EvaluacionProyectosTests(ApiFactory f) : IClassFixture<ApiFactory>
 
         // RF-10: con riesgos pero sin los supuestos de los escenarios, no se publica.
         var incompleto = await analista.PostAsJsonAsync($"/api/analista/proyectos/{id}/decision",
-            new { decision = "Aprobar", nivelRiesgo = "Medio", riesgos = "Mortalidad y precio de venta." });
+            new { fechaVisita = "2026-01-10", predioCoincide = true, aguaSuficiente = true, pasturaSuficiente = true, infraestructuraAdecuada = true, sanidadVigente = true, decision = "Aprobar", nivelRiesgo = "Medio", riesgos = "Mortalidad y precio de venta." });
         Assert.Equal(HttpStatusCode.Conflict, incompleto.StatusCode);
         Assert.Contains("tres escenarios", (await incompleto.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("mensaje").GetString());
 
@@ -57,7 +57,7 @@ public class EvaluacionProyectosTests(ApiFactory f) : IClassFixture<ApiFactory>
         var publicado = await ok.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("EnFinanciamiento", publicado.GetProperty("estado").GetString());
         Assert.Equal("Medio", publicado.GetProperty("nivelRiesgo").GetString());
-        Assert.True(publicado.GetProperty("cierreRondaEn").GetDateTimeOffset() > DateTimeOffset.UtcNow.AddDays(29));
+        Assert.True(publicado.GetProperty("fechaCierrePrevista").GetDateTimeOffset() > DateTimeOffset.UtcNow.AddDays(29));
 
         // State: un proyecto publicado ya no admite «rechazar».
         var otraVez = await analista.PostAsJsonAsync($"/api/analista/proyectos/{id}/decision",
@@ -107,7 +107,7 @@ public class EvaluacionProyectosTests(ApiFactory f) : IClassFixture<ApiFactory>
 
         var creado = await prod.PostAsJsonAsync("/api/proyectos", new
         {
-            linea = "Engorde", nombre, ubicacion = "Montero", montoRequeridoBs = 60000, montoMinimoBs = 100, plazoMeses = 8,
+            linea = "Engorde", nombre, ubicacion = "Montero", montoRequeridoBs = 60000, inversionMinimaBs = 100, financiamientoMinimoBs = 60000, participacionProductorPct = 30, plazoMeses = 8,
             cantidadAnimales = 30, pesoInicialKg = 170, pesoMetaKg = 400, costosEstimadosBs = 20000,
         });
         var id = (await creado.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();

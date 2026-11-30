@@ -166,7 +166,10 @@ namespace P11.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTimeOffset>("ExpiraEn")
+                    b.Property<DateTimeOffset>("FechaExpiracion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaUso")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<int>("Intentos")
@@ -176,9 +179,6 @@ namespace P11.Api.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
-
-                    b.Property<DateTimeOffset?>("UsadoEn")
-                        .HasColumnType("datetimeoffset");
 
                     b.Property<Guid>("UsuarioId")
                         .HasColumnType("uniqueidentifier");
@@ -204,10 +204,19 @@ namespace P11.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CorreoRevisor")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("FechaCarga")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaRevision")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Motivo")
                         .HasColumnType("nvarchar(max)");
@@ -216,14 +225,8 @@ namespace P11.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTimeOffset?>("RevisadoEn")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("RevisadoPor")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTimeOffset>("SubidoEn")
-                        .HasColumnType("datetimeoffset");
+                    b.Property<Guid?>("ProyectoId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Tipo")
                         .IsRequired()
@@ -235,9 +238,53 @@ namespace P11.Api.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ProyectoId");
+
                     b.HasIndex("UsuarioId");
 
                     b.ToTable("Documentos");
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Finance.MovimientoDinero", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("InversionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("MontoBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("ProyectoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Referencia")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InversionId");
+
+                    b.HasIndex("ProyectoId");
+
+                    b.ToTable("MovimientosDinero", (string)null);
                 });
 
             modelBuilder.Entity("P11.Api.Models.HistorialVerificacion", b =>
@@ -287,24 +334,26 @@ namespace P11.Api.Data.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.Property<DateTimeOffset?>("ContratoAceptadoEn")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("ContratoAceptadoPor")
+                    b.Property<string>("CorreoFirmante")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
-
-                    b.Property<string>("ContratoVersion")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<DateTimeOffset>("CreadaEn")
-                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaFirmaContrato")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("FechaLimiteReserva")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaPago")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<Guid>("InversionistaId")
                         .HasColumnType("uniqueidentifier");
@@ -313,8 +362,8 @@ namespace P11.Api.Data.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<DateTimeOffset?>("PagadaEn")
-                        .HasColumnType("datetimeoffset");
+                    b.Property<bool>("ParticipacionDefinitiva")
+                        .HasColumnType("bit");
 
                     b.Property<decimal?>("ParticipacionKg")
                         .HasPrecision(18, 2)
@@ -331,8 +380,12 @@ namespace P11.Api.Data.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.Property<DateTimeOffset>("ReservadaHasta")
-                        .HasColumnType("datetimeoffset");
+                    b.Property<string>("TextoContrato")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VersionContrato")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.HasKey("Id");
 
@@ -341,6 +394,377 @@ namespace P11.Api.Data.Migrations
                     b.HasIndex("ProyectoId");
 
                     b.ToTable("Inversiones", (string)null);
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Operations.AvanceProductivo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("CabezasVivas")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ComentarioRevision")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("CorreoRegistrador")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("CorreoRevisor")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("FechaMedicion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("FechaRegistro")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaRevision")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("FotoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Latitud")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)");
+
+                    b.Property<decimal?>("LitrosPorDia")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Longitud")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)");
+
+                    b.Property<string>("MotivoObservacion")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Observaciones")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal?>("PesoPromedioKg")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("ProyectoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FotoId");
+
+                    b.HasIndex("ProyectoId");
+
+                    b.ToTable("AvancesProductivos", (string)null);
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Operations.Incidencia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("CabezasAfectadas")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("CertificadoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CorreoAnalista")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("CorreoRegistrador")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid>("EvidenciaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("FechaCierre")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly>("FechaOcurrencia")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("FechaReporte")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<decimal>("GastoExtraordinarioBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("PedidoAnalista")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("ProyectoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Resolucion")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CertificadoId");
+
+                    b.HasIndex("EvidenciaId");
+
+                    b.HasIndex("ProyectoId");
+
+                    b.ToTable("Incidencias", (string)null);
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Operations.LoteGanado", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("CantidadCabezas")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Caravanas")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("CorreoRegistrador")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<decimal>("CostoTotalBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("FacturaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("FechaCompra")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("FechaRegistro")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<decimal>("PesoPromedioKg")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Proveedor")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid>("ProyectoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FacturaId");
+
+                    b.HasIndex("ProyectoId");
+
+                    b.ToTable("LotesGanado", (string)null);
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Operations.ReclamoSeguro", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Aseguradora")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("CorreoAnalista")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("FechaPresentacion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaResolucion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("IncidenciaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("MontoIndemnizadoBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MontoReclamadoBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("NumeroPoliza")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Respuesta")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IncidenciaId")
+                        .IsUnique();
+
+                    b.ToTable("ReclamosSeguro", (string)null);
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Operations.TrasladoGanado", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("CabezasEnviadas")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CabezasRecibidas")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CorreoRegistrador")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Destino")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateOnly>("FechaEmisionGuia")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("FechaLlegada")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("FechaRegistro")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly>("FechaSalida")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("FechaVencimientoGuia")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("GuiaDocumentoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("LoteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("NumeroGuia")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Origen")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuiaDocumentoId");
+
+                    b.HasIndex("LoteId");
+
+                    b.HasIndex("NumeroGuia")
+                        .IsUnique();
+
+                    b.ToTable("TrasladosGanado", (string)null);
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Projects.EvaluacionTecnica", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("AguaSuficiente")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CorreoAnalista")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTimeOffset>("FechaRegistro")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly?>("FechaVisita")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("InfraestructuraAdecuada")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Observaciones")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("PasturaSuficiente")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("PredioCoincide")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("ProyectoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Resultado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("SanidadVigente")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProyectoId");
+
+                    b.ToTable("EvaluacionesTecnicas", (string)null);
                 });
 
             modelBuilder.Entity("P11.Api.Models.Projects.HistorialProyecto", b =>
@@ -393,29 +817,37 @@ namespace P11.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTimeOffset?>("CierreRondaEn")
-                        .HasColumnType("datetimeoffset");
+                    b.Property<decimal?>("ComisionPct")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
 
                     b.Property<decimal?>("CostosPct")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<DateTimeOffset>("CreadoEn")
-                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaPublicacion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<decimal>("FinanciamientoMinimoBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("InversionMinimaBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("LineaProductiva")
                         .IsRequired()
                         .HasMaxLength(21)
                         .HasColumnType("nvarchar(21)");
-
-                    b.Property<decimal>("MontoMinimoBs")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("MontoRequeridoBs")
                         .HasPrecision(18, 2)
@@ -438,14 +870,15 @@ namespace P11.Api.Data.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<decimal>("ParticipacionProductorPct")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
                     b.Property<int>("PlazoMeses")
                         .HasColumnType("int");
 
                     b.Property<Guid>("ProductorId")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTimeOffset?>("PublicadoEn")
-                        .HasColumnType("datetimeoffset");
 
                     b.Property<decimal?>("RendimientoPct")
                         .HasPrecision(18, 2)
@@ -475,6 +908,334 @@ namespace P11.Api.Data.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("P11.Api.Models.Projects.RondaFinanciamiento", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("FechaApertura")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("FechaCierrePrevista")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaCierreReal")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<decimal?>("MontoRecaudadoBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("ProyectoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProyectoId")
+                        .IsUnique();
+
+                    b.ToTable("RondasFinanciamiento", (string)null);
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Settlements.GastoProyecto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid>("ComprobanteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CorreoRegistrador")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset?>("FechaAnulacion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("FechaRegistro")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<decimal>("MontoBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("MotivoAnulacion")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("ProyectoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ComprobanteId");
+
+                    b.HasIndex("ProyectoId");
+
+                    b.ToTable("GastosProyecto", (string)null);
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Settlements.Liquidacion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("CapitalAportadoBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ComisionBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CorreoAprobador")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("CorreoCalculador")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<decimal>("CostosBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset?>("FechaAprobacion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("FechaCalculo")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaFirme")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaLimiteReclamo")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaPago")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<decimal>("IngresosBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ParteProductorBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("PerdidasBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("ProyectoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("TotalInversionistasBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("UtilidadNetaBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProyectoId", "Version")
+                        .IsUnique();
+
+                    b.ToTable("Liquidaciones", (string)null);
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Settlements.PagoLiquidacion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Banco")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<decimal>("CapitalBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CodigoConstancia")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset?>("FechaConformidad")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaPago")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("InversionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("LiquidacionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("MotivoFallo")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NumeroCuenta")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("ReferenciaPago")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<decimal>("UtilidadBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InversionId");
+
+                    b.HasIndex("LiquidacionId", "InversionId")
+                        .IsUnique();
+
+                    b.ToTable("PagosLiquidacion", (string)null);
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Settlements.ReclamoLiquidacion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CorreoAnalista")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("FechaReclamo")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaRespuesta")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid>("PagoLiquidacionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Respuesta")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PagoLiquidacionId");
+
+                    b.ToTable("ReclamosLiquidacion", (string)null);
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Settlements.VentaProyecto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Comprador")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("CorreoRegistrador")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<Guid>("FacturaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset?>("FechaAnulacion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("FechaRegistro")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<decimal>("MontoBs")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("MotivoAnulacion")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("NumeroFactura")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<Guid>("ProyectoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FacturaId");
+
+                    b.HasIndex("ProyectoId");
+
+                    b.ToTable("VentasProyecto", (string)null);
+                });
+
             modelBuilder.Entity("P11.Api.Models.Usuario", b =>
                 {
                     b.Property<Guid>("Id")
@@ -493,12 +1254,6 @@ namespace P11.Api.Data.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTimeOffset?>("ConsentimientoDatosEn")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<DateTimeOffset>("CreadoEn")
-                        .HasColumnType("datetimeoffset");
-
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -510,6 +1265,12 @@ namespace P11.Api.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset?>("FechaConsentimiento")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -667,10 +1428,29 @@ namespace P11.Api.Data.Migrations
 
             modelBuilder.Entity("P11.Api.Models.DocumentoArchivo", b =>
                 {
+                    b.HasOne("P11.Api.Models.Projects.ProyectoGanadero", null)
+                        .WithMany()
+                        .HasForeignKey("ProyectoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("P11.Api.Models.Usuario", null)
                         .WithMany()
                         .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Finance.MovimientoDinero", b =>
+                {
+                    b.HasOne("P11.Api.Models.Investments.Inversion", null)
+                        .WithMany()
+                        .HasForeignKey("InversionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("P11.Api.Models.Projects.ProyectoGanadero", null)
+                        .WithMany()
+                        .HasForeignKey("ProyectoId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -698,6 +1478,89 @@ namespace P11.Api.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("P11.Api.Models.Operations.AvanceProductivo", b =>
+                {
+                    b.HasOne("P11.Api.Models.DocumentoArchivo", null)
+                        .WithMany()
+                        .HasForeignKey("FotoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("P11.Api.Models.Projects.ProyectoGanadero", null)
+                        .WithMany()
+                        .HasForeignKey("ProyectoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Operations.Incidencia", b =>
+                {
+                    b.HasOne("P11.Api.Models.DocumentoArchivo", null)
+                        .WithMany()
+                        .HasForeignKey("CertificadoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("P11.Api.Models.DocumentoArchivo", null)
+                        .WithMany()
+                        .HasForeignKey("EvidenciaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("P11.Api.Models.Projects.ProyectoGanadero", null)
+                        .WithMany()
+                        .HasForeignKey("ProyectoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Operations.LoteGanado", b =>
+                {
+                    b.HasOne("P11.Api.Models.DocumentoArchivo", null)
+                        .WithMany()
+                        .HasForeignKey("FacturaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("P11.Api.Models.Projects.ProyectoGanadero", null)
+                        .WithMany()
+                        .HasForeignKey("ProyectoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Operations.ReclamoSeguro", b =>
+                {
+                    b.HasOne("P11.Api.Models.Operations.Incidencia", null)
+                        .WithOne("Reclamo")
+                        .HasForeignKey("P11.Api.Models.Operations.ReclamoSeguro", "IncidenciaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Operations.TrasladoGanado", b =>
+                {
+                    b.HasOne("P11.Api.Models.DocumentoArchivo", null)
+                        .WithMany()
+                        .HasForeignKey("GuiaDocumentoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("P11.Api.Models.Operations.LoteGanado", null)
+                        .WithMany("Traslados")
+                        .HasForeignKey("LoteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Projects.EvaluacionTecnica", b =>
+                {
+                    b.HasOne("P11.Api.Models.Projects.ProyectoGanadero", null)
+                        .WithMany()
+                        .HasForeignKey("ProyectoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("P11.Api.Models.Projects.HistorialProyecto", b =>
                 {
                     b.HasOne("P11.Api.Models.Projects.ProyectoGanadero", null)
@@ -714,6 +1577,103 @@ namespace P11.Api.Data.Migrations
                         .HasForeignKey("ProductorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Projects.RondaFinanciamiento", b =>
+                {
+                    b.HasOne("P11.Api.Models.Projects.ProyectoGanadero", null)
+                        .WithOne("Ronda")
+                        .HasForeignKey("P11.Api.Models.Projects.RondaFinanciamiento", "ProyectoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Settlements.GastoProyecto", b =>
+                {
+                    b.HasOne("P11.Api.Models.DocumentoArchivo", null)
+                        .WithMany()
+                        .HasForeignKey("ComprobanteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("P11.Api.Models.Projects.ProyectoGanadero", null)
+                        .WithMany()
+                        .HasForeignKey("ProyectoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Settlements.Liquidacion", b =>
+                {
+                    b.HasOne("P11.Api.Models.Projects.ProyectoGanadero", null)
+                        .WithMany()
+                        .HasForeignKey("ProyectoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Settlements.PagoLiquidacion", b =>
+                {
+                    b.HasOne("P11.Api.Models.Investments.Inversion", null)
+                        .WithMany()
+                        .HasForeignKey("InversionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("P11.Api.Models.Settlements.Liquidacion", null)
+                        .WithMany("Pagos")
+                        .HasForeignKey("LiquidacionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Settlements.ReclamoLiquidacion", b =>
+                {
+                    b.HasOne("P11.Api.Models.Settlements.PagoLiquidacion", null)
+                        .WithMany("Reclamos")
+                        .HasForeignKey("PagoLiquidacionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Settlements.VentaProyecto", b =>
+                {
+                    b.HasOne("P11.Api.Models.DocumentoArchivo", null)
+                        .WithMany()
+                        .HasForeignKey("FacturaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("P11.Api.Models.Projects.ProyectoGanadero", null)
+                        .WithMany()
+                        .HasForeignKey("ProyectoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Operations.Incidencia", b =>
+                {
+                    b.Navigation("Reclamo");
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Operations.LoteGanado", b =>
+                {
+                    b.Navigation("Traslados");
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Projects.ProyectoGanadero", b =>
+                {
+                    b.Navigation("Ronda");
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Settlements.Liquidacion", b =>
+                {
+                    b.Navigation("Pagos");
+                });
+
+            modelBuilder.Entity("P11.Api.Models.Settlements.PagoLiquidacion", b =>
+                {
+                    b.Navigation("Reclamos");
                 });
 #pragma warning restore 612, 618
         }
