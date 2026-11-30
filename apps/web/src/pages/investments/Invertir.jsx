@@ -7,7 +7,7 @@ import { Aviso, Campo, Tarjeta } from '../../componentes'
 // POST /inversiones { proyectoId, montoBs } → 201 con la reserva. 400 bajo el mínimo; 409 sin cupo, sin
 // identidad verificada o con otra reserva en curso en el mismo proyecto.
 
-/** RF-13: el monto debe superar el mínimo y entrar en el cupo; si cumple, se reserva por 30 minutos (mockup 06a). */
+/** RF-13: el monto debe superar el mínimo y entrar en el cupo; si cumple, se reserva por unos minutos (mockup 06a). */
 export default function Invertir() {
   const { proyectoId } = useParams()
   const navegar = useNavigate()
@@ -47,14 +47,14 @@ export default function Invertir() {
       <form onSubmit={reservar} className="formulario">
         <Campo
           etiqueta="Monto (Bs)"
-          ayuda={`Mínimo ${formatoBs(proyecto.minimoBs)} · Falta reunir ${formatoBs(proyecto.cupoLibreBs)}, no puedes pasar de ahí`}
+          ayuda={`Mínimo ${formatoBs(proyecto.inversionMinimaBs)} · Falta reunir ${formatoBs(proyecto.cupoDisponibleBs)}, no puedes pasar de ahí`}
           error={errorMonto}
         >
           <input type="number" min="1" step="0.01" placeholder="1000" value={monto} onChange={(e) => setMonto(e.target.value)} />
         </Campo>
         <Aviso>{error}</Aviso>
         <button className="boton" disabled={enviando || !monto}>
-          Reservar cupo por 30 min
+          Reservar cupo por {proyecto.minutosReserva} min
         </button>
         <p className="nota">Mientras dure la reserva, nadie más puede tomar ese cupo. Después firmas el contrato y pagas.</p>
       </form>

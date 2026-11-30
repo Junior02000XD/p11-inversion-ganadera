@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ESTILOS, aplicarEstilo, estiloGuardado } from './estilo'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { casosDe, rutaInicial } from './casosDeUso'
 import { ADMINISTRADOR } from './roles'
 import { useSesion } from './sesion'
+import { abrirArchivo, api, mensajeDe } from './api'
 
 /** Mensaje de error, de éxito o informativo. Si no hay texto, no muestra nada. */
 export function Aviso({ tipo = 'error', children }) {
@@ -116,11 +117,12 @@ export function Datos({ filas, total }) {
   )
 }
 
-/** Barra de avance, de 0 a 100. */
-export function Progreso({ porcentaje }) {
+/** Barra de avance, de 0 a 100. `marca` dibuja una raya (p. ej. el mínimo de la ronda). */
+export function Progreso({ porcentaje, marca }) {
   return (
     <div className="progreso" role="progressbar" aria-valuenow={Math.round(porcentaje)} aria-valuemin={0} aria-valuemax={100}>
       <div style={{ width: `${Math.min(porcentaje, 100)}%` }} />
+      {marca !== undefined && <span className="progreso-marca" style={{ left: `${Math.min(marca, 100)}%` }} title="Mínimo para arrancar" />}
     </div>
   )
 }
@@ -142,6 +144,21 @@ export function Archivo({ texto, accept = 'image/jpeg,image/png,application/pdf'
       <span>{nombre || texto}</span>
     </div>
   )
+}
+
+/** Aviso en la barra cuando no hay señal (RNF-04). */
+function SinSenal() {
+  const [enLinea, setEnLinea] = useState(navigator.onLine)
+  useEffect(() => {
+    const actualizar = () => setEnLinea(navigator.onLine)
+    window.addEventListener('online', actualizar)
+    window.addEventListener('offline', actualizar)
+    return () => {
+      window.removeEventListener('online', actualizar)
+      window.removeEventListener('offline', actualizar)
+    }
+  }, [])
+  return enLinea ? null : <span className="sin-senal">Sin señal</span>
 }
 
 /** Cambia entre los dos estilos rústicos (Pampa verde y Cuero y madera). */
@@ -185,12 +202,11 @@ export function Marco() {
             </button>
           )}
           <Link to={usuario ? rutaInicial(usuario.rol) : '/ingresar'} className="marca">
-            <span className="marca-logo" aria-hidden>
-              P11
-            </span>
-            Inversión Ganadera
+            <img className="marca-logo" src="/logo.svg" alt="" width="34" height="34" />
+            Bovium
           </Link>
           <div className="barra-usuario">
+            <SinSenal />
             <SelectorEstilo />
             {usuario && <span className="barra-rol">{usuario.rol}</span>}
             {usuario && (
@@ -228,9 +244,9 @@ export function Marco() {
 
 /**
  * Cuenta regresiva hasta `hasta` (fecha ISO): muestra mm:ss y una barra. Avisa con `alVencer()` al llegar a cero.
- * La usan el contrato y el pago, porque la reserva del cupo dura 30 minutos (RF-13).
+ * La usan el contrato y el pago, porque la reserva del cupo dura unos minutos (RF-13). `desde` es cuándo se reservó: de ahí sale la barra.
  */
-export function CuentaRegresiva({ hasta, totalMinutos = 30, alVencer }) {
+export function CuentaRegresiva({ desde, hasta, alVencer }) {
   const restantes = () => Math.max(0, Math.floor((new Date(hasta) - Date.now()) / 1000))
   const [segundos, setSegundos] = useState(restantes)
 
@@ -253,7 +269,136 @@ export function CuentaRegresiva({ hasta, totalMinutos = 30, alVencer }) {
       <span className="tenue">
         Tiempo restante de la reserva: <strong>{mm}:{ss}</strong>
       </span>
-      <Progreso porcentaje={(segundos / (totalMinutos * 60)) * 100} />
+      <Progreso porcentaje={(segundos / Math.max(1, (new Date(hasta) - new Date(desde)) / 1000)) * 100} />
     </div>
   )
+}
+
+/** Pide datos a la API al abrir la pantalla: { datos, error, recargar }. */
+export function useDatos(ruta) {
+  const [datos, setDatos] = useState(null)
+  const [error, setError] = useState('')
+  const recargar = useCallback(
+    () =>
+      api(ruta)
+        .then((d) => {
+          setDatos(d)
+          setError('')
+          return d
+        })
+        .catch((err) => setError(mensajeDe(err))),
+    [ruta],
+  )
+  useEffect(() => {
+    recargar()
+  }, [recargar])
+  return { datos, error, recargar }
+}
+
+/** Mientras llegan los datos: «Cargando…» o el error. */
+export function Cargando({ titulo, error }) {
+  return <Tarjeta titulo={titulo}>{error ? <Aviso>{error}</Aviso> : <p className="cargando">Cargando…</p>}</Tarjeta>
+}
+
+/** Texto para una lista vacía: qué falta para que aparezca algo. */
+export function Vacio({ children }) {
+  return <p className="vacio">{children}</p>
+}
+
+/** Cifras destacadas: `items` es [[etiqueta, valor, tono?]]; tono 'ok' | 'peligro'. */
+export function Cifras({ items }) {
+  return (
+    <div className="cifras">
+      {items.map(([etiqueta, valor, tono]) => (
+        <div key={etiqueta} className={`cifra${tono ? ` cifra-${tono}` : ''}`}>
+          <span>{etiqueta}</span>
+          <strong>{valor}</strong>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Botón que abre un documento protegido del expediente. */
+export function VerDocumento({ id, texto = 'Ver documento' }) {
+  const [error, setError] = useState('')
+  if (!id) return null
+  return (
+    <>
+      <button
+        type="button"
+        className="boton-texto"
+        onClick={() =>
+          abrirArchivo(`/expedientes/documentos/${id}`)
+            .then(() => setError(''))
+            .catch((err) => setError(mensajeDe(err)))
+        }
+      >
+        {texto}
+      </button>
+      {error && <span className="campo-msj">{error}</span>}
+    </>
+  )
+}
+
+/** Los pasos de un proceso, con el actual marcado. `pasos` son textos y `actual` el índice. */
+export function Recorrido({ pasos, actual }) {
+  return (
+    <ol className="recorrido">
+      {pasos.map((p, i) => (
+        <li key={p} className={i < actual ? 'hecho' : i === actual ? 'actual' : ''} aria-current={i === actual ? 'step' : undefined}>
+          <span>{p}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/**
+ * Estado de un formulario: valores, errores por campo de la API y envío.
+ * `enviar(accion)` corre la acción y muestra los errores; devuelve true si salió bien.
+ */
+export function useFormulario(inicial) {
+  const [valores, setValores] = useState(inicial)
+  const [campos, setCampos] = useState({})
+  const [aviso, setAviso] = useState(null)
+  const [enviando, setEnviando] = useState(false)
+  const pascal = (c) => c.charAt(0).toUpperCase() + c.slice(1)
+
+  const cambiar = (clave, valor) => {
+    setValores((v) => ({ ...v, [clave]: valor }))
+    setCampos(({ [pascal(clave)]: _, ...resto }) => resto)
+  }
+  return {
+    valores,
+    cambiar,
+    aviso,
+    setAviso,
+    enviando,
+    error: (clave) => campos[pascal(clave)],
+    /** Props para un <input>, <select> o <textarea>. */
+    campo: (clave) => ({ value: valores[clave] ?? '', onChange: (e) => cambiar(clave, e.target.value) }),
+    limpiar: () => setValores(inicial),
+    async enviar(accion, mensajeOk) {
+      setEnviando(true)
+      setAviso(null)
+      setCampos({})
+      try {
+        const r = await accion()
+        if (mensajeOk) setAviso({ tipo: 'ok', texto: mensajeOk })
+        return r ?? true
+      } catch (err) {
+        setCampos(err.campos ?? {})
+        setAviso({ tipo: 'error', texto: mensajeDe(err) })
+        return false
+      } finally {
+        setEnviando(false)
+      }
+    },
+  }
+}
+
+/** El aviso de un formulario (`useFormulario`). */
+export function AvisoFormulario({ f }) {
+  return f.aviso ? <Aviso tipo={f.aviso.tipo}>{f.aviso.texto}</Aviso> : null
 }

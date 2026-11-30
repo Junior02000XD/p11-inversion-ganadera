@@ -4,7 +4,7 @@ import { api, formatoBs, formatoFecha, mensajeDe, textoEstadoInversion } from '.
 import { Aviso, Progreso, Tarjeta } from '../../componentes'
 
 // GET /catalogo     → proyectos con la ronda abierta
-// GET /inversiones  → mis inversiones: [{ id, proyecto, montoBs, estado, reservadaHasta, codigoConstancia, ... }]
+// GET /inversiones  → mis inversiones: [{ id, proyecto, montoBs, estado, fechaLimiteReserva, codigoConstancia, ... }]
 
 /** Adónde sigue una inversión según su estado: firmar, pagar o ver la constancia. */
 const siguientePaso = (i) =>
@@ -39,11 +39,11 @@ export default function Inversiones() {
             <li key={p.id} className="item">
               <div className="item-cabecera">
                 <strong>{p.nombre}</strong>
-                <span className="tenue">cierra {formatoFecha(p.cierreRondaEn)}</span>
+                <span className="tenue">cierra {formatoFecha(p.fechaCierrePrevista)}</span>
               </div>
               <Progreso porcentaje={p.porcentajeFinanciado} />
               <div className="tenue">
-                {formatoBs(p.recaudadoBs)} de {formatoBs(p.metaBs)} · mínimo {formatoBs(p.minimoBs)} · cupo libre {formatoBs(p.cupoLibreBs)}
+                {formatoBs(p.recaudadoBs)} de {formatoBs(p.metaBs)} · mínimo {formatoBs(p.inversionMinimaBs)} · cupo libre {formatoBs(p.cupoDisponibleBs)}
               </div>
               <Link className="boton" to={`/inversiones/nueva/${p.id}`}>
                 Invertir
@@ -70,7 +70,7 @@ export default function Inversiones() {
                   <tr key={i.id}>
                     <td>
                       {i.proyecto}
-                      <div className="tenue">{formatoFecha(i.creadaEn)}</div>
+                      <div className="tenue">{formatoFecha(i.fechaCreacion)}</div>
                     </td>
                     <td>{formatoBs(i.montoBs)}</td>
                     <td>

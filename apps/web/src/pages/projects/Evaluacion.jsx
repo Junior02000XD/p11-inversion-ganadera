@@ -4,7 +4,7 @@ import { api, formatoBs, formatoFecha, mensajeDe, textoEstadoProyecto } from '..
 import { Aviso, Tarjeta } from '../../componentes'
 
 // GET /analista/proyectos devuelve los proyectos en revisión técnica:
-// [{ proyecto: { id, nombre, linea, montoRequeridoBs, estado, creadoEn, ... }, productor, correoProductor }]
+// [{ proyecto: { id, nombre, linea, montoRequeridoBs, estado, fechaCreacion, ... }, productor, correoProductor }]
 
 /** RF-09: proyectos enviados a evaluación técnica (mockup 04a). */
 export default function Evaluacion() {
@@ -41,7 +41,7 @@ export default function Evaluacion() {
                   <td>
                     <strong>{p.nombre}</strong>
                     <div className="tenue">
-                      {p.linea === 'Lecheria' ? 'Lechería' : 'Engorde'} · creado {formatoFecha(p.creadoEn)}
+                      {p.linea === 'Lecheria' ? 'Lechería' : 'Engorde'} · creado {formatoFecha(p.fechaCreacion)}
                     </div>
                   </td>
                   <td>{productor}</td>

@@ -1,0 +1,16 @@
+{
+  "name": "Bovium: inversión ganadera",
+  "short_name": "Bovium",
+  "description": "Inversión colaborativa en proyectos de engorde y lechería.",
+  "lang": "es",
+  "start_url": "/inicio",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f1e6",
+  "theme_color": "#5c6e4a",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

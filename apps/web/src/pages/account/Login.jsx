@@ -51,6 +51,8 @@ export default function Login() {
   }
 
   return (
+    <div className="portada">
+      <Presentacion />
     <Tarjeta titulo="Iniciar sesión" subtitulo="Accede a tu cuenta de inversionista, productor o del equipo.">
       <form onSubmit={enviar} className="formulario">
         <Campo etiqueta="Correo">
@@ -74,5 +76,34 @@ export default function Login() {
         ¿No tienes cuenta? <Link to="/registro">Crear cuenta</Link>
       </p>
     </Tarjeta>
+    </div>
+  )
+}
+
+/** Qué es la plataforma, para quien llega por primera vez. */
+function Presentacion() {
+  return (
+    <section className="presentacion">
+      <p className="marca-grande">
+        <img src="/logo.svg" alt="" width="56" height="56" /> Bovium
+      </p>
+      <h1>Invierte en ganado y mira qué pasa con tu dinero</h1>
+      <p>Bovium conecta a quienes quieren invertir montos pequeños con productores de engorde y lechería verificados en Santa Cruz.</p>
+      <ol>
+        <li>
+          <strong>Elige y simula.</strong> Cada proyecto pasó por una visita técnica y muestra sus riesgos.
+        </li>
+        <li>
+          <strong>Firma y paga con QR.</strong> Si no se junta el mínimo, se te devuelve todo.
+        </li>
+        <li>
+          <strong>Sigue el expediente.</strong> Compra, guía de traslado, pesajes, gastos y ventas, con sus documentos.
+        </li>
+        <li>
+          <strong>Cobra tu parte.</strong> Ves la cuenta completa antes de dar tu conformidad.
+        </li>
+      </ol>
+      <p className="nota">La rentabilidad es una estimación y no está garantizada.</p>
+    </section>
   )
 }

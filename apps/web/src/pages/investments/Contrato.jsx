@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router'
 import { api, formatoBs, mensajeDe } from '../../api'
 import { Aviso, Campo, CuentaRegresiva, Tarjeta } from '../../componentes'
 
-// GET  /inversiones/:id/contrato           → { version, texto, riesgos, montoBs, reservadaHasta }
+// GET  /inversiones/:id/contrato           → { version, texto, riesgos, montoBs, fechaLimiteReserva }
 // POST /inversiones/:id/contrato/codigo    { aceptaRiesgos } → envía el OTP al correo (400 si no aceptó)
 // POST /inversiones/:id/contrato/firmar    { aceptaRiesgos, codigo } → la inversión queda «Firmada»
 
@@ -52,7 +52,7 @@ export default function Contrato() {
   return (
     <Tarjeta titulo="Contrato y riesgos" subtitulo={`${formatoBs(contrato.montoBs)} · versión ${contrato.version}`}>
       <form onSubmit={firmar} className="formulario">
-        <CuentaRegresiva hasta={contrato.reservadaHasta} alVencer={() => setVencida(true)} />
+        <CuentaRegresiva desde={contrato.fechaReserva} hasta={contrato.fechaLimiteReserva} alVencer={() => setVencida(true)} />
         {vencida && <Aviso>La reserva venció y el cupo se liberó. Vuelve al catálogo para reservar de nuevo.</Aviso>}
         <section className="paso">
           <h3 className="paso-titulo">① Lee y acepta el contrato</h3>

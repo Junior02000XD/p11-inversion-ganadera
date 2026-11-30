@@ -4,7 +4,7 @@ import { Aviso, Campo, Tarjeta } from '../../componentes'
 import { ADMINISTRADOR } from '../../roles'
 import { useSesion } from '../../sesion'
 
-// Cada documento llega como { id, tipo, nombreOriginal, estado, motivo, subidoEn }.
+// Cada documento llega como { id, tipo, nombreOriginal, estado, motivo, fechaCarga }.
 // estado: 'Pendiente' | 'Aprobado' | 'Rechazado'
 
 const tipos = {
@@ -113,7 +113,7 @@ export default function Documentos() {
               <li key={d.id}>
                 {tipos[d.tipo]} · {d.nombreOriginal}{' '}
                 <span className="tenue">
-                  · {formatoFecha(d.subidoEn)} · {d.estado}
+                  · {formatoFecha(d.fechaCarga)} · {d.estado}
                 </span>{' '}
                 <button type="button" className="boton-texto" onClick={() => ver(d.id)}>
                   Ver

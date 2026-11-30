@@ -101,16 +101,23 @@ export const textoEstado = {
   Rechazado: 'Rechazado',
 }
 
-// Estados del proyecto (EST-3): 'Borrador' | 'EnRevision' | 'Rechazado' | 'EnFinanciamiento'
+// Estados del proyecto (EST-3), en el orden de su ciclo de vida.
 export const textoEstadoProyecto = {
   Borrador: 'Borrador',
   EnRevision: 'En revisión técnica',
   Rechazado: 'Rechazado',
   EnFinanciamiento: 'En financiamiento',
+  CerradoSinFondos: 'Cerrado sin fondos',
+  EnCompraYTraslado: 'En compra y traslado',
+  EnEjecucion: 'En ejecución',
+  Vendido: 'Vendido',
+  EnLiquidacion: 'En liquidación',
+  Liquidado: 'Liquidado',
 }
 
-export const formatoBs = (n) => `Bs ${n.toLocaleString('es-BO', { maximumFractionDigits: 2 })}`
-export const formatoFecha = (iso) => new Date(iso).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' })
+// Con centavos se muestran los dos dígitos (2.719,20); el espacio no deja cortar la línea entre «Bs» y el número.
+export const formatoBs = (n) => `Bs\u00a0${n.toLocaleString('es-BO', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`
+export const formatoFecha = (iso) => new Date(iso).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short', hour12: false })
 export const formatoHora = (iso) => new Date(iso).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', hour12: false })
 
 export const textoLinea = (linea) => (linea === 'Lecheria' ? 'Lechería' : 'Engorde')
@@ -122,6 +129,60 @@ export const textoEstadoInversion = {
   Pagada: 'Pagada',
   Vencida: 'Reserva vencida',
   Rechazada: 'Pago rechazado',
+  Devuelta: 'Aporte devuelto',
+  Liquidada: 'Liquidada y cobrada',
+}
+
+export const textoEstadoRonda = { Abierta: 'Abierta', Financiada: 'Financiada', SinFondos: 'Sin fondos' }
+export const textoEstadoAvance = { Aceptado: 'Aceptado', Observado: 'Observado', Validado: 'Validado', Descartado: 'Descartado' }
+export const textoEstadoIncidencia = { Reportada: 'Reportada', InformeSolicitado: 'Falta un informe', Validada: 'Validada', Descartada: 'Descartada' }
+export const textoEstadoReclamo = { Presentado: 'Presentado', Pagado: 'Pagado', Rechazado: 'Rechazado' }
+export const textoEstadoLiquidacion = {
+  Calculada: 'Calculada',
+  Aprobada: 'Aprobada',
+  EnReclamo: 'En reclamo',
+  Firme: 'Firme',
+  Pagada: 'Pagada',
+  Reemplazada: 'Reemplazada',
+}
+export const textoEstadoPago = { Pendiente: 'Espera conformidad', Conforme: 'Conforme', EnReclamo: 'En reclamo', Fallido: 'Transferencia fallida', Pagado: 'Pagado' }
+export const textoCategoria = {
+  Alimentacion: 'Alimentación',
+  Sanidad: 'Sanidad',
+  ManoDeObra: 'Mano de obra',
+  Transporte: 'Transporte',
+  Seguro: 'Seguro',
+  Otro: 'Otro',
+}
+export const textoMovimiento = {
+  Aporte: 'Aporte',
+  Venta: 'Venta',
+  Indemnizacion: 'Indemnización',
+  AnulacionGasto: 'Anulación de gasto',
+  Devolucion: 'Devolución',
+  CompraGanado: 'Compra de ganado',
+  Gasto: 'Gasto',
+  GastoIncidencia: 'Gasto por incidencia',
+  AnulacionVenta: 'Anulación de venta',
+  ComisionPlataforma: 'Comisión',
+  PagoProductor: 'Pago al productor',
+  PagoInversionista: 'Pago a inversionista',
 }
 
 export const formatoPct = (n) => `${Number(n).toLocaleString('es-BO', { maximumFractionDigits: 2 })} %`
+
+export const formatoNumero = (n) => Number(n).toLocaleString('es-BO', { maximumFractionDigits: 2 })
+
+/** Un día sin hora («2026-12-02») sin que cambie por la zona horaria. */
+export const formatoDia = (dia) => (dia ? dia.split('-').reverse().join('/') : '—')
+
+/** El día de hoy para un <input type="date">. */
+export const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
+
+/** Arma un formulario con archivos; lo vacío no se envía. */
+export function formulario(datos) {
+  const form = new FormData()
+  for (const [clave, valor] of Object.entries(datos))
+    if (valor !== undefined && valor !== null && valor !== '') form.append(clave, valor)
+  return form
+}
