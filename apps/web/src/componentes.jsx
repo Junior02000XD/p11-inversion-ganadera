@@ -129,13 +129,14 @@ export function Progreso({ porcentaje, marca }) {
 }
 
 /** Selector de archivo con el nombre del elegido. Avisa al padre con `alElegir(archivo)`. */
-export function Archivo({ texto, accept = 'image/jpeg,image/png,application/pdf', alElegir }) {
+export function Archivo({ texto, accept = 'image/jpeg,image/png,application/pdf', alElegir, capture }) {
   const [nombre, setNombre] = useState('')
   return (
     <div className={`archivo${nombre ? ' archivo-cargado' : ''}`}>
       <input
         type="file"
         accept={accept}
+        capture={capture}
         onChange={async (e) => {
           const original = e.target.files?.[0]
           alElegir?.(undefined)

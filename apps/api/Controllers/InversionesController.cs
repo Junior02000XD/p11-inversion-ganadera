@@ -25,6 +25,8 @@ namespace P11.Api.Controllers;
 [Route("api/inversiones")]
 [Authorize(Roles = $"{Roles.Inversionista},{Roles.Administrador}")]
 [Produces("application/json")]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 public class InversionesController(
     AppDbContext db, GestorInversiones gestor, OtpService otp, UserManager<Usuario> usuarios,
     LibroDinero libro, GestorRondas rondas) : ControllerBase
