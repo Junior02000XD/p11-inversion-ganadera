@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Proyectos en campo -->
+    <string name="vacio_proyectos">No tenés proyectos en ejecución. Cuando el analista inicie la operación, aparecen acá.</string>
+    <string name="boton_registrar_avance">Registrar avance</string>
+    <string name="linea_engorde">Engorde</string>
+    <string name="linea_lecheria">Lechería</string>
+    <string name="proyecto_detalle">%1$s · %2$s</string>
+
+    <!-- Registrar avance -->
+    <string name="fecha_etiqueta">Fecha de medición</string>
+    <string name="titulo_selector_fecha">Fecha de la medición</string>
+    <string name="titulo_selector_hora">Hora de la medición</string>
+    <string name="fecha_futura">La fecha no puede ser futura.</string>
+    <string name="cabezas_etiqueta">Cabezas vivas</string>
+    <string name="cabezas_error_numero">Ingresá un número entero.</string>
+    <string name="medida_error_numero">Ingresá un número válido.</string>
+    <string name="observaciones_etiqueta">Observaciones (opcional)</string>
+    <string name="foto_titulo">Foto de evidencia</string>
+    <string name="boton_sacar_foto">Sacar foto</string>
+    <string name="boton_elegir_galeria">Elegir de la galería</string>
+    <string name="foto_lista">Foto lista · %1$s MB</string>
+    <string name="foto_falta">Falta la foto de evidencia.</string>
+    <string name="foto_sin_permiso_camara">Sin permiso de cámara. Podés elegir una foto de la galería.</string>
+    <string name="foto_error_procesar">No pudimos leer esa foto. Probá con otra.</string>
+    <string name="ubicacion_titulo">Ubicación</string>
+    <string name="boton_ubicacion">Tomar ubicación</string>
+    <string name="ubicacion_buscando">Buscando ubicación…</string>
+    <string name="ubicacion_coordenadas">Lat %1$s, Lon %2$s</string>
+    <string name="ubicacion_precision">Precisión de ±%1$s m</string>
+    <string name="ubicacion_sin_permiso">Sin permiso de ubicación. Permitilo para registrar dónde está el ganado.</string>
+    <string name="ubicacion_sin_gps">Activá la ubicación del celular para tomarla.</string>
+    <string name="ubicacion_no_disponible">No pudimos obtener la ubicación. Probá al aire libre.</string>
+    <string name="ubicacion_falta">Falta la ubicación.</string>
+    <string name="boton_guardar">Guardar avance</string>
+    <string name="avance_guardado">Avance guardado. Se envía apenas haya señal.</string>
+    <string name="avance_no_guardado">No se pudo guardar el avance. Probá de nuevo.</string>
+
+    <!-- Avances pendientes -->
+    <plurals name="pendientes_cantidad">
+        <item quantity="one">%1$d pendiente</item>
+        <item quantity="other">%1$d pendientes</item>
+    </plurals>
+    <string name="boton_enviar_ahora">Enviar ahora</string>
+    <string name="enviando_aviso">Enviando en cuanto haya conexión…</string>
+    <string name="pendientes_vacio">No hay avances guardados en este celular.</string>
+    <string name="estado_pendiente">Pendiente de envío</string>
+    <string name="estado_aceptado">Enviado · Aceptado</string>
+    <string name="estado_observado">Enviado · Observado</string>
+    <string name="estado_rechazado">Rechazado</string>
+    <string name="mensaje_observado">Lo revisa el analista: %1$s</string>
+    <string name="boton_quitar">Quitar</string>
+</resources>

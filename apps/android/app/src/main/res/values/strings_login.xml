@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_subtitulo">Inversión ganadera con respaldo en el campo</string>
+    <string name="login_correo">Correo electrónico</string>
+    <string name="login_contrasena">Contraseña</string>
+    <string name="login_ingresar">Iniciar sesión</string>
+    <string name="login_nota">¿No tenés cuenta? Registrate en la web de Bovium. Analistas y administradores usan la web.</string>
+    <string name="login_falta_correo">Ingresá tu correo</string>
+    <string name="login_falta_contrasena">Ingresá tu contraseña</string>
+    <string name="login_error_generico">No se pudo iniciar sesión. Probá de nuevo.</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los ids de los destinos raíz coinciden con los de menu_productor y menu_inversor. -->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/login">
+
+    <fragment android:id="@+id/login" android:name="bo.bovium.app.ui.login.LoginFragment" android:label="@string/app_name" />
+
+    <!-- Productor (RF-18, RNF-04) -->
+    <fragment android:id="@+id/proyectosCampo" android:name="bo.bovium.app.ui.productor.ProyectosCampoFragment" android:label="@string/nav_proyectos">
+        <action android:id="@+id/accion_registrar_avance" app:destination="@id/registrarAvance" />
+    </fragment>
+    <fragment android:id="@+id/registrarAvance" android:name="bo.bovium.app.ui.productor.RegistrarAvanceFragment" android:label="@string/titulo_registrar_avance">
+        <argument android:name="proyectoId" app:argType="string" />
+        <argument android:name="proyectoNombre" app:argType="string" />
+        <argument android:name="linea" app:argType="string" />
+    </fragment>
+    <fragment android:id="@+id/pendientes" android:name="bo.bovium.app.ui.productor.PendientesFragment" android:label="@string/nav_pendientes" />
+
+    <!-- Inversionista (RF-11, RF-12, RF-26) -->
+    <fragment android:id="@+id/catalogo" android:name="bo.bovium.app.ui.inversor.CatalogoFragment" android:label="@string/nav_catalogo">
+        <action android:id="@+id/accion_detalle" app:destination="@id/detalleProyecto" />
+    </fragment>
+    <fragment android:id="@+id/detalleProyecto" android:name="bo.bovium.app.ui.inversor.DetalleProyectoFragment" android:label="@string/titulo_detalle">
+        <argument android:name="proyectoId" app:argType="string" />
+    </fragment>
+    <fragment android:id="@+id/inversiones" android:name="bo.bovium.app.ui.inversor.InversionesFragment" android:label="@string/nav_inversiones" />
+</navigation>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Silueta simple de cabeza de vaca sobre el verde de Bovium -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#D9C48A"
+        android:pathData="M30,40 Q34,30 44,36 L64,36 Q74,30 78,40 Q72,44 68,44 L68,62 Q68,78 54,78 Q40,78 40,62 L40,44 Q36,44 30,40 Z" />
+    <path android:fillColor="#3D4A30"
+        android:pathData="M48,52 a3,3 0 1,0 0.1,0 Z M60,52 a3,3 0 1,0 0.1,0 Z M48,68 Q54,72 60,68 Q54,66 48,68 Z" />
+</vector>

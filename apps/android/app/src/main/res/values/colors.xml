@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paleta «Pampa verde» de apps/web/src/estilos.css -->
+<resources>
+    <color name="fondo">#F4F1E6</color>
+    <color name="superficie">#FFFDF6</color>
+    <color name="texto">#2C3326</color>
+    <color name="tenue">#6D7462</color>
+    <color name="borde">#DDD5BD</color>
+    <color name="acento">#5C6E4A</color>
+    <color name="acento_suave">#E6EAD8</color>
+    <color name="destacado">#B8953C</color>
+    <color name="ocre">#7C5D14</color>
+    <color name="ocre_suave">#F3E5BD</color>
+    <color name="peligro">#A12F2F</color>
+    <color name="peligro_suave">#F8E4E2</color>
+    <color name="ok">#46602F</color>
+    <color name="ok_suave">#E2EAD2</color>
+    <color name="barra_texto">#F4F1E6</color>
+    <color name="nav_fondo">#EBE5D2</color>
+    <color name="nav_activo">#3D4A30</color>
+    <color name="logo_fondo">#D9C48A</color>
+</resources>

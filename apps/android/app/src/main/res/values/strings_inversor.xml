@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Catálogo (RF-11) -->
+    <string name="catalogo_vacio">No hay proyectos en financiamiento por ahora.</string>
+    <string name="catalogo_linea_ubicacion">%1$s · %2$s · %3$d meses</string>
+    <string name="catalogo_recaudado">Recaudado %1$s de %2$s (%3$s)</string>
+    <string name="catalogo_falta">Falta reunir %1$s</string>
+    <string name="catalogo_minima">Inversión mínima %1$s</string>
+    <string name="error_cargar">No pudimos cargar los datos. Probá de nuevo.</string>
+
+    <!-- Riesgo (nivelRiesgo de la API) -->
+    <string name="riesgo_bajo">Riesgo bajo</string>
+    <string name="riesgo_medio">Riesgo medio</string>
+    <string name="riesgo_alto">Riesgo alto</string>
+
+    <!-- Detalle y simulador (RF-12) -->
+    <string name="detalle_recaudado">Recaudado %1$s de %2$s (%3$s)</string>
+    <string name="detalle_falta">Falta reunir %1$s</string>
+    <string name="detalle_minimo_arranque">Mínimo para que arranque: %1$s</string>
+    <string name="detalle_minima">Inversión mínima: %1$s</string>
+    <string name="detalle_plazo">Plazo: %1$d meses</string>
+    <string name="detalle_productor">Productor: %1$s de lo que queda tras la comisión</string>
+    <string name="detalle_comision">Comisión de Bovium: %1$s de la ganancia</string>
+    <string name="detalle_cierre">Recibe inversiones hasta %1$s</string>
+    <string name="detalle_riesgos">Riesgos: %1$s</string>
+    <string name="detalle_sin_riesgos">Sin riesgos cargados.</string>
+    <string name="simulador_titulo">Simulador</string>
+    <string name="monto_hint">Monto a invertir (Bs)</string>
+    <string name="monto_minimo">La inversión mínima es %1$s</string>
+    <string name="monto_invalido">Ingresá un monto válido.</string>
+    <string name="supuestos_titulo">Supuestos del escenario esperado</string>
+    <string name="supuesto_rendimiento">Rendimiento</string>
+    <string name="supuesto_costos">Costos</string>
+    <string name="supuesto_mortalidad">Mortalidad</string>
+    <string name="supuesto_variacion">Variación entre escenarios</string>
+    <string name="valor_del_analista">valor del analista</string>
+    <string name="restablecer_supuestos">Restablecer supuestos del analista</string>
+    <string name="supuestos_propios">Supuestos propios</string>
+    <string name="resultados_titulo">Resultado por escenario</string>
+    <string name="escenario_supuestos">Rendimiento %1$s · costos %2$s · mortalidad %3$s</string>
+    <string name="escenario_valor">Valor estimado %1$s</string>
+    <string name="escenario_comision">Comisión %1$s · productor %2$s</string>
+    <string name="escenario_resultado">Resultado %1$s</string>
+    <string name="nota_invertir">Para invertir, entrá a la web de Bovium: la reserva, el contrato y el pago se hacen ahí.</string>
+
+    <!-- Portafolio (RF-26) -->
+    <string name="resumen_invertido">Invertido activo</string>
+    <string name="resumen_cobrado">Cobrado</string>
+    <string name="resumen_resultado">Resultado</string>
+    <string name="inversiones_vacio">Todavía no invertiste. Mirá el catálogo.</string>
+    <string name="inv_aporte">Aporte %1$s</string>
+    <string name="inv_participacion">Participación %1$s</string>
+    <string name="inv_participacion_provisional">Participación %1$s (provisional)</string>
+    <string name="inv_creada">Creada el %1$s</string>
+    <string name="inv_proyecto_estado">Proyecto: %1$s</string>
+    <string name="inv_cobro">Cobraste %1$s (%2$s)</string>
+    <string name="inv_constancia">Constancia %1$s</string>
+
+    <!-- Estados de la inversión (RF-13 a RF-16) -->
+    <string name="estado_reservada">Cupo reservado</string>
+    <string name="estado_firmada">Contrato firmado</string>
+    <string name="estado_pagada">Pagada</string>
+    <string name="estado_vencida">Reserva vencida</string>
+    <string name="estado_rechazada">Pago rechazado</string>
+    <string name="estado_devuelta">Aporte devuelto</string>
+    <string name="estado_liquidada">Liquidada y cobrada</string>
+
+    <!-- Estados del proyecto -->
+    <string name="proyecto_borrador">Borrador</string>
+    <string name="proyecto_en_revision">En revisión técnica</string>
+    <string name="proyecto_rechazado">Rechazado</string>
+    <string name="proyecto_en_financiamiento">En financiamiento</string>
+    <string name="proyecto_cerrado_sin_fondos">Cerrado sin fondos</string>
+    <string name="proyecto_en_compra">En compra y traslado</string>
+    <string name="proyecto_en_ejecucion">En ejecución</string>
+    <string name="proyecto_vendido">Vendido</string>
+    <string name="proyecto_en_liquidacion">En liquidación</string>
+    <string name="proyecto_liquidado">Liquidado</string>
+</resources>

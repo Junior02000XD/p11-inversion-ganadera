@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bovium</string>
+    <!-- Navegación -->
+    <string name="nav_proyectos">Mis proyectos</string>
+    <string name="nav_pendientes">Avances</string>
+    <string name="nav_catalogo">Catálogo</string>
+    <string name="nav_inversiones">Mis inversiones</string>
+    <string name="titulo_registrar_avance">Registrar avance</string>
+    <string name="titulo_detalle">Proyecto</string>
+    <string name="cerrar_sesion">Cerrar sesión</string>
+    <string name="sesion_vencida">Tu sesión venció. Volvé a iniciar sesión; los avances pendientes se envían después.</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="sin_datos">No hay nada para mostrar.</string>
+</resources>

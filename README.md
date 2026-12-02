@@ -34,7 +34,7 @@ docker-compose.yml  Entorno local: SQL Server y correo de prueba (Mailpit)
 | Base de datos | SQL Server 2022 + EF Core | Confirmado (cambió de PostgreSQL el 18/11/2026, lo pide Programación Web 3) |
 | Autenticación | ASP.NET Core Identity + JWT | Confirmado |
 | Cliente web (`apps/web/`) | React + Vite + JavaScript, instalable (PWA) y con registro sin señal | Confirmado |
-| Cliente Android (`apps/android/`) | Java nativo (Retrofit + Room + WorkManager) | Pendiente |
+| Cliente Android (`apps/android/`) | Java nativo (Retrofit + Room + WorkManager): productor en campo e inversionista | Hecho en la rama `android` (ver `apps/android/README.md`) |
 
 ## Instalación en una máquina nueva
 
