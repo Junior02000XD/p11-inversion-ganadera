@@ -17,6 +17,8 @@ namespace P11.Api.Controllers;
 [Route("api/portafolio")]
 [Authorize(Roles = $"{Roles.Inversionista},{Roles.Administrador}")]
 [Produces("application/json")]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 public class PortafolioController(AppDbContext db) : ControllerBase
 {
     /// <summary>Mis participaciones (solo inversiones con el pago confirmado) y el total invertido.</summary>

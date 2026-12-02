@@ -26,7 +26,7 @@ import Contrato from './pages/investments/Contrato'
 import PagoQr from './pages/investments/PagoQr'
 import Portafolio from './pages/investments/Portafolio'
 import Constancia from './pages/investments/Constancia'
-// Desde aquí, pantallas del Sprint 3 (por ahora con datos de ejemplo, ver datosEjemplo.js)
+// Pantallas del Sprint 3; varias siguen con datos de ejemplo, avances e incidencias guardan localmente.
 import Rondas from './pages/operations/Rondas'
 import Ronda from './pages/operations/Ronda'
 import Compra from './pages/operations/Compra'

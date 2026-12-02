@@ -36,7 +36,7 @@ Públicas: `/ingresar` (RF-02), `/registro` (RF-01) y `/verificar-cuenta` (OTP, 
 | Consultar expediente del proyecto | `/expedientes`, `/expedientes/:id` | Productor, Inversionista, Analista | Ejemplo |
 | Consultar portafolio | `/portafolio`, `/portafolio/:id` | Inversionista | API |
 
-**Datos**: «API» = la pantalla lee y guarda con la API. «Ejemplo» = la pantalla lee `src/datosEjemplo.js` y no guarda nada (son las de `pages/operations/` y `pages/closing/`); cuando exista su endpoint, cambia ese import por una llamada a `api(...)`.
+**Datos**: «API» = la pantalla lee y guarda con la API. Algunas pantallas de operaciones siguen usando ejemplos. Avances e incidencias ahora guardan sus registros y fotos reducidas en el almacenamiento local del navegador; el GPS es opcional y requiere permiso y contexto seguro (HTTPS o `localhost`). Aún no se sincronizan con la API.
 
 En los casos de uso con varios actores, `VistaPorRol` muestra la vista de cada rol, y el Administrador elige cuál con «Ver como».
 
