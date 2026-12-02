@@ -18,6 +18,8 @@ namespace P11.Api.Controllers;
 [ApiController]
 [Route("api/liquidaciones")]
 [Produces("application/json")]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 public class LiquidacionesController(
     AppDbContext db, AccesoProyectos acceso, GestorLiquidaciones gestor, OtpService otp, UserManager<Usuario> usuarios) : ControllerBase
 {
@@ -50,6 +52,7 @@ public class LiquidacionesController(
     [Authorize(Roles = Equipo)]
     [ProducesResponseType<LiquidacionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<LiquidacionDto>> Calcular(Guid proyectoId, CancellationToken ct)
     {
         var proyecto = await acceso.ObtenerEnEstadoAsync(proyectoId, User, "calcular la liquidación", ct, EstadoProyecto.Vendido);
@@ -61,6 +64,7 @@ public class LiquidacionesController(
     [Authorize(Roles = Equipo)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status200OK)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<Respuesta>> Devolver(Guid proyectoId, TextoRequest req, CancellationToken ct)
     {
         var proyecto = await acceso.ObtenerVisibleAsync(proyectoId, User, ct);
@@ -72,6 +76,7 @@ public class LiquidacionesController(
     [HttpPost("{proyectoId:guid}/aprobar/codigo")]
     [Authorize(Roles = Equipo)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status200OK)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<Respuesta>> EnviarCodigoAprobacion(Guid proyectoId, CancellationToken ct)
     {
         await ObtenerVigenteAsync(proyectoId, ct);
@@ -84,6 +89,7 @@ public class LiquidacionesController(
     [ProducesResponseType<LiquidacionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<LiquidacionDto>> Aprobar(Guid proyectoId, CodigoRequest req, CancellationToken ct)
     {
         var (liquidacion, proyecto) = await ObtenerVigenteAsync(proyectoId, ct);
@@ -98,6 +104,7 @@ public class LiquidacionesController(
     [Authorize(Roles = Equipo)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status200OK)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<Respuesta>> ResponderReclamo(Guid pagoId, ResolucionRequest req, CancellationToken ct)
     {
         var (liquidacion, pago, proyecto) = await BuscarPagoAsync(pagoId, ct);
@@ -128,6 +135,7 @@ public class LiquidacionesController(
     [HttpPost("pagos/{pagoId:guid}/codigo")]
     [Authorize(Roles = Cobradores)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status200OK)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<Respuesta>> EnviarCodigoCobro(Guid pagoId, CancellationToken ct)
     {
         await BuscarPagoPropioAsync(pagoId, ct);
@@ -140,6 +148,7 @@ public class LiquidacionesController(
     [ProducesResponseType<PagoDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PagoDto>> DarConformidad(Guid pagoId, ConformidadRequest req, CancellationToken ct)
     {
         var (liquidacion, pago, proyecto) = await BuscarPagoPropioAsync(pagoId, ct);
@@ -153,6 +162,7 @@ public class LiquidacionesController(
     [Authorize(Roles = Cobradores)]
     [ProducesResponseType<PagoDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PagoDto>> Reclamar(Guid pagoId, TextoRequest req, CancellationToken ct)
     {
         var (liquidacion, pago, _) = await BuscarPagoPropioAsync(pagoId, ct);

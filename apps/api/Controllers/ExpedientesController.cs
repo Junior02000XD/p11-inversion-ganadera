@@ -16,6 +16,8 @@ namespace P11.Api.Controllers;
 [Route("api/expedientes")]
 [Authorize]
 [Produces("application/json")]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 public class ExpedientesController(AppDbContext db, AccesoProyectos acceso, ArmadorExpediente armador, IVisorDocumentos visor) : ControllerBase
 {
     /// <summary>Proyectos publicados cuyo expediente puede ver quien consulta.</summary>

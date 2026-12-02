@@ -20,6 +20,8 @@ namespace P11.Api.Controllers;
 [Route("api/avances")]
 [Authorize(Roles = $"{Roles.Productor},{Roles.Analista},{Roles.Administrador}")]
 [Produces("application/json")]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 public class AvancesController(
     AppDbContext db, AccesoProyectos acceso, RegistroEvidencias evidencias, ControlGanado control,
     IOptions<ReglasNegocioOptions> reglas, TimeProvider reloj) : ControllerBase
@@ -54,6 +56,7 @@ public class AvancesController(
     [ProducesResponseType<AvanceDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AvanceDto>> Registrar(Guid proyectoId, [FromForm] AvanceRequest req, CancellationToken ct)
     {
         var proyecto = await acceso.ObtenerVisibleAsync(proyectoId, User, ct);
@@ -95,6 +98,7 @@ public class AvancesController(
     [Authorize(Roles = $"{Roles.Analista},{Roles.Administrador}")]
     [ProducesResponseType<AvanceDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AvanceDto>> Revisar(Guid id, ResolucionRequest req, CancellationToken ct)
     {
         var avance = await db.Avances.FindAsync([id], ct) ?? throw new NoEncontradoException("No encontramos el avance.");
