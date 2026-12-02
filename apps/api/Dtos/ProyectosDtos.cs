@@ -34,7 +34,13 @@ public class ProyectoEntradaDto
     public decimal MontoRequeridoBs { get; set; }
 
     [Range(0.01, 1_000_000_000, ErrorMessage = "El monto mínimo debe ser mayor a 0.")]
-    public decimal MontoMinimoBs { get; set; }
+    public decimal InversionMinimaBs { get; set; }
+
+    [Range(0.01, 1_000_000_000, ErrorMessage = "El financiamiento mínimo debe ser mayor a 0.")]
+    public decimal FinanciamientoMinimoBs { get; set; }
+
+    [Range(0, 60, ErrorMessage = "La participación del productor debe estar entre 0 y 60 % de la utilidad.")]
+    public decimal ParticipacionProductorPct { get; set; }
 
     [Range(1, 120, ErrorMessage = "El plazo debe estar entre 1 y 120 meses.")]
     public int PlazoMeses { get; set; }
@@ -69,12 +75,14 @@ public class ProyectoEntradaDto
     public Guid? ProductorId { get; set; }
 
     /// <summary>Pasa la ficha al formato que usa el dominio para crear o actualizar el proyecto.</summary>
-    public DatosFicha ADatosFicha() => new(
+    public DatosFicha ConvertirADatosFicha() => new(
         Linea: Linea!.Value,
         Nombre: Nombre,
         Ubicacion: Ubicacion,
         MontoRequeridoBs: MontoRequeridoBs,
-        MontoMinimoBs: MontoMinimoBs,
+        InversionMinimaBs: InversionMinimaBs,
+        FinanciamientoMinimoBs: FinanciamientoMinimoBs,
+        ParticipacionProductorPct: ParticipacionProductorPct,
         PlazoMeses: PlazoMeses,
         CantidadAnimales: CantidadAnimales,
         PesoInicialKg: PesoInicialKg,
@@ -95,10 +103,12 @@ public record ProyectoDto(
     string Nombre,
     string Ubicacion,
     decimal MontoRequeridoBs,
-    decimal MontoMinimoBs,
+    decimal InversionMinimaBs,
+    decimal FinanciamientoMinimoBs,
+    decimal ParticipacionProductorPct,
     int PlazoMeses,
     EstadoProyecto Estado,
-    DateTimeOffset CreadoEn,
+    DateTimeOffset FechaCreacion,
 
     // Solo engorde
     int? CantidadAnimales,
@@ -119,10 +129,13 @@ public record ProyectoDto(
     decimal? CostosPct,
     decimal? MortalidadPct,
     decimal? VariacionPct,
-    DateTimeOffset? PublicadoEn,
-    DateTimeOffset? CierreRondaEn)
+    DateTimeOffset? FechaPublicacion,
+    decimal? ComisionPct,
+    DateTimeOffset? FechaCierrePrevista,
+    EstadoRonda? EstadoRonda,
+    decimal? MontoRecaudadoBs)
 {
-    public static ProyectoDto Desde(ProyectoGanadero p)
+    public static ProyectoDto CrearDesde(ProyectoGanadero p)
     {
         var engorde = p as ProyectoEngorde;
         var lecheria = p as ProyectoLecheria;
@@ -133,10 +146,12 @@ public record ProyectoDto(
             Nombre: p.Nombre,
             Ubicacion: p.Ubicacion,
             MontoRequeridoBs: p.MontoRequeridoBs,
-            MontoMinimoBs: p.MontoMinimoBs,
+            InversionMinimaBs: p.InversionMinimaBs,
+            FinanciamientoMinimoBs: p.FinanciamientoMinimoBs,
+            ParticipacionProductorPct: p.ParticipacionProductorPct,
             PlazoMeses: p.PlazoMeses,
             Estado: p.Estado,
-            CreadoEn: p.CreadoEn,
+            FechaCreacion: p.FechaCreacion,
 
             CantidadAnimales: engorde?.CantidadAnimales,
             PesoInicialKg: engorde?.PesoInicialKg,
@@ -154,7 +169,10 @@ public record ProyectoDto(
             CostosPct: p.CostosPct,
             MortalidadPct: p.MortalidadPct,
             VariacionPct: p.VariacionPct,
-            PublicadoEn: p.PublicadoEn,
-            CierreRondaEn: p.CierreRondaEn);
+            FechaPublicacion: p.FechaPublicacion,
+            ComisionPct: p.ComisionPct,
+            FechaCierrePrevista: p.Ronda?.FechaCierrePrevista,
+            EstadoRonda: p.Ronda?.Estado,
+            MontoRecaudadoBs: p.Ronda?.MontoRecaudadoBs);
     }
 }

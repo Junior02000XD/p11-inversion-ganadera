@@ -1,41 +1,65 @@
-import { useState } from 'react'
-import { Link, useLocation } from 'react-router'
-import { Aviso, Tarjeta } from '../../componentes'
-import { avancesGuardados } from '../../datosEjemplo'
+import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import { formatoFecha } from '../../api'
+import { descartarDeLaCola, listarCola, sincronizar } from '../../colaAvances'
+import { Aviso, Tarjeta, Vacio } from '../../componentes'
+import { useSesion } from '../../sesion'
 
-/** RNF-04: avances guardados sin conexión, que se suben al recuperar señal (mockup 08b). */
+const chip = { Pendiente: 'Pendiente', Enviado: 'Aprobado', Rechazado: 'Rechazado' }
+
+/** RNF-04: los avances guardados en este equipo y su envío al recuperar señal (mockup 08b). */
 export default function AvancesPendientes() {
-  const nuevo = useLocation().state?.nuevo
-  const [avances, setAvances] = useState(() => {
-    const guardados = JSON.parse(localStorage.getItem('p11.avances') ?? '[]')
-    return [...guardados, ...avancesGuardados]
-  })
-  const [enviados, setEnviados] = useState(false)
-  const hayPendientes = avances.some((a) => a.estado === 'Pendiente')
+  const { usuario } = useSesion()
+  const [avances, setAvances] = useState([])
+  const [enviando, setEnviando] = useState(false)
+  const cargar = useCallback(() => listarCola(usuario.id).then(setAvances), [usuario.id])
 
-  function sincronizar() {
-    // La API de avances aún no está implementada; se conserva la cola para no afirmar un envío falso.
-    setEnviados(true)
+  useEffect(() => {
+    cargar()
+    window.addEventListener('cola-avances', cargar)
+    return () => window.removeEventListener('cola-avances', cargar)
+  }, [cargar])
+
+  const pendientes = avances.filter((a) => a.estado !== 'Enviado').length
+
+  async function enviar() {
+    setEnviando(true)
+    await sincronizar(usuario.id)
+    setEnviando(false)
   }
 
   return (
-    <Tarjeta titulo="Sincronización">
+    <Tarjeta titulo="Avances de este equipo" subtitulo="Lo pendiente se envía solo cuando vuelve la señal.">
+      {avances.length === 0 && <Vacio>No hay avances guardados en este equipo.</Vacio>}
       <ul className="lista">
         {avances.map((a) => (
-          <li key={a.fecha} className="item">
+          <li key={a.id} className="item">
             <div className="item-cabecera">
-              <span>Avance {a.fecha?.includes('T') ? new Date(a.fecha).toLocaleDateString('es-BO') : a.fecha}</span>
-              <span className={a.estado === 'Enviado' ? 'chip chip-Aprobado' : 'chip chip-Pendiente'}>{a.estado}</span>
+              <strong>{a.proyecto}</strong>
+              <span className={`chip chip-${chip[a.estado]}`}>{a.estado}</span>
             </div>
+            <div className="tenue">
+              {formatoFecha(a.datos.fechaMedicion)} · {a.datos.cabezasVivas} cabezas · {a.datos.pesoPromedioKg ? `${a.datos.pesoPromedioKg} kg` : `${a.datos.litrosPorDia} L/día`}
+            </div>
+            {a.resultado === 'Observado' && <Aviso tipo="info">Quedó observado y lo revisa el analista: {a.motivo}</Aviso>}
+            {a.estado === 'Rechazado' && (
+              <>
+                <Aviso>{a.error}</Aviso>
+                <button className="boton-texto" onClick={() => descartarDeLaCola(a.id)}>
+                  Quitar de la lista
+                </button>
+              </>
+            )}
           </li>
         ))}
       </ul>
       <div className="menu">
-        <button className="boton" onClick={sincronizar} disabled={!hayPendientes}>
-          Sincronizar ahora
-        </button>
-        {hayPendientes && <Aviso tipo="info">Sin señal: se enviará al recuperar conexión.</Aviso>}
-        {enviados && <Aviso tipo="info">La API de avances aún no está disponible. El registro sigue guardado en este navegador.</Aviso>}
+        {pendientes > 0 && (
+          <button className="boton" onClick={enviar} disabled={enviando || !navigator.onLine}>
+            {enviando ? 'Enviando…' : `Enviar ahora (${pendientes})`}
+          </button>
+        )}
+        {pendientes > 0 && !navigator.onLine && <Aviso tipo="info">Sin señal: están seguros en el celular.</Aviso>}
         <Link className="boton boton-secundario" to="/avance">
           Registrar otro avance
         </Link>

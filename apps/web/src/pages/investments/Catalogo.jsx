@@ -4,7 +4,7 @@ import { api, formatoBs, formatoFecha, mensajeDe, textoLinea } from '../../api'
 import { Aviso, Campo, Progreso, Tarjeta } from '../../componentes'
 
 // GET /catalogo?linea=&plazoMaximo=&minimoHasta=&zona=&riesgo= → proyectos publicados:
-// [{ id, nombre, linea, ubicacion, plazoMeses, metaBs, minimoBs, recaudadoBs, cupoLibreBs, porcentajeFinanciado, nivelRiesgo, cierreRondaEn, ... }]
+// [{ id, nombre, linea, ubicacion, plazoMeses, metaBs, inversionMinimaBs, recaudadoBs, cupoDisponibleBs, porcentajeFinanciado, nivelRiesgo, fechaCierrePrevista, ... }]
 
 const sinFiltros = { linea: '', plazoMaximo: '', minimoHasta: '', zona: '', riesgo: '' }
 
@@ -68,11 +68,11 @@ export default function Catalogo() {
               <span className={`chip chip-${p.nivelRiesgo}`}>Riesgo {p.nivelRiesgo?.toLowerCase()}</span>
             </div>
             <div className="tenue">
-              {textoLinea(p.linea)} · {p.ubicacion} · {p.plazoMeses} meses · inversión mínima {formatoBs(p.minimoBs)}
+              {textoLinea(p.linea)} · {p.ubicacion} · {p.plazoMeses} meses · inversión mínima {formatoBs(p.inversionMinimaBs)}
             </div>
-            <Progreso porcentaje={p.porcentajeFinanciado} />
+            <Progreso porcentaje={p.porcentajeFinanciado} marca={(p.financiamientoMinimoBs / p.metaBs) * 100} />
             <div className="tenue">
-              Reunido {formatoBs(p.recaudadoBs)} de {formatoBs(p.metaBs)} · Falta reunir {formatoBs(p.cupoLibreBs)} · Recibe inversiones hasta {formatoFecha(p.cierreRondaEn)}
+              Reunido {formatoBs(p.recaudadoBs)} de {formatoBs(p.metaBs)} · Falta reunir {formatoBs(p.cupoDisponibleBs)} · Recibe inversiones hasta {formatoFecha(p.fechaCierrePrevista)}
             </div>
             <Link className="boton boton-secundario" to={`/catalogo/${p.id}`}>
               Ver y simular

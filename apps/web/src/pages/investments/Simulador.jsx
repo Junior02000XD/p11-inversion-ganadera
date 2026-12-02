@@ -28,8 +28,8 @@ const supuestos = [
   },
   {
     clave: 'costosPct',
-    etiqueta: 'Costos y comisión',
-    ayuda: 'Gastos del ciclo y comisión de la plataforma, como parte de lo invertido.',
+    etiqueta: 'Costos',
+    ayuda: 'Gastos del ciclo, como parte de lo invertido. La comisión y la parte del productor se descuentan aparte, solo si hay ganancia.',
     min: 0,
     max: 40,
   },
@@ -61,7 +61,7 @@ export default function Simulador() {
     api(`/catalogo/${id}`)
       .then((p) => {
         setProyecto(p)
-        setMonto(String(Math.max(1000, p.minimoBs)))
+        setMonto(String(Math.max(1000, p.inversionMinimaBs)))
         setValores(delAnalista(p))
       })
       .catch((err) => setError(mensajeDe(err)))
@@ -111,16 +111,18 @@ export default function Simulador() {
       <Datos
         filas={[
           ['Meta de financiamiento', formatoBs(proyecto.metaBs)],
-          ['Cupo libre (lo que falta reunir)', formatoBs(proyecto.cupoLibreBs)],
-          ['Inversión mínima', formatoBs(proyecto.minimoBs)],
+          ['Cupo libre (lo que falta reunir)', formatoBs(proyecto.cupoDisponibleBs)],
+          ['Inversión mínima', formatoBs(proyecto.inversionMinimaBs)],
+          ['Mínimo para que arranque', formatoBs(proyecto.financiamientoMinimoBs)],
           ['Plazo', `${proyecto.plazoMeses} meses`],
+          ['De la ganancia', `${formatoPct(proyecto.comisionPct ?? 0)} comisión · ${formatoPct(proyecto.participacionProductorPct)} del resto para el productor`],
           ['Riesgo', proyecto.nivelRiesgo],
         ]}
       />
       <Aviso tipo="info">Riesgos: {proyecto.riesgos}</Aviso>
 
       <div className="formulario">
-        <Campo etiqueta="Monto a invertir (Bs)" ayuda={`Desde ${formatoBs(proyecto.minimoBs)} hasta el cupo libre.`} error={campos.MontoBs}>
+        <Campo etiqueta="Monto a invertir (Bs)" ayuda={`Desde ${formatoBs(proyecto.inversionMinimaBs)} hasta el cupo libre.`} error={campos.MontoBs}>
           <input type="number" min="1" value={monto} onChange={(e) => setMonto(e.target.value)} />
         </Campo>
 
@@ -175,6 +177,7 @@ export default function Simulador() {
                 <tr>
                   <th>Escenario</th>
                   <th>Supuestos</th>
+                  <th>Se descuenta</th>
                   <th>Valor al final</th>
                   <th>Ganancia o pérdida</th>
                 </tr>
@@ -187,6 +190,11 @@ export default function Simulador() {
                     </td>
                     <td className="tenue">
                       rendimiento {formatoPct(e.rendimientoPct)} · costos {formatoPct(e.costosPct)} · mortalidad {formatoPct(e.mortalidadPct)}
+                    </td>
+                    <td className="tenue">
+                      comisión {formatoBs(e.comisionBs)}
+                      <br />
+                      productor {formatoBs(e.parteProductorBs)}
                     </td>
                     <td>{formatoBs(e.valorEstimadoBs)}</td>
                     <td>

@@ -13,10 +13,10 @@ public sealed class DocumentoOpenApi : IOpenApiDocumentTransformer
 
     public Task TransformAsync(OpenApiDocument documento, OpenApiDocumentTransformerContext contexto, CancellationToken ct)
     {
-        documento.Info.Title = "P11 – Plataforma digital de inversión ganadera";
+        documento.Info.Title = "Bovium – Plataforma digital de inversión ganadera";
         documento.Info.Version = "v1";
         documento.Info.Description =
-            "Web API del Proyecto 11 (.NET 10, EF Core y SQL Server). Recurso principal: `/api/proyectos` " +
+            "Web API de Bovium (.NET 10, EF Core y SQL Server). Recurso principal: `/api/proyectos` " +
             "(fichas de proyecto ganadero); recurso relacionado: `/api/proyectos/{id}/historial`. " +
             "Para probar: `POST /api/auth/login` con un usuario de la semilla, copiar `token` y pegarlo en «Authorize».";
 

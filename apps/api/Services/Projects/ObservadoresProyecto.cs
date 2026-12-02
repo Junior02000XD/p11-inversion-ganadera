@@ -14,13 +14,13 @@ public record CambioEstadoProyecto(ProyectoGanadero Proyecto, EstadoProyecto Ant
 /// </summary>
 public interface IObservadorProyecto
 {
-    Task EstadoCambiadoAsync(CambioEstadoProyecto cambio, CancellationToken ct);
+    Task ProcesarCambioEstadoAsync(CambioEstadoProyecto cambio, CancellationToken ct);
 }
 
 /// <summary>RF-09: el productor se entera de cada decisión sobre su proyecto (y de las observaciones).</summary>
 public class AvisarAlProductor(AppDbContext db, ICanalAviso canal) : IObservadorProyecto
 {
-    public async Task EstadoCambiadoAsync(CambioEstadoProyecto cambio, CancellationToken ct)
+    public async Task ProcesarCambioEstadoAsync(CambioEstadoProyecto cambio, CancellationToken ct)
     {
         var productor = await db.Users.FindAsync([cambio.Proyecto.ProductorId], ct);
         if (productor?.Email is null) return;
@@ -32,7 +32,7 @@ public class AvisarAlProductor(AppDbContext db, ICanalAviso canal) : IObservador
 /// <summary>RF-09: cuando entra un proyecto a evaluación técnica, los analistas reciben el aviso.</summary>
 public class AvisarALosAnalistas(UserManager<Usuario> usuarios, ICanalAviso canal) : IObservadorProyecto
 {
-    public async Task EstadoCambiadoAsync(CambioEstadoProyecto cambio, CancellationToken ct)
+    public async Task ProcesarCambioEstadoAsync(CambioEstadoProyecto cambio, CancellationToken ct)
     {
         if (cambio.Proyecto.Estado != EstadoProyecto.EnRevision) return;
         foreach (var analista in await usuarios.GetUsersInRoleAsync(Roles.Analista))

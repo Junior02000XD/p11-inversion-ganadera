@@ -31,11 +31,11 @@ export default function Constancia() {
           ['Ubicación', constancia.ubicacionProyecto],
           ['Plazo', `${constancia.plazoMeses} meses`],
           ['Aporte', formatoBs(i.montoBs)],
-          ['Participación', formatoPct(i.participacionPct)],
+          [i.participacionDefinitiva ? 'Participación definitiva' : 'Participación provisional (hasta que cierre la ronda)', formatoPct(i.participacionPct)],
           ...(i.participacionKg ? [['Equivalente en ganado', `≈ ${i.participacionKg.toLocaleString('es-BO')} kg`]] : []),
-          ['Pago confirmado', formatoFecha(i.pagadaEn)],
+          ['Pago confirmado', formatoFecha(i.fechaPago)],
           ['Referencia de pago', i.referenciaPago],
-          ['Contrato aceptado', `versión ${i.contratoVersion}, ${formatoFecha(i.contratoAceptadoEn)}`],
+          ['Contrato aceptado', `versión ${i.versionContrato}, ${formatoFecha(i.fechaFirmaContrato)}`],
         ]}
       />
       <p className="nota">La rentabilidad es una estimación y no está garantizada.</p>

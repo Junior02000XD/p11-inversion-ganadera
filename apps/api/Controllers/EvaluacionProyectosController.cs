@@ -1,3 +1,4 @@
+using P11.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -17,7 +18,8 @@ namespace P11.Api.Controllers;
 [Route("api/analista/proyectos")]
 [Authorize(Roles = $"{Roles.Analista},{Roles.Administrador}")]
 public class EvaluacionProyectosController(
-    AppDbContext db, GestorCicloProyecto ciclo, TimeProvider reloj, IOptions<PlazosOptions> plazos) : ControllerBase
+    AppDbContext db, GestorCicloProyecto ciclo, TimeProvider reloj, IOptions<PlazosOptions> plazos,
+    IOptions<ReglasNegocioOptions> reglas) : ControllerBase
 {
     /// <summary>Proyectos por estado para el analista, por defecto los que esperan evaluación (RF-09).</summary>
     [HttpGet]
@@ -29,10 +31,10 @@ public class EvaluacionProyectosController(
             from p in db.Proyectos
             join u in db.Users on p.ProductorId equals u.Id
             where p.Estado == estado
-            orderby p.CreadoEn
+            orderby p.FechaCreacion
             select new { Proyecto = p, u.NombreCompleto, u.Email })
             .ToListAsync(ct);
-        return filas.Select(f => new ProyectoEvaluacionDto(ProyectoDto.Desde(f.Proyecto), f.NombreCompleto, f.Email!, [])).ToList();
+        return filas.Select(f => new ProyectoEvaluacionDto(ProyectoDto.CrearDesde(f.Proyecto), f.NombreCompleto, f.Email!, [], [])).ToList();
     }
 
     /// <summary>Un proyecto con su productor y su historial, para evaluarlo.</summary>
@@ -48,8 +50,9 @@ public class EvaluacionProyectosController(
             .Where(h => h.ProyectoId == id)
             .OrderBy(h => h.Fecha)
             .ToListAsync(ct);
-        return new ProyectoEvaluacionDto(ProyectoDto.Desde(proyecto), productor?.NombreCompleto ?? "", productor?.Email ?? "",
-            historial.Select(HistorialProyectoDto.Desde).ToList());
+        var evaluaciones = await db.EvaluacionesTecnicas.Where(e => e.ProyectoId == id).OrderBy(e => e.FechaRegistro).ToListAsync(ct);
+        return new ProyectoEvaluacionDto(ProyectoDto.CrearDesde(proyecto), productor?.NombreCompleto ?? "", productor?.Email ?? "",
+            historial.Select(HistorialProyectoDto.CrearDesde).ToList(), evaluaciones.Select(EvaluacionTecnicaDto.CrearDesde).ToList());
     }
 
     /// <summary>
@@ -67,21 +70,28 @@ public class EvaluacionProyectosController(
         if (req.Decision != DecisionProyecto.Aprobar && texto.Length == 0)
             return BadRequest(new Respuesta("Escribe las observaciones o el motivo para el productor."));
 
-        var analista = User.Correo();
+        var analista = User.ObtenerCorreo();
         ComandoProyecto? comando = req.Decision switch
         {
             DecisionProyecto.Observar => new ObservarProyecto(id, analista, texto),
             DecisionProyecto.Rechazar => new RechazarProyecto(id, analista, texto),
             DecisionProyecto.Aprobar => new AprobarYPublicarProyecto(id, analista, texto.Length > 0 ? texto : "Aprobado en evaluación técnica.",
-                req.ADatosPublicacion(), reloj.GetUtcNow(), plazos.Value.DiasRonda),
+                req.ConvertirADatosPublicacion(), reloj.GetUtcNow(), plazos.Value.DiasRonda, reglas.Value.ComisionPct),
             _ => null,
         };
         if (comando is null) return BadRequest(new Respuesta("La decisión debe ser Aprobar, Observar o Rechazar."));
 
+        // RF-09: la visita y el checklist quedan guardados junto con la decisión.
+        if (!await db.Proyectos.AnyAsync(p => p.Id == id, ct)) return NotFound(new Respuesta("No encontramos el proyecto."));
+        var evaluacion = req.CrearEvaluacion(id, analista, reloj.GetUtcNow());
+        if (req.Decision == DecisionProyecto.Aprobar && evaluacion.ObtenerRequisitoFaltante(HoraLocal.ObtenerDia(reloj.GetUtcNow())) is { } falta)
+            return Conflict(new Respuesta(falta));
+        db.EvaluacionesTecnicas.Add(evaluacion);
+
         try
         {
             var proyecto = await ciclo.EjecutarAsync(comando, ct);
-            return proyecto is null ? NotFound(new Respuesta("No encontramos el proyecto.")) : ProyectoDto.Desde(proyecto);
+            return proyecto is null ? NotFound(new Respuesta("No encontramos el proyecto.")) : ProyectoDto.CrearDesde(proyecto);
         }
         catch (TransicionInvalidaException ex)
         {

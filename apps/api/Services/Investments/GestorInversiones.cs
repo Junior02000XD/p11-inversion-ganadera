@@ -10,7 +10,7 @@ namespace P11.Api.Services.Investments;
 /// <summary>Cuánto dinero tiene un proyecto: la meta, lo pagado, lo reservado y lo que queda libre (RF-13).</summary>
 public record CupoProyecto(decimal MetaBs, decimal RecaudadoBs, decimal ReservadoBs)
 {
-    public decimal LibreBs => Math.Max(0, MetaBs - RecaudadoBs - ReservadoBs);
+    public decimal DisponibleBs => Math.Max(0, MetaBs - RecaudadoBs - ReservadoBs);
     public decimal PorcentajeFinanciado => MetaBs == 0 ? 0 : Math.Round(RecaudadoBs / MetaBs * 100, 2);
 }
 
@@ -37,8 +37,8 @@ public class GestorInversiones(
             var delProyecto = inversiones.Where(i => i.ProyectoId == p.Id && i.OcupaCupo(ahora)).ToList();
             return new CupoProyecto(
                 p.MetaBs,
-                delProyecto.Where(i => i.Estado == EstadoInversion.Pagada).Sum(i => i.MontoBs),
-                delProyecto.Where(i => i.Estado != EstadoInversion.Pagada).Sum(i => i.MontoBs));
+                delProyecto.Where(i => i.Estado is EstadoInversion.Pagada or EstadoInversion.Liquidada).Sum(i => i.MontoBs),
+                delProyecto.Where(i => i.Estado is EstadoInversion.Reservada or EstadoInversion.Firmada).Sum(i => i.MontoBs));
         });
     }
 
@@ -49,24 +49,24 @@ public class GestorInversiones(
     /// Marca como vencida una inversión cuya reserva ya pasó y avisa al inversionista (RF-15).
     /// Devuelve true si la venció. Se llama al tocar la inversión y desde el servicio de fondo.
     /// </summary>
-    public async Task<bool> VencerSiCorrespondeAsync(Inversion inversion, CancellationToken ct)
+    public async Task<bool> MarcarVencidaSiExpiroAsync(Inversion inversion, CancellationToken ct)
     {
-        if (!inversion.Vencio(Ahora)) return false;
-        inversion.Vencer();
+        if (!inversion.EstaVencida(Ahora)) return false;
+        inversion.MarcarVencida();
         await db.SaveChangesAsync(ct);
         await AvisarLiberacionAsync(inversion, $"pasaron los {MinutosReserva} minutos de la reserva sin que se confirmara el pago.", ct);
         return true;
     }
 
-    /// <summary>Recorre todas las reservas vencidas (lo usa <see cref="VencimientoReservas"/> cada minuto).</summary>
-    public async Task<int> VencerReservasAsync(CancellationToken ct)
+    /// <summary>Recorre todas las reservas vencidas (lo usa <see cref="RevisionPeriodica"/> cada minuto).</summary>
+    public async Task<int> MarcarReservasVencidasAsync(CancellationToken ct)
     {
         var ahora = Ahora;
         var enCurso = await db.Inversiones
-            .Where(i => (i.Estado == EstadoInversion.Reservada || i.Estado == EstadoInversion.Firmada) && i.ReservadaHasta <= ahora)
+            .Where(i => (i.Estado == EstadoInversion.Reservada || i.Estado == EstadoInversion.Firmada) && i.FechaLimiteReserva <= ahora)
             .ToListAsync(ct);
         foreach (var inversion in enCurso)
-            await VencerSiCorrespondeAsync(inversion, ct);
+            await MarcarVencidaSiExpiroAsync(inversion, ct);
         return enCurso.Count;
     }
 

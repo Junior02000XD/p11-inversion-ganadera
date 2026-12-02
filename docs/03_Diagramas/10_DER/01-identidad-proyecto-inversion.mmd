@@ -1,0 +1,151 @@
+erDiagram
+    direction LR
+    Proyectos ||--o| RondasFinanciamiento : "ProyectoId"
+    AspNetUsers ||--o{ AspNetUserRoles : "UserId"
+    AspNetRoles ||--o{ AspNetUserRoles : "RoleId"
+    AspNetUsers ||--o{ CodigosOtp : "UsuarioId"
+    AspNetUsers ||--o{ Documentos : "UsuarioId"
+    Proyectos |o--o{ Documentos : "ProyectoId"
+    AspNetUsers ||--o{ HistorialVerificaciones : "UsuarioId"
+    AspNetUsers ||--o{ Proyectos : "ProductorId"
+    Proyectos ||--o{ HistorialProyectos : "ProyectoId"
+    Proyectos ||--o{ Inversiones : "ProyectoId"
+    AspNetUsers ||--o{ Inversiones : "InversionistaId"
+    Proyectos ||--o{ EvaluacionesTecnicas : "ProyectoId"
+    AspNetUsers {
+        uniqueidentifier Id PK
+        nvarchar NombreCompleto 
+        nvarchar Ci 
+        nvarchar EstadoVerificacion 
+        datetimeoffset FechaConsentimiento  "null"
+        datetimeoffset FechaCreacion 
+        nvarchar Email  "null"
+        bit EmailConfirmed 
+        nvarchar PasswordHash  "null"
+        nvarchar PhoneNumber  "null"
+        datetimeoffset LockoutEnd  "null"
+        int AccessFailedCount 
+    }
+    AspNetRoles {
+        uniqueidentifier Id PK
+        nvarchar Name  "null"
+    }
+    AspNetUserRoles {
+        uniqueidentifier UserId PK,FK
+        uniqueidentifier RoleId PK,FK
+    }
+    CodigosOtp {
+        uniqueidentifier Id PK
+        uniqueidentifier UsuarioId FK
+        nvarchar Proposito 
+        nvarchar CodigoHash 
+        datetimeoffset FechaExpiracion 
+        int Intentos 
+        datetimeoffset FechaUso  "null"
+        bit Anulado 
+    }
+    HistorialVerificaciones {
+        uniqueidentifier Id PK
+        uniqueidentifier UsuarioId FK
+        nvarchar EstadoAnterior 
+        nvarchar EstadoNuevo 
+        datetimeoffset Fecha 
+        nvarchar Responsable 
+        nvarchar Motivo 
+    }
+    Documentos {
+        uniqueidentifier Id PK
+        uniqueidentifier UsuarioId FK
+        nvarchar Tipo 
+        nvarchar NombreOriginal 
+        nvarchar ContentType 
+        nvarchar ArchivoCifrado 
+        datetimeoffset FechaCarga 
+        nvarchar Estado 
+        nvarchar Motivo  "null"
+        nvarchar CorreoRevisor  "null"
+        datetimeoffset FechaRevision  "null"
+        uniqueidentifier ProyectoId FK "null"
+    }
+    Proyectos {
+        uniqueidentifier Id PK
+        uniqueidentifier ProductorId FK
+        nvarchar Nombre 
+        nvarchar Ubicacion 
+        decimal MontoRequeridoBs 
+        decimal InversionMinimaBs 
+        int PlazoMeses 
+        nvarchar Estado 
+        nvarchar Observaciones  "null"
+        datetimeoffset FechaCreacion 
+        nvarchar LineaProductiva 
+        int CantidadAnimales  "null"
+        decimal PesoInicialKg  "null"
+        decimal PesoMetaKg  "null"
+        decimal CostosEstimadosBs  "null"
+        int VacasEnOrdeno  "null"
+        decimal LitrosPorDia  "null"
+        decimal PrecioLitroBs  "null"
+        decimal CostosPct  "null"
+        decimal MortalidadPct  "null"
+        nvarchar NivelRiesgo  "null"
+        datetimeoffset FechaPublicacion  "null"
+        decimal RendimientoPct  "null"
+        nvarchar Riesgos  "null"
+        decimal VariacionPct  "null"
+        decimal ComisionPct  "null"
+        decimal FinanciamientoMinimoBs 
+        decimal ParticipacionProductorPct 
+    }
+    HistorialProyectos {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        nvarchar EstadoAnterior 
+        nvarchar EstadoNuevo 
+        nvarchar Accion 
+        nvarchar Responsable 
+        nvarchar Motivo 
+        datetimeoffset Fecha 
+    }
+    EvaluacionesTecnicas {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        date FechaVisita  "null"
+        bit PredioCoincide 
+        bit AguaSuficiente 
+        bit PasturaSuficiente 
+        bit InfraestructuraAdecuada 
+        bit SanidadVigente 
+        nvarchar Resultado 
+        nvarchar Observaciones 
+        nvarchar CorreoAnalista 
+        datetimeoffset FechaRegistro 
+    }
+    RondasFinanciamiento {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        datetimeoffset FechaApertura 
+        datetimeoffset FechaCierrePrevista 
+        datetimeoffset FechaCierreReal  "null"
+        nvarchar Estado 
+        decimal MontoRecaudadoBs  "null"
+    }
+    Inversiones {
+        uniqueidentifier Id PK
+        uniqueidentifier ProyectoId FK
+        uniqueidentifier InversionistaId FK
+        decimal MontoBs 
+        nvarchar Estado 
+        datetimeoffset FechaCreacion 
+        datetimeoffset FechaLimiteReserva 
+        nvarchar VersionContrato  "null"
+        datetimeoffset FechaFirmaContrato  "null"
+        nvarchar CorreoFirmante  "null"
+        nvarchar ReferenciaPago  "null"
+        datetimeoffset FechaPago  "null"
+        decimal ParticipacionPct  "null"
+        decimal ParticipacionKg  "null"
+        nvarchar CodigoConstancia  "null"
+        bit ParticipacionDefinitiva 
+        nvarchar TextoContrato  "null"
+    }

@@ -76,7 +76,7 @@ public record RegistroResponse(
 /// <summary>Inicio de sesión correcto: el token JWT y quién es el usuario.</summary>
 public record LoginResponse(
     string Token,
-    DateTimeOffset ExpiraEn,
+    DateTimeOffset FechaExpiracion,
     UsuarioActual Usuario);
 
 /// <summary>Inicio de sesión rechazado: cuántos intentos quedan o hasta cuándo está bloqueada la cuenta.</summary>
@@ -95,11 +95,11 @@ public record UsuarioActual(
     EstadoVerificacion EstadoVerificacion,
     bool Consintio)
 {
-    public static UsuarioActual Desde(Usuario u, IEnumerable<string> roles) => new(
+    public static UsuarioActual CrearDesde(Usuario u, IEnumerable<string> roles) => new(
         Id: u.Id,
         Nombre: u.NombreCompleto,
         Correo: u.Email!,
         Rol: roles.FirstOrDefault() ?? "",
         EstadoVerificacion: u.EstadoVerificacion,
-        Consintio: u.ConsentimientoDatosEn is not null);
+        Consintio: u.FechaConsentimiento is not null);
 }

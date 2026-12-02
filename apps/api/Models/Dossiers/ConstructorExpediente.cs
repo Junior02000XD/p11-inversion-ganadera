@@ -1,11 +1,11 @@
 namespace P11.Api.Models.Dossiers;
 
 /// <summary>Tipo de evento de la línea de tiempo del expediente (RF-22).</summary>
-public enum TipoEvento { Contrato, Compra, Traslado, Avance, Incidencia, Venta, Liquidacion }
+public enum TipoEvento { Publicacion, Contrato, Ronda, Compra, Traslado, Avance, Incidencia, ReclamoSeguro, Gasto, Venta, Liquidacion }
 
 public record ResumenFicha(Guid ProyectoId, string Nombre, string Linea, decimal MontoRequeridoBs, string Estado);
 public record ReferenciaDocumento(Guid DocumentoId, Guid ProyectoId, string Tipo, DateTimeOffset Fecha);
-public record EventoExpediente(Guid ProyectoId, TipoEvento Tipo, DateTimeOffset Fecha, string Descripcion);
+public record EventoExpediente(Guid ProyectoId, TipoEvento Tipo, DateTimeOffset Fecha, string Descripcion, Guid? DocumentoId = null);
 
 /// <summary>Producto del Builder: una vista inmutable del expediente, con la cronología ordenada.</summary>
 public sealed record VistaExpediente(
@@ -19,10 +19,10 @@ public class ExpedienteIncompletoException(string mensaje) : InvalidOperationExc
 /// <summary>Interfaz del constructor: pasos de ensamblaje y una operación final.</summary>
 public interface IConstructorExpediente
 {
-    IConstructorExpediente ConFicha(ResumenFicha ficha);
+    IConstructorExpediente AsignarFicha(ResumenFicha ficha);
     IConstructorExpediente AgregarDocumento(ReferenciaDocumento documento);
     IConstructorExpediente AgregarEvento(EventoExpediente evento);
-    IConstructorExpediente ComoVersionDeCierre();
+    IConstructorExpediente MarcarVersionCierre();
     VistaExpediente Construir();
 }
 
@@ -39,14 +39,14 @@ public sealed class ConstructorExpediente : IConstructorExpediente
     private bool _cierre;
     private bool _construido;
 
-    public IConstructorExpediente ConFicha(ResumenFicha ficha) { NoConstruido(); _ficha = ficha; return this; }
-    public IConstructorExpediente AgregarDocumento(ReferenciaDocumento d) { NoConstruido(); _documentos.Add(d); return this; }
-    public IConstructorExpediente AgregarEvento(EventoExpediente e) { NoConstruido(); _eventos.Add(e); return this; }
-    public IConstructorExpediente ComoVersionDeCierre() { NoConstruido(); _cierre = true; return this; }
+    public IConstructorExpediente AsignarFicha(ResumenFicha ficha) { ValidarNoConstruido(); _ficha = ficha; return this; }
+    public IConstructorExpediente AgregarDocumento(ReferenciaDocumento d) { ValidarNoConstruido(); _documentos.Add(d); return this; }
+    public IConstructorExpediente AgregarEvento(EventoExpediente e) { ValidarNoConstruido(); _eventos.Add(e); return this; }
+    public IConstructorExpediente MarcarVersionCierre() { ValidarNoConstruido(); _cierre = true; return this; }
 
     public VistaExpediente Construir()
     {
-        NoConstruido();
+        ValidarNoConstruido();
         if (_ficha is null) throw new ExpedienteIncompletoException("Falta la ficha del proyecto.");
         var id = _ficha.ProyectoId;
 
@@ -69,7 +69,7 @@ public sealed class ConstructorExpediente : IConstructorExpediente
             _cierre);
     }
 
-    private void NoConstruido()
+    private void ValidarNoConstruido()
     {
         if (_construido) throw new InvalidOperationException("Este constructor ya entregó su expediente; cree uno nuevo por solicitud.");
     }

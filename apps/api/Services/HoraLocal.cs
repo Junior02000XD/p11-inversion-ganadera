@@ -8,6 +8,9 @@ public static class HoraLocal
     public static string Formatear(DateTimeOffset? instante, string formato = "HH:mm") =>
         instante is null ? "" : TimeZoneInfo.ConvertTime(instante.Value, Bolivia).ToString(formato);
 
+    /// <summary>El día de hoy en Bolivia.</summary>
+    public static DateOnly ObtenerDia(DateTimeOffset instante) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(instante, Bolivia).DateTime);
+
     private static TimeZoneInfo Buscar()
     {
         try { return TimeZoneInfo.FindSystemTimeZoneById("America/La_Paz"); }

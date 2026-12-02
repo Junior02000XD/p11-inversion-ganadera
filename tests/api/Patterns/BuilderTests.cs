@@ -13,7 +13,7 @@ public class BuilderTests
     public void Ordena_la_cronologia_por_fecha()
     {
         var vista = new ConstructorExpediente()
-            .ConFicha(Ficha)
+            .AsignarFicha(Ficha)
             .AgregarEvento(new(Proyecto, TipoEvento.Avance, T0.AddDays(30), "Pesaje mes 1"))
             .AgregarEvento(new(Proyecto, TipoEvento.Contrato, T0, "Contrato firmado"))
             .AgregarEvento(new(Proyecto, TipoEvento.Compra, T0.AddDays(5), "Compra de 50 cabezas"))
@@ -32,7 +32,7 @@ public class BuilderTests
     [Fact]
     public void Rechaza_eventos_de_otro_proyecto()
     {
-        var b = new ConstructorExpediente().ConFicha(Ficha)
+        var b = new ConstructorExpediente().AsignarFicha(Ficha)
             .AgregarEvento(new(Guid.NewGuid(), TipoEvento.Avance, T0, "Ajeno"));
         Assert.Throws<ExpedienteIncompletoException>(() => b.Construir());
     }
@@ -40,7 +40,7 @@ public class BuilderTests
     [Fact]
     public void Version_de_cierre_exige_venta_y_liquidacion()
     {
-        var b = new ConstructorExpediente().ConFicha(Ficha).ComoVersionDeCierre()
+        var b = new ConstructorExpediente().AsignarFicha(Ficha).MarcarVersionCierre()
             .AgregarEvento(new(Proyecto, TipoEvento.Venta, T0.AddDays(240), "Venta"));
         var ex = Assert.Throws<ExpedienteIncompletoException>(() => b.Construir());
         Assert.Contains("Liquidacion", ex.Message);
@@ -49,7 +49,7 @@ public class BuilderTests
     [Fact]
     public void Expediente_en_curso_puede_omitir_la_venta()
     {
-        var vista = new ConstructorExpediente().ConFicha(Ficha)
+        var vista = new ConstructorExpediente().AsignarFicha(Ficha)
             .AgregarDocumento(new(Guid.NewGuid(), Proyecto, "Contrato", T0)).Construir();
         Assert.Single(vista.Documentos);
         Assert.Empty(vista.Cronologia);
@@ -58,8 +58,8 @@ public class BuilderTests
     [Fact]
     public void Dos_construcciones_no_comparten_estado_y_un_constructor_no_se_reutiliza()
     {
-        var a = new ConstructorExpediente().ConFicha(Ficha).AgregarEvento(new(Proyecto, TipoEvento.Contrato, T0, "A"));
-        var b = new ConstructorExpediente().ConFicha(Ficha);
+        var a = new ConstructorExpediente().AsignarFicha(Ficha).AgregarEvento(new(Proyecto, TipoEvento.Contrato, T0, "A"));
+        var b = new ConstructorExpediente().AsignarFicha(Ficha);
         Assert.Single(a.Construir().Cronologia);
         Assert.Empty(b.Construir().Cronologia);
         Assert.Throws<InvalidOperationException>(() => a.AgregarEvento(new(Proyecto, TipoEvento.Avance, T0, "tarde")));

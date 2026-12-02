@@ -6,7 +6,9 @@ public record DatosFicha(
     string Nombre,
     string Ubicacion,
     decimal MontoRequeridoBs,
-    decimal MontoMinimoBs,
+    decimal InversionMinimaBs,
+    decimal FinanciamientoMinimoBs,
+    decimal ParticipacionProductorPct,
     int PlazoMeses,
     // Engorde
     int? CantidadAnimales = null,

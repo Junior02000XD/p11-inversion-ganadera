@@ -37,7 +37,7 @@ public class CatalogoTests(ApiFactory f) : IClassFixture<ApiFactory>
         var prod = await Pasos.UsuarioConfirmado(f, Roles.Productor);
         var creado = await prod.PostAsJsonAsync("/api/proyectos", new
         {
-            linea = "Engorde", nombre = "Borrador oculto", ubicacion = "Montero", montoRequeridoBs = 50_000, montoMinimoBs = 100,
+            linea = "Engorde", nombre = "Borrador oculto", ubicacion = "Montero", montoRequeridoBs = 50_000, inversionMinimaBs = 100, financiamientoMinimoBs = 50_000, participacionProductorPct = 30,
             plazoMeses = 8, cantidadAnimales = 30, pesoInicialKg = 170, pesoMetaKg = 400, costosEstimadosBs = 20_000,
         });
         var id = (await creado.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
@@ -58,11 +58,11 @@ public class CatalogoTests(ApiFactory f) : IClassFixture<ApiFactory>
         var simulacion = await r.Content.ReadFromJsonAsync<JsonElement>();
 
         // Supuestos del analista: rendimiento 22 %, costos 8 %, mortalidad 2 %, variación 8 %.
-        // valor = monto × (1 + rendimiento − costos − mortalidad)
+        // utilidad = 1000 × (22 − 8 − 2) % = 120; menos comisión 5 % (6) y parte del productor 30 % (34,20) quedan 79,80.
         var escenarios = simulacion.GetProperty("escenarios").EnumerateArray()
             .Select(e => (e.GetProperty("tipo").GetString(), e.GetProperty("rendimientoPct").GetDecimal(), e.GetProperty("valorEstimadoBs").GetDecimal()))
             .ToList();
-        Assert.Equal([("Pesimista", 14m, 1040m), ("Esperado", 22m, 1120m), ("Optimista", 30m, 1200m)], escenarios);
+        Assert.Equal([("Pesimista", 14m, 1026.60m), ("Esperado", 22m, 1079.80m), ("Optimista", 30m, 1133m)], escenarios);
         Assert.Contains("no rentabilidad garantizada", simulacion.GetProperty("advertencia").GetString());
         Assert.False(string.IsNullOrWhiteSpace(simulacion.GetProperty("riesgos").GetString()));
     }
@@ -80,7 +80,7 @@ public class CatalogoTests(ApiFactory f) : IClassFixture<ApiFactory>
         var escenarios = simulacion.GetProperty("escenarios").EnumerateArray()
             .Select(e => (e.GetProperty("tipo").GetString(), e.GetProperty("mortalidadPct").GetDecimal(), e.GetProperty("valorEstimadoBs").GetDecimal()))
             .ToList();
-        Assert.Equal([("Pesimista", 10m, 1040m), ("Esperado", 10m, 1120m), ("Optimista", 10m, 1200m)], escenarios);
+        Assert.Equal([("Pesimista", 10m, 1026.60m), ("Esperado", 10m, 1079.80m), ("Optimista", 10m, 1133m)], escenarios);
         Assert.True(simulacion.GetProperty("supuestosPropios").GetBoolean());
         Assert.Contains("supuestos elegidos por ti", simulacion.GetProperty("advertencia").GetString());
     }

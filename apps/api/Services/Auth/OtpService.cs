@@ -17,7 +17,7 @@ public class OtpService(AppDbContext db, ICorreoService correo, IOptions<OtpOpti
     private readonly OtpOptions _o = opciones.Value;
 
     /// <summary>El texto para el usuario cuando el código no es válido (registro y firma del contrato).</summary>
-    public static string Mensaje(ResultadoOtp resultado) => resultado switch
+    public static string ObtenerMensaje(ResultadoOtp resultado) => resultado switch
     {
         ResultadoOtp.Vencido => "El código venció. Pide uno nuevo.",
         ResultadoOtp.SinIntentos => "Agotaste los intentos para este código. Pide uno nuevo.",
@@ -29,7 +29,7 @@ public class OtpService(AppDbContext db, ICorreoService correo, IOptions<OtpOpti
     {
         // Un código nuevo anula los anteriores del mismo propósito.
         var previos = await db.CodigosOtp
-            .Where(c => c.UsuarioId == usuario.Id && c.Proposito == proposito && c.UsadoEn == null && !c.Anulado)
+            .Where(c => c.UsuarioId == usuario.Id && c.Proposito == proposito && c.FechaUso == null && !c.Anulado)
             .ToListAsync(ct);
         previos.ForEach(c => c.Anulado = true);
 
@@ -38,12 +38,18 @@ public class OtpService(AppDbContext db, ICorreoService correo, IOptions<OtpOpti
         {
             UsuarioId = usuario.Id,
             Proposito = proposito,
-            CodigoHash = Hash(usuario.Id, codigo),
-            ExpiraEn = reloj.GetUtcNow().AddMinutes(_o.MinutosVigencia),
+            CodigoHash = CalcularHash(usuario.Id, codigo),
+            FechaExpiracion = reloj.GetUtcNow().AddMinutes(_o.MinutosVigencia),
         });
         await db.SaveChangesAsync(ct);
 
-        var para = proposito == PropositoOtp.FirmarContrato ? "firmar el contrato de inversión" : "confirmar la cuenta";
+        var para = proposito switch
+        {
+            PropositoOtp.FirmarContrato => "firmar el contrato de inversión",
+            PropositoOtp.AprobarLiquidacion => "aprobar la liquidación",
+            PropositoOtp.CobrarLiquidacion => "cobrar tu liquidación",
+            _ => "confirmar la cuenta",
+        };
         await correo.EnviarAsync(usuario.Email!, $"Tu código de verificación: {codigo}",
             $"Tu código para {para} es {codigo}.\nVence en {_o.MinutosVigencia} minutos. " +
             "Si no fuiste tú, ignora este correo.", ct);
@@ -52,15 +58,15 @@ public class OtpService(AppDbContext db, ICorreoService correo, IOptions<OtpOpti
     public async Task<ResultadoOtp> ValidarAsync(Guid usuarioId, PropositoOtp proposito, string codigo, CancellationToken ct = default)
     {
         var otp = await db.CodigosOtp
-            .Where(c => c.UsuarioId == usuarioId && c.Proposito == proposito && c.UsadoEn == null && !c.Anulado)
-            .OrderByDescending(c => c.ExpiraEn)
+            .Where(c => c.UsuarioId == usuarioId && c.Proposito == proposito && c.FechaUso == null && !c.Anulado)
+            .OrderByDescending(c => c.FechaExpiracion)
             .FirstOrDefaultAsync(ct);
         if (otp is null) return ResultadoOtp.Inexistente;
-        if (reloj.GetUtcNow() > otp.ExpiraEn) return ResultadoOtp.Vencido;
+        if (reloj.GetUtcNow() > otp.FechaExpiracion) return ResultadoOtp.Vencido;
         if (otp.Intentos >= _o.MaxIntentos) return ResultadoOtp.SinIntentos;
 
         var esperado = Convert.FromHexString(otp.CodigoHash);
-        var recibido = Convert.FromHexString(Hash(usuarioId, (codigo ?? "").Trim()));
+        var recibido = Convert.FromHexString(CalcularHash(usuarioId, (codigo ?? "").Trim()));
         if (!CryptographicOperations.FixedTimeEquals(esperado, recibido))
         {
             otp.Intentos++;
@@ -68,11 +74,11 @@ public class OtpService(AppDbContext db, ICorreoService correo, IOptions<OtpOpti
             return otp.Intentos >= _o.MaxIntentos ? ResultadoOtp.SinIntentos : ResultadoOtp.Incorrecto;
         }
 
-        otp.UsadoEn = reloj.GetUtcNow();
+        otp.FechaUso = reloj.GetUtcNow();
         await db.SaveChangesAsync(ct);
         return ResultadoOtp.Valido;
     }
 
-    private static string Hash(Guid usuarioId, string codigo) =>
+    private static string CalcularHash(Guid usuarioId, string codigo) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{usuarioId:N}:{codigo}")));
 }

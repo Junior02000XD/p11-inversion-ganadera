@@ -38,9 +38,9 @@ public class StateTests
     public void Aprobar_publica_el_proyecto()
     {
         var p = Fichas.EnRevision();
-        p.AprobarYPublicar(Fichas.Publicacion, Fichas.Ahora, Fichas.DiasRonda);
+        p.AprobarYPublicar(Fichas.Publicacion, Fichas.Ahora, Fichas.DiasRonda, Fichas.ComisionPct);
         Assert.Equal(EstadoProyecto.EnFinanciamiento, p.Estado);
-        Assert.Equal(Fichas.Ahora.AddDays(Fichas.DiasRonda), p.CierreRondaEn);
+        Assert.Equal(Fichas.Ahora.AddDays(Fichas.DiasRonda), p.Ronda!.FechaCierrePrevista);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class StateTests
     {
         var p = Fichas.Engorde();
 
-        var ex = Assert.Throws<TransicionInvalidaException>(() => p.AprobarYPublicar(Fichas.Publicacion, Fichas.Ahora, Fichas.DiasRonda));
+        var ex = Assert.Throws<TransicionInvalidaException>(() => p.AprobarYPublicar(Fichas.Publicacion, Fichas.Ahora, Fichas.DiasRonda, Fichas.ComisionPct));
         Assert.Equal("Un proyecto en borrador no se puede aprobar ni publicar.", ex.Message);
         Assert.Throws<TransicionInvalidaException>(() => p.Observar("x"));
         Assert.Equal(EstadoProyecto.Borrador, p.Estado);
@@ -63,7 +63,7 @@ public class StateTests
         Assert.Equal(EstadoProyecto.Rechazado, p.Estado);
         Assert.Equal("El predio no tiene agua todo el año.", p.Observaciones);
         Assert.Throws<TransicionInvalidaException>(p.EnviarARevision);
-        Assert.Throws<TransicionInvalidaException>(() => p.AprobarYPublicar(Fichas.Publicacion, Fichas.Ahora, Fichas.DiasRonda));
+        Assert.Throws<TransicionInvalidaException>(() => p.AprobarYPublicar(Fichas.Publicacion, Fichas.Ahora, Fichas.DiasRonda, Fichas.ComisionPct));
     }
 
     [Fact]
@@ -78,6 +78,6 @@ public class StateTests
     public void Cada_valor_del_enum_tiene_su_clase_de_estado()
     {
         foreach (var valor in Enum.GetValues<EstadoProyecto>())
-            Assert.Equal(valor, EstadoFicha.De(valor).Valor);
+            Assert.Equal(valor, EstadoFicha.ObtenerPorValor(valor).Valor);
     }
 }

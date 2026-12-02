@@ -6,11 +6,12 @@ namespace P11.Api.Models.Investments;
 /// Ciclo de una inversión (RF-13 a RF-16):
 /// Reservada → Firmada → Pagada. Si la reserva vence antes de pagar queda Vencida; si la pasarela
 /// rechaza el pago, Rechazada. En esos dos casos el cupo vuelve a quedar libre.
+/// Una inversión pagada termina Devuelta (la ronda cerró sin fondos, RF-17) o Liquidada (cobró al cierre, RF-25).
 /// </summary>
-public enum EstadoInversion { Reservada, Firmada, Pagada, Vencida, Rechazada }
+public enum EstadoInversion { Reservada, Firmada, Pagada, Vencida, Rechazada, Devuelta, Liquidada }
 
 /// <summary>Se pidió algo que la inversión no permite en su estado actual (la API responde 409).</summary>
-public class ReglaInversionException(string mensaje) : InvalidOperationException(mensaje);
+public class ReglaInversionException(string mensaje) : ReglaNegocioException(mensaje);
 
 /// <summary>
 /// Aporte de un inversionista a un proyecto publicado. Guarda la evidencia de la firma del contrato (RF-14)
@@ -23,18 +24,22 @@ public class Inversion
     public Guid InversionistaId { get; set; }
     public decimal MontoBs { get; set; }
     public EstadoInversion Estado { get; private set; } = EstadoInversion.Reservada;
-    public DateTimeOffset CreadaEn { get; set; }
-    public DateTimeOffset ReservadaHasta { get; set; }
+    public DateTimeOffset FechaCreacion { get; set; }
+    public DateTimeOffset FechaLimiteReserva { get; set; }
 
     // RF-14: quién aceptó, cuándo y qué versión del contrato.
-    public string? ContratoVersion { get; private set; }
-    public DateTimeOffset? ContratoAceptadoEn { get; private set; }
-    public string? ContratoAceptadoPor { get; private set; }
+    public string? VersionContrato { get; private set; }
+    public DateTimeOffset? FechaFirmaContrato { get; private set; }
+    public string? CorreoFirmante { get; private set; }
+    /// <summary>El texto exacto que firmó: aunque la plantilla o el proyecto cambien, queda la evidencia.</summary>
+    public string? TextoContrato { get; private set; }
 
     // RF-15 y RF-16
     public string? ReferenciaPago { get; private set; }
-    public DateTimeOffset? PagadaEn { get; private set; }
+    public DateTimeOffset? FechaPago { get; private set; }
+    /// <summary>Provisional (sobre la meta) al pagar; definitiva (sobre lo recaudado) al cerrar la ronda.</summary>
     public decimal? ParticipacionPct { get; private set; }
+    public bool ParticipacionDefinitiva { get; private set; }
     /// <summary>Solo en engorde: los kg de ganado que corresponden a la participación.</summary>
     public decimal? ParticipacionKg { get; private set; }
     public string? CodigoConstancia { get; private set; }
@@ -48,20 +53,20 @@ public class Inversion
         ProyectoId = proyectoId,
         InversionistaId = inversionistaId,
         MontoBs = montoBs,
-        CreadaEn = ahora,
-        ReservadaHasta = ahora.AddMinutes(minutosReserva),
+        FechaCreacion = ahora,
+        FechaLimiteReserva = ahora.AddMinutes(minutosReserva),
     };
 
     /// <summary>Ocupa cupo si ya está pagada o si la reserva sigue vigente (RF-13).</summary>
     public bool OcupaCupo(DateTimeOffset ahora) =>
-        Estado == EstadoInversion.Pagada || (Estado is EstadoInversion.Reservada or EstadoInversion.Firmada && ahora < ReservadaHasta);
+        Estado is EstadoInversion.Pagada or EstadoInversion.Liquidada || (Estado is EstadoInversion.Reservada or EstadoInversion.Firmada && ahora < FechaLimiteReserva);
 
     /// <summary>¿Sigue en curso (reservada o firmada) pero ya pasó la hora límite?</summary>
-    public bool Vencio(DateTimeOffset ahora) =>
-        Estado is EstadoInversion.Reservada or EstadoInversion.Firmada && ahora >= ReservadaHasta;
+    public bool EstaVencida(DateTimeOffset ahora) =>
+        Estado is EstadoInversion.Reservada or EstadoInversion.Firmada && ahora >= FechaLimiteReserva;
 
     /// <summary>La reserva venció sin pago: el cupo se libera.</summary>
-    public void Vencer()
+    public void MarcarVencida()
     {
         if (Estado is not (EstadoInversion.Reservada or EstadoInversion.Firmada))
             throw new ReglaInversionException("Solo vence una reserva que todavía no se pagó.");
@@ -69,38 +74,37 @@ public class Inversion
     }
 
     /// <summary>RF-14: registra la aceptación del contrato y los riesgos. Sin esto no se habilita el pago.</summary>
-    public void FirmarContrato(string version, string correo, DateTimeOffset ahora)
+    public void FirmarContrato(string version, string texto, string correo, DateTimeOffset ahora)
     {
-        ExigirVigente(ahora);
+        ValidarVigencia(ahora);
         if (Estado != EstadoInversion.Reservada)
             throw new ReglaInversionException("El contrato de esta inversión ya está firmado.");
         Estado = EstadoInversion.Firmada;
-        ContratoVersion = version;
-        ContratoAceptadoPor = correo;
-        ContratoAceptadoEn = ahora;
+        VersionContrato = version;
+        TextoContrato = texto;
+        CorreoFirmante = correo;
+        FechaFirmaContrato = ahora;
     }
 
     /// <summary>RF-15: genera (una sola vez) la referencia del cobro que va dentro del QR.</summary>
-    public string PrepararPago(DateTimeOffset ahora)
+    public string GenerarReferenciaPago(DateTimeOffset ahora)
     {
-        ExigirVigente(ahora);
+        ValidarVigencia(ahora);
         if (Estado != EstadoInversion.Firmada)
             throw new ReglaInversionException("Primero acepta el contrato y los riesgos; sin eso no se habilita el pago.");
-        return ReferenciaPago ??= $"P11-{Id.ToString("N")[..10].ToUpperInvariant()}";
+        return ReferenciaPago ??= $"BOV-{Id.ToString("N")[..10].ToUpperInvariant()}";
     }
 
     /// <summary>RF-15 y RF-16: la pasarela confirmó el pago. Se calcula la participación y se emite la constancia.</summary>
     public void ConfirmarPago(ProyectoGanadero proyecto, DateTimeOffset ahora)
     {
-        ExigirVigente(ahora);
+        ValidarVigencia(ahora);
         if (Estado != EstadoInversion.Firmada || ReferenciaPago is null)
             throw new ReglaInversionException("Esta inversión no tiene un pago pendiente.");
 
         Estado = EstadoInversion.Pagada;
-        PagadaEn = ahora;
-        ParticipacionPct = Math.Round(MontoBs / proyecto.MontoRequeridoBs * 100, 4);
-        if (proyecto is ProyectoEngorde engorde)
-            ParticipacionKg = Math.Round(ParticipacionPct.Value / 100 * engorde.CantidadAnimales * engorde.PesoInicialKg, 2);
+        FechaPago = ahora;
+        AsignarParticipacion(proyecto, proyecto.MontoRequeridoBs);
         CodigoConstancia = $"CP-{ahora:yyyyMMdd}-{Id.ToString("N")[..6].ToUpperInvariant()}";
     }
 
@@ -112,9 +116,43 @@ public class Inversion
         Estado = EstadoInversion.Rechazada;
     }
 
-    private void ExigirVigente(DateTimeOffset ahora)
+    /// <summary>RF-17: la ronda cerró financiada. El % se calcula sobre lo recaudado, así todos los % suman 100.</summary>
+    public void FijarParticipacionDefinitiva(ProyectoGanadero proyecto, decimal recaudadoBs)
     {
-        if (Vencio(ahora))
+        ValidarPagada();
+        AsignarParticipacion(proyecto, recaudadoBs);
+        ParticipacionDefinitiva = true;
+    }
+
+    /// <summary>RF-17: la ronda cerró sin fondos y el aporte vuelve completo.</summary>
+    public void MarcarDevuelta()
+    {
+        ValidarPagada();
+        Estado = EstadoInversion.Devuelta;
+    }
+
+    /// <summary>RF-25: el inversionista cobró su parte de la liquidación.</summary>
+    public void MarcarLiquidada()
+    {
+        ValidarPagada();
+        Estado = EstadoInversion.Liquidada;
+    }
+
+    private void AsignarParticipacion(ProyectoGanadero proyecto, decimal totalBs)
+    {
+        ParticipacionPct = Math.Round(MontoBs / totalBs * 100, 4);
+        if (proyecto is ProyectoEngorde engorde)
+            ParticipacionKg = Math.Round(MontoBs / totalBs * engorde.CantidadAnimales * engorde.PesoInicialKg, 2);
+    }
+
+    private void ValidarPagada()
+    {
+        if (Estado != EstadoInversion.Pagada) throw new ReglaInversionException("Solo se puede con una inversión pagada.");
+    }
+
+    private void ValidarVigencia(DateTimeOffset ahora)
+    {
+        if (EstaVencida(ahora))
             throw new ReservaVencidaException();
     }
 }

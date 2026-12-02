@@ -8,7 +8,7 @@ internal static class Fichas
 {
     public static ProyectoGanadero Engorde(Guid? productor = null, string nombre = "Engorde Chiquitania") =>
         new CreadorProyectoEngorde().CrearBorrador(productor ?? Guid.NewGuid(),
-            new DatosFicha(LineaProductiva.Engorde, nombre, "San Ignacio", 100_000, 100, 8,
+            new DatosFicha(LineaProductiva.Engorde, nombre, "San Ignacio", 100_000, 100, 70_000, 30, 8,
                 CantidadAnimales: 50, PesoInicialKg: 180, PesoMetaKg: 420, CostosEstimadosBs: 30_000)).Proyecto!;
 
     /// <summary>Riesgos y supuestos completos: con esto el analista puede publicar (RF-10).</summary>
@@ -17,6 +17,9 @@ internal static class Fichas
 
     /// <summary>Días que queda abierta la ronda al publicar (el valor de appsettings → Plazos).</summary>
     public const int DiasRonda = 30;
+
+    /// <summary>Comisión de la plataforma que se congela al publicar.</summary>
+    public const decimal ComisionPct = 5;
 
     public static readonly DateTimeOffset Ahora = new(2026, 11, 20, 12, 0, 0, TimeSpan.Zero);
 

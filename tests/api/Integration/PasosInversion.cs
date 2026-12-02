@@ -33,6 +33,7 @@ public static class PasosInversion
     public static readonly object Publicacion = new
     {
         decision = "Aprobar",
+        fechaVisita = "2026-01-10", predioCoincide = true, aguaSuficiente = true, pasturaSuficiente = true, infraestructuraAdecuada = true, sanidadVigente = true,
         nivelRiesgo = "Medio",
         riesgos = "Mortalidad, enfermedades o caída del precio de venta.",
         rendimientoPct = 22,
@@ -43,6 +44,11 @@ public static class PasosInversion
 
     /// <summary>Un productor verificado, con documentos aprobados, y su proyecto publicado por el analista.</summary>
     public static async Task<Guid> ProyectoPublicado(ApiFactory f, string nombre, string linea = "Engorde",
+        string ubicacion = "San Ignacio de Velasco", decimal meta = 100_000, decimal minimo = 100, int plazo = 10, string riesgo = "Medio") =>
+        (await ProyectoPublicadoConProductor(f, nombre, linea, ubicacion, meta, minimo, plazo, riesgo)).proyecto;
+
+    /// <summary>Igual, pero devuelve también la sesión del productor.</summary>
+    public static async Task<(Guid proyecto, HttpClient productor)> ProyectoPublicadoConProductor(ApiFactory f, string nombre, string linea = "Engorde",
         string ubicacion = "San Ignacio de Velasco", decimal meta = 100_000, decimal minimo = 100, int plazo = 10, string riesgo = "Medio")
     {
         var prod = await Pasos.UsuarioConfirmado(f, Roles.Productor);
@@ -60,9 +66,9 @@ public static class PasosInversion
         }
 
         object ficha = linea == "Engorde"
-            ? new { linea, nombre, ubicacion, montoRequeridoBs = meta, montoMinimoBs = minimo, plazoMeses = plazo,
-                cantidadAnimales = 100, pesoInicialKg = 200, pesoMetaKg = 420, costosEstimadosBs = 30_000 }
-            : new { linea, nombre, ubicacion, montoRequeridoBs = meta, montoMinimoBs = minimo, plazoMeses = plazo,
+            ? new { linea, nombre, ubicacion, montoRequeridoBs = meta, inversionMinimaBs = minimo, financiamientoMinimoBs = meta * 0.5m, participacionProductorPct = 30, plazoMeses = plazo,
+                cantidadAnimales = 100, pesoInicialKg = 200, pesoMetaKg = 420, costosEstimadosBs = meta * 0.3m }
+            : new { linea, nombre, ubicacion, montoRequeridoBs = meta, inversionMinimaBs = minimo, financiamientoMinimoBs = meta * 0.5m, participacionProductorPct = 30, plazoMeses = plazo,
                 vacasEnOrdeno = 30, litrosPorDia = 450, precioLitroBs = 4.2m };
         var creado = await prod.PostAsJsonAsync("/api/proyectos", ficha);
         var id = (await creado.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
@@ -70,11 +76,12 @@ public static class PasosInversion
 
         var decision = new
         {
+            fechaVisita = "2026-01-10", predioCoincide = true, aguaSuficiente = true, pasturaSuficiente = true, infraestructuraAdecuada = true, sanidadVigente = true,
             decision = "Aprobar", nivelRiesgo = riesgo, riesgos = "Mortalidad, enfermedades o caída del precio de venta.",
             rendimientoPct = 22, costosPct = 8, mortalidadPct = 2, variacionPct = 8,
         };
         (await analista.PostAsJsonAsync($"/api/analista/proyectos/{id}/decision", decision)).EnsureSuccessStatusCode();
-        return id;
+        return (id, prod);
     }
 
     /// <summary>Un inversionista con el correo confirmado y la identidad verificada (RF-04).</summary>

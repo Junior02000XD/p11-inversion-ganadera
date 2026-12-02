@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { api, formatoBs, formatoFecha, mensajeDe, textoEstadoProyecto, textoLinea } from '../../api'
+import { api, formatoBs, formatoDia, formatoFecha, formatoPct, hoy, mensajeDe, textoEstadoProyecto, textoLinea } from '../../api'
 import { Aviso, Campo, Datos, Tarjeta } from '../../componentes'
 
 // GET /analista/proyectos/:id → { proyecto, productor, correoProductor, historial: [{ estadoAnterior, estadoNuevo, accion, responsable, motivo, fecha }] }
@@ -8,16 +8,22 @@ import { Aviso, Campo, Datos, Tarjeta } from '../../componentes'
 //   y para aprobar: nivelRiesgo, riesgos, rendimientoPct, costosPct, mortalidadPct, variacionPct }
 // Si el estado del proyecto no admite la decisión, o falta algún dato para publicar, la API responde 409.
 
-// Guía del analista: no se envía a la API, solo ordena la revisión.
-const puntos = ['Documentos del predio verificados', 'Registro RUNSA vigente', 'Plan productivo coherente']
+// RF-09: checklist de la visita. Para aprobar tienen que estar todos (la API lo exige y lo guarda).
+const puntos = [
+  ['predioCoincide', 'El predio coincide con los documentos (RUNSA y título o contrato)'],
+  ['aguaSuficiente', 'Hay agua todo el año'],
+  ['pasturaSuficiente', 'Alcanza la pastura o el alimento para la cantidad de animales'],
+  ['infraestructuraAdecuada', 'Corrales, alambrado e instalaciones en buen estado'],
+  ['sanidadVigente', 'Vacunas y sanidad al día'],
+]
 
 // RF-10: supuestos del escenario esperado. El simulador (RF-12) arma con ellos los tres escenarios.
 const supuestos = [
   { clave: 'rendimientoPct', etiqueta: 'Rendimiento esperado (%)', ayuda: 'Ganancia bruta sobre lo invertido, en todo el plazo.', placeholder: '22' },
   {
     clave: 'costosPct',
-    etiqueta: 'Costos y comisión (%)',
-    ayuda: 'Gastos del ciclo y comisión de la plataforma, como parte de lo invertido. Sirven de guía los costos estimados de la ficha.',
+    etiqueta: 'Costos (%)',
+    ayuda: 'Gastos del ciclo como parte de lo invertido, sin la comisión. Sirven de guía los costos estimados de la ficha.',
     placeholder: '8',
   },
   {
@@ -39,6 +45,7 @@ export default function EvaluarProyecto() {
   const navegar = useNavigate()
   const [datos, setDatos] = useState(null)
   const [marcados, setMarcados] = useState([])
+  const [fechaVisita, setFechaVisita] = useState('')
   const [observaciones, setObservaciones] = useState('')
   const [nivelRiesgo, setNivelRiesgo] = useState('')
   const [riesgos, setRiesgos] = useState('')
@@ -62,6 +69,8 @@ export default function EvaluarProyecto() {
       await api(`/analista/proyectos/${id}/decision`, {
         cuerpo: {
           decision,
+          fechaVisita: fechaVisita || null,
+          ...Object.fromEntries(puntos.map(([clave]) => [clave, marcados.includes(clave)])),
           observaciones,
           nivelRiesgo: nivelRiesgo || null,
           riesgos,
@@ -87,7 +96,9 @@ export default function EvaluarProyecto() {
     ['Línea', textoLinea(p.linea)],
     ['Ubicación', p.ubicacion],
     ['Monto requerido', formatoBs(p.montoRequeridoBs)],
-    ['Inversión mínima', formatoBs(p.montoMinimoBs)],
+    ['Mínimo para arrancar (RF-17)', formatoBs(p.financiamientoMinimoBs)],
+    ['Inversión mínima por persona', formatoBs(p.inversionMinimaBs)],
+    ['Parte del productor', `${formatoPct(p.participacionProductorPct)} de la utilidad`],
     ['Plazo', `${p.plazoMeses} meses`],
     ...(p.linea === 'Lecheria'
       ? [
@@ -99,6 +110,7 @@ export default function EvaluarProyecto() {
           ['Cabezas', p.cantidadAnimales],
           ['Peso inicial → meta', `${p.pesoInicialKg} → ${p.pesoMetaKg} kg`],
           ['Costos estimados del ciclo (los declara el productor)', formatoBs(p.costosEstimadosBs)],
+          ['Queda para comprar', `${formatoBs((p.montoRequeridoBs - p.costosEstimadosBs) / p.cantidadAnimales)} por cabeza (≈ ${formatoBs((p.montoRequeridoBs - p.costosEstimadosBs) / (p.cantidadAnimales * p.pesoInicialKg))} por kg)`],
         ]),
   ]
 
@@ -106,10 +118,14 @@ export default function EvaluarProyecto() {
     <Tarjeta titulo={`Evaluación técnica: ${p.nombre}`} subtitulo={`Productor: ${datos.productor} (${datos.correoProductor})`}>
       <Datos filas={filas} />
       <div className="formulario">
-        {puntos.map((punto) => (
-          <label key={punto} className="casilla">
-            <input type="checkbox" checked={marcados.includes(punto)} onChange={() => marcar(punto)} />
-            {punto}
+        <h2>Visita técnica</h2>
+        <Campo etiqueta="Fecha de la visita" ayuda="Queda guardada con el checklist y tu decisión. Sin visita no se aprueba.">
+          <input type="date" max={hoy()} value={fechaVisita} onChange={(e) => setFechaVisita(e.target.value)} />
+        </Campo>
+        {puntos.map(([clave, texto]) => (
+          <label key={clave} className="casilla">
+            <input type="checkbox" checked={marcados.includes(clave)} onChange={() => marcar(clave)} />
+            {texto}
           </label>
         ))}
         <h2>Para publicar: riesgos y escenarios</h2>
@@ -151,6 +167,20 @@ export default function EvaluarProyecto() {
         </button>
         <Aviso>{error}</Aviso>
       </div>
+
+      {datos.evaluaciones.length > 0 && (
+        <>
+          <h2>Evaluaciones anteriores</h2>
+          <ol className="historial">
+            {datos.evaluaciones.map((e) => (
+              <li key={e.fechaRegistro}>
+                <strong>{e.resultado}</strong> <span className="tenue">· visita {formatoDia(e.fechaVisita)} · {e.correoAnalista}</span>
+                <div className="tenue">{puntos.filter(([c]) => !e[c]).map(([, t]) => `Faltó: ${t}`).join('. ') || 'Checklist completo.'} {e.observaciones}</div>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
 
       {datos.historial.length > 0 && (
         <>

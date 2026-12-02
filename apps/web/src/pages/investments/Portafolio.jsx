@@ -1,65 +1,64 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { api, formatoBs, formatoPct, mensajeDe } from '../../api'
-import { Aviso, Tarjeta } from '../../componentes'
+import { formatoBs, formatoNumero, formatoPct, textoEstadoInversion, textoEstadoProyecto } from '../../api'
+import { Cargando, Cifras, Tarjeta, Vacio, useDatos } from '../../componentes'
 
-// GET /portafolio → { totalInvertidoBs, participaciones: [{ id, proyecto, montoBs, participacionPct, participacionKg, codigoConstancia }] }
+// GET /portafolio → { invertidoActivoBs, cobradoBs, resultadoBs, participaciones: [{ inversion, estadoProyecto, cobradoBs, resultadoBs, constanciaCobro }] }
 
-/** RF-16 (y la base de RF-26): participaciones pagadas del inversionista, con su constancia (mockup 11a). */
+const conSigno = (n) => (n >= 0 ? '+' : '−') + formatoBs(Math.abs(n))
+
+/** RF-16 y RF-26: participaciones activas y cerradas, con su estado, monto y resultado (mockup 11a). */
 export default function Portafolio() {
-  const [portafolio, setPortafolio] = useState(null)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    api('/portafolio')
-      .then(setPortafolio)
-      .catch((err) => setError(mensajeDe(err)))
-  }, [])
-
-  if (!portafolio) return <Tarjeta titulo="Mi portafolio">{error ? <Aviso>{error}</Aviso> : <p className="tenue">Cargando…</p>}</Tarjeta>
+  const { datos, error } = useDatos('/portafolio')
+  if (!datos) return <Cargando titulo="Mi portafolio" error={error} />
 
   return (
-    <Tarjeta titulo="Mi portafolio" ancha>
-      {portafolio.participaciones.length === 0 ? (
-        <p className="tenue">
-          Sin proyectos aún: explora el <Link to="/catalogo">catálogo</Link>.
-        </p>
+    <Tarjeta titulo="Mi portafolio" subtitulo="Lo que tienes invertido y lo que ya cobraste." ancha>
+      {datos.participaciones.length === 0 ? (
+        <Vacio>
+          Todavía no invertiste. Explora el <Link to="/catalogo">catálogo</Link> y simula tu primer proyecto.
+        </Vacio>
       ) : (
-        <div className="tabla-scroll">
-          <table className="tabla">
-            <thead>
-              <tr>
-                <th>Proyecto</th>
-                <th>Aporte</th>
-                <th>Participación</th>
-                <th>Constancia</th>
-              </tr>
-            </thead>
-            <tbody>
-              {portafolio.participaciones.map((p) => (
-                <tr key={p.id}>
-                  <td>{p.proyecto}</td>
-                  <td>{formatoBs(p.montoBs)}</td>
-                  <td>
-                    {formatoPct(p.participacionPct)}
-                    {p.participacionKg && <div className="tenue">≈ {p.participacionKg.toLocaleString('es-BO')} kg</div>}
-                  </td>
-                  <td>
-                    <Link to={`/portafolio/${p.id}`}>{p.codigoConstancia}</Link>
-                  </td>
-                </tr>
-              ))}
-              <tr>
-                <td>
-                  <strong>Total invertido</strong>
-                </td>
-                <td colSpan={3}>
-                  <strong>{formatoBs(portafolio.totalInvertidoBs)}</strong>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <>
+          <Cifras
+            items={[
+              ['Invertido hoy', formatoBs(datos.invertidoActivoBs)],
+              ['Ya cobraste', formatoBs(datos.cobradoBs)],
+              ['Resultado de lo cerrado', conSigno(datos.resultadoBs), datos.resultadoBs < 0 ? 'peligro' : 'ok'],
+            ]}
+          />
+          <ul className="lista">
+            {datos.participaciones.map(({ inversion: i, estadoProyecto, cobradoBs, resultadoBs, constanciaCobro }) => (
+              <li key={i.id} className="item">
+                <div className="item-cabecera">
+                  <strong>{i.proyecto}</strong>
+                  <span className={`chip chip-${i.estado}`}>{i.estado === 'Pagada' ? textoEstadoProyecto[estadoProyecto] : textoEstadoInversion[i.estado]}</span>
+                </div>
+                <div className="tenue">
+                  Aporte {formatoBs(i.montoBs)}
+                  {i.estado !== 'Devuelta' && (
+                    <>
+                      {' '}· {formatoPct(i.participacionPct)}
+                      {i.participacionDefinitiva ? '' : ' (provisional)'}
+                      {i.participacionKg ? ` · ≈ ${formatoNumero(i.participacionKg)} kg` : ''}
+                    </>
+                  )}
+                </div>
+                {cobradoBs != null && (
+                  <div>
+                    Cobraste <strong>{formatoBs(cobradoBs)}</strong>{' '}
+                    <span className={resultadoBs < 0 ? 'negativo' : 'positivo'}>({conSigno(resultadoBs)})</span>
+                    {constanciaCobro && <span className="tenue"> · constancia {constanciaCobro}</span>}
+                  </div>
+                )}
+                <div className="enlaces">
+                  <Link to={`/portafolio/${i.id}`}>Constancia {i.codigoConstancia}</Link>
+                  <Link to={`/expedientes/${i.proyectoId}`}>Ver expediente</Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="nota">El resultado de un proyecto en curso se conoce al liquidarlo. La rentabilidad no está garantizada.</p>
+        </>
       )}
     </Tarjeta>
   )

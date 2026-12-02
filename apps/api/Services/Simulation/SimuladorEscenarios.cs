@@ -4,7 +4,8 @@ using P11.Api.Models.Simulation;
 namespace P11.Api.Services.Simulation;
 
 /// <summary>Un escenario calculado: los supuestos con que se armó y cuánto valdría el aporte al final del plazo.</summary>
-public record EscenarioSimulado(TipoEscenario Tipo, decimal RendimientoPct, decimal CostosPct, decimal MortalidadPct, decimal ValorEstimadoBs)
+public record EscenarioSimulado(TipoEscenario Tipo, decimal RendimientoPct, decimal CostosPct, decimal MortalidadPct, decimal ValorEstimadoBs,
+    decimal ComisionBs, decimal ParteProductorBs)
 {
     public decimal ResultadoBs(decimal montoBs) => ValorEstimadoBs - montoBs;
 }
@@ -32,22 +33,24 @@ public static class SimuladorEscenarios
         baseConfig.Supuestos["rendimiento"] = (propios?.RendimientoPct ?? proyecto.RendimientoPct ?? 0) / 100;
         baseConfig.Supuestos["costos"] = (propios?.CostosPct ?? proyecto.CostosPct ?? 0) / 100;
         baseConfig.Supuestos["mortalidad"] = (propios?.MortalidadPct ?? proyecto.MortalidadPct ?? 0) / 100;
+        baseConfig.Supuestos["comision"] = (proyecto.ComisionPct ?? 0) / 100;
+        baseConfig.Supuestos["productor"] = proyecto.ParticipacionProductorPct / 100;
         if (proyecto.Riesgos is not null) baseConfig.Riesgos.Add(proyecto.Riesgos);
 
         return PreparadorEscenarios.Preparar(baseConfig, (propios?.VariacionPct ?? proyecto.VariacionPct ?? 0) / 100)
-            .Select(c => new EscenarioSimulado(
-                c.Tipo,
-                c.Supuestos["rendimiento"] * 100,
-                c.Supuestos["costos"] * 100,
-                c.Supuestos["mortalidad"] * 100,
-                c.Calcular().ValorEstimadoBs))
+            .Select(c =>
+            {
+                var resultado = c.Calcular();
+                return new EscenarioSimulado(c.Tipo, c.Supuestos["rendimiento"] * 100, c.Supuestos["costos"] * 100, c.Supuestos["mortalidad"] * 100,
+                    resultado.ValorEstimadoBs, resultado.ComisionBs, resultado.ParteProductorBs);
+            })
             .ToList();
     }
 
     /// <summary>True si alguno de los supuestos enviados difiere del que cargó el analista.</summary>
-    public static bool SonPropios(ProyectoGanadero proyecto, SupuestosSimulacion propios) =>
-        Difiere(propios.RendimientoPct, proyecto.RendimientoPct) || Difiere(propios.CostosPct, proyecto.CostosPct)
-        || Difiere(propios.MortalidadPct, proyecto.MortalidadPct) || Difiere(propios.VariacionPct, proyecto.VariacionPct);
+    public static bool UsaSupuestosPropios(ProyectoGanadero proyecto, SupuestosSimulacion propios) =>
+        EsDistinto(propios.RendimientoPct, proyecto.RendimientoPct) || EsDistinto(propios.CostosPct, proyecto.CostosPct)
+        || EsDistinto(propios.MortalidadPct, proyecto.MortalidadPct) || EsDistinto(propios.VariacionPct, proyecto.VariacionPct);
 
-    private static bool Difiere(decimal? propio, decimal? analista) => propio is not null && propio != (analista ?? 0);
+    private static bool EsDistinto(decimal? propio, decimal? analista) => propio is not null && propio != (analista ?? 0);
 }

@@ -67,7 +67,7 @@ public class CorreoOptions
     public string? Usuario { get; set; }
     public string? Contrasena { get; set; }
     [Required, EmailAddress] public string Remitente { get; set; } = "no-responder@p11.local";
-    public string NombreRemitente { get; set; } = "Plataforma de Inversión Ganadera";
+    public string NombreRemitente { get; set; } = "Bovium";
 }
 
 /// <summary>Proveedor de verificación de identidad simulado (RF-03).</summary>
@@ -86,6 +86,21 @@ public class PlazosOptions
     public const string Seccion = "Plazos";
     [Range(5, 1440)] public int MinutosReserva { get; set; } = 30;
     [Range(1, 180)] public int DiasRonda { get; set; } = 30;
+    /// <summary>Desde que se aprueba la liquidación hasta que queda firme (RF-24).</summary>
+    [Range(1, 60)] public int DiasReclamo { get; set; } = 5;
+}
+
+/// <summary>Esquema de comisión y rangos productivos (RF-19, RF-23). Son supuestos del equipo, por eso se pueden cambiar sin programar.</summary>
+public class ReglasNegocioOptions
+{
+    public const string Seccion = "ReglasNegocio";
+    /// <summary>Comisión de éxito de la plataforma: % de la utilidad, solo si hay ganancia.</summary>
+    [Range(0, 30)] public decimal ComisionPct { get; set; } = 5;
+    /// <summary>Engorde: kg por día que un animal puede ganar o perder sin que el dato parezca un error.</summary>
+    [Range(-5, 0)] public decimal GananciaDiariaMinimaKg { get; set; } = -0.3m;
+    [Range(0.1, 5)] public decimal GananciaDiariaMaximaKg { get; set; } = 1.8m;
+    /// <summary>Lechería: cuánto pueden variar los litros por día entre dos registros, en %.</summary>
+    [Range(1, 100)] public decimal VariacionLitrosPct { get; set; } = 30;
 }
 
 /// <summary>Bot de Telegram para el canal de avisos (todavía no hay usuarios con chat vinculado).</summary>

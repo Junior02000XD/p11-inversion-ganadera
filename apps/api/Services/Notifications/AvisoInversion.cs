@@ -8,7 +8,7 @@ public class AvisoCupoLiberado(ICanalAviso canal, string proyecto, decimal monto
     protected override string Asunto => $"Tu reserva en «{proyecto}» se liberó";
 
     protected override string Cuerpo =>
-        $"La reserva de {FormatoBolivia.Bs(montoBs)} en «{proyecto}» quedó sin efecto: {motivo}\n" +
+        $"La reserva de {FormatoBolivia.FormatearBolivianos(montoBs)} en «{proyecto}» quedó sin efecto: {motivo}\n" +
         "No se te cobró nada. Si todavía hay cupo, puedes volver a reservar desde el catálogo.";
 }
 
@@ -19,8 +19,8 @@ public class AvisoParticipacion(
     protected override string Asunto => $"Constancia de participación {constancia}";
 
     protected override string Cuerpo =>
-        $"Confirmamos tu aporte de {FormatoBolivia.Bs(montoBs)} en «{proyecto}».\n" +
-        $"Tu participación: {FormatoBolivia.Numero(porcentaje)} % del proyecto" + (kg is null ? "" : $" (≈ {FormatoBolivia.Numero(kg.Value)} kg de ganado)") + ".\n" +
+        $"Confirmamos tu aporte de {FormatoBolivia.FormatearBolivianos(montoBs)} en «{proyecto}».\n" +
+        $"Tu participación: {FormatoBolivia.FormatearNumero(porcentaje)} % del proyecto" + (kg is null ? "" : $" (≈ {FormatoBolivia.FormatearNumero(kg.Value)} kg de ganado)") + ".\n" +
         $"Constancia: {constancia}. La ves en «Consultar portafolio».\n" +
         "Recuerda: la rentabilidad es una estimación, no está garantizada.";
 }

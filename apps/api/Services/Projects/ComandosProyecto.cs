@@ -42,9 +42,52 @@ public record RechazarProyecto(Guid ProyectoId, string Responsable, string Motiv
 /// Si falta alguno, el proyecto no cambia (lo valida el propio proyecto).
 /// </summary>
 public record AprobarYPublicarProyecto(
-    Guid ProyectoId, string Responsable, string Motivo, DatosPublicacion Datos, DateTimeOffset Ahora, int DiasRonda)
+    Guid ProyectoId, string Responsable, string Motivo, DatosPublicacion Datos, DateTimeOffset Ahora, int DiasRonda, decimal ComisionPct)
     : ComandoProyecto(ProyectoId, Responsable, Motivo)
 {
     public override string Accion => "Aprobar y publicar";
-    public override void Ejecutar(ProyectoGanadero proyecto) => proyecto.AprobarYPublicar(Datos, Ahora, DiasRonda);
+    public override void Ejecutar(ProyectoGanadero proyecto) => proyecto.AprobarYPublicar(Datos, Ahora, DiasRonda, ComisionPct);
+}
+
+/// <summary>Sistema (RF-17): cierra la ronda con lo recaudado; el estado decide si sigue a compra o queda sin fondos.</summary>
+public record CerrarRondaProyecto(Guid ProyectoId, string Responsable, string Motivo, decimal RecaudadoBs, DateTimeOffset Ahora)
+    : ComandoProyecto(ProyectoId, Responsable, Motivo)
+{
+    public override string Accion => "Cerrar ronda";
+    public override void Ejecutar(ProyectoGanadero proyecto) => proyecto.CerrarRonda(RecaudadoBs, Ahora);
+}
+
+/// <summary>Analista: todo el ganado comprado llegó al predio.</summary>
+public record IniciarEjecucionProyecto(Guid ProyectoId, string Responsable, string Motivo) : ComandoProyecto(ProyectoId, Responsable, Motivo)
+{
+    public override string Accion => "Iniciar ejecución";
+    public override void Ejecutar(ProyectoGanadero proyecto) => proyecto.IniciarEjecucion();
+}
+
+/// <summary>Productor: terminó de vender y entrega las cuentas.</summary>
+public record DeclararProyectoVendido(Guid ProyectoId, string Responsable, string Motivo) : ComandoProyecto(ProyectoId, Responsable, Motivo)
+{
+    public override string Accion => "Declarar vendido";
+    public override void Ejecutar(ProyectoGanadero proyecto) => proyecto.DeclararVendido();
+}
+
+/// <summary>Analista (RF-23): el sistema calculó la liquidación.</summary>
+public record IniciarLiquidacionProyecto(Guid ProyectoId, string Responsable, string Motivo) : ComandoProyecto(ProyectoId, Responsable, Motivo)
+{
+    public override string Accion => "Calcular liquidación";
+    public override void Ejecutar(ProyectoGanadero proyecto) => proyecto.IniciarLiquidacion();
+}
+
+/// <summary>Analista (RF-24): devuelve las cuentas al productor.</summary>
+public record ReabrirEjecucionProyecto(Guid ProyectoId, string Responsable, string Motivo) : ComandoProyecto(ProyectoId, Responsable, Motivo)
+{
+    public override string Accion => "Devolver cuentas";
+    public override void Ejecutar(ProyectoGanadero proyecto) => proyecto.ReabrirEjecucion();
+}
+
+/// <summary>Sistema (RF-25): todos cobraron.</summary>
+public record FinalizarLiquidacionProyecto(Guid ProyectoId, string Responsable, string Motivo) : ComandoProyecto(ProyectoId, Responsable, Motivo)
+{
+    public override string Accion => "Liquidar";
+    public override void Ejecutar(ProyectoGanadero proyecto) => proyecto.FinalizarLiquidacion();
 }

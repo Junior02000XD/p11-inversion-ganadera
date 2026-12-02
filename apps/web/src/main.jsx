@@ -26,7 +26,7 @@ import Contrato from './pages/investments/Contrato'
 import PagoQr from './pages/investments/PagoQr'
 import Portafolio from './pages/investments/Portafolio'
 import Constancia from './pages/investments/Constancia'
-// Pantallas del Sprint 3; varias siguen con datos de ejemplo, avances e incidencias guardan localmente.
+// Sprint 3: ronda, operación, expediente y liquidación
 import Rondas from './pages/operations/Rondas'
 import Ronda from './pages/operations/Ronda'
 import Compra from './pages/operations/Compra'
@@ -43,11 +43,24 @@ import MiLiquidacion from './pages/closing/MiLiquidacion'
 import Liquidacion from './pages/closing/Liquidacion'
 import Expedientes from './pages/closing/Expedientes'
 import Expediente from './pages/closing/Expediente'
+import '@fontsource/bitter/500.css'
+import '@fontsource/bitter/700.css'
+import '@fontsource/source-sans-3/400.css'
+import '@fontsource/source-sans-3/600.css'
+import '@fontsource/source-sans-3/700.css'
+import '@fontsource/zilla-slab/400.css'
+import '@fontsource/zilla-slab/600.css'
+import '@fontsource/zilla-slab/700.css'
 import './estilos.css'
+import { iniciarSincronizacion } from './colaAvances'
 import { aplicarEstilo, estiloGuardado } from './estilo'
 
 // El estilo elegido se aplica antes de pintar, para que no parpadee.
 aplicarEstilo(estiloGuardado())
+
+// PWA (RNF-04, RNF-08): instalable y abre sin señal. En desarrollo no se registra, para no guardar archivos viejos.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
+iniciarSincronizacion()
 
 /** Rutas de un caso de uso: solo entran sus actores y el Administrador (casosDeUso.js). */
 const CU = (id, rutas) => (

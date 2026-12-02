@@ -14,7 +14,7 @@ public record DatosPublicacion(
     decimal? VariacionPct)
 {
     /// <summary>RF-10: sin riesgos y sin los supuestos de los tres escenarios no se publica.</summary>
-    public string? Incumplido()
+    public string? ObtenerRequisitoFaltante()
     {
         if (NivelRiesgo is null || string.IsNullOrWhiteSpace(Riesgos))
             return "No se publica un proyecto sin riesgos: indica el nivel y describe los riesgos.";

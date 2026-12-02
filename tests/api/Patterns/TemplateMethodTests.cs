@@ -14,7 +14,7 @@ public class TemplateMethodTests
     [Fact]
     public void Validar_aplica_las_reglas_comunes_y_despues_las_de_la_linea()
     {
-        var p = new ProyectoLecheria { Nombre = "", Ubicacion = "Warnes", MontoRequeridoBs = 80_000, MontoMinimoBs = 100, PlazoMeses = 12 };
+        var p = new ProyectoLecheria { Nombre = "", Ubicacion = "Warnes", MontoRequeridoBs = 80_000, InversionMinimaBs = 100, FinanciamientoMinimoBs = 60_000, PlazoMeses = 12 };
 
         var campos = p.Validar().Select(e => e.Campo).ToList();
 

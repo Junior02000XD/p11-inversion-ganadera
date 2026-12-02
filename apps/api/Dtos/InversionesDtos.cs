@@ -51,37 +51,39 @@ public record InversionDto(
     LineaProductiva Linea,
     decimal MontoBs,
     EstadoInversion Estado,
-    DateTimeOffset CreadaEn,
-    DateTimeOffset ReservadaHasta,
+    DateTimeOffset FechaCreacion,
+    DateTimeOffset FechaLimiteReserva,
 
     // Contrato y pago
-    string? ContratoVersion,
-    DateTimeOffset? ContratoAceptadoEn,
+    string? VersionContrato,
+    DateTimeOffset? FechaFirmaContrato,
     string? ReferenciaPago,
-    DateTimeOffset? PagadaEn,
+    DateTimeOffset? FechaPago,
 
     // Participación (después del pago)
     decimal? ParticipacionPct,
     decimal? ParticipacionKg,
+    bool ParticipacionDefinitiva,
     string? CodigoConstancia)
 {
-    public static InversionDto Desde(Inversion i, ProyectoGanadero p) => new(
+    public static InversionDto CrearDesde(Inversion i, ProyectoGanadero p) => new(
         Id: i.Id,
         ProyectoId: i.ProyectoId,
         Proyecto: p.Nombre,
         Linea: p.Linea,
         MontoBs: i.MontoBs,
         Estado: i.Estado,
-        CreadaEn: i.CreadaEn,
-        ReservadaHasta: i.ReservadaHasta,
+        FechaCreacion: i.FechaCreacion,
+        FechaLimiteReserva: i.FechaLimiteReserva,
 
-        ContratoVersion: i.ContratoVersion,
-        ContratoAceptadoEn: i.ContratoAceptadoEn,
+        VersionContrato: i.VersionContrato,
+        FechaFirmaContrato: i.FechaFirmaContrato,
         ReferenciaPago: i.ReferenciaPago,
-        PagadaEn: i.PagadaEn,
+        FechaPago: i.FechaPago,
 
         ParticipacionPct: i.ParticipacionPct,
         ParticipacionKg: i.ParticipacionKg,
+        ParticipacionDefinitiva: i.ParticipacionDefinitiva,
         CodigoConstancia: i.CodigoConstancia);
 }
 
@@ -92,19 +94,31 @@ public record ContratoDto(
     string Texto,
     string? Riesgos,
     decimal MontoBs,
-    DateTimeOffset ReservadaHasta);
+    DateTimeOffset FechaReserva,
+    DateTimeOffset FechaLimiteReserva);
 
 /// <summary>RF-15: lo que va dentro del QR simulado. Vence junto con la reserva.</summary>
 public record PagoQrDto(
     string Referencia,
     decimal MontoBs,
     string ContenidoQr,
-    DateTimeOffset VenceEn);
+    DateTimeOffset FechaReserva,
+    DateTimeOffset FechaVencimiento);
 
-/// <summary>RF-16: lo que el inversionista tiene invertido (solo pagos confirmados).</summary>
+/// <summary>RF-26: una participación con el estado de su proyecto y, si ya cerró, lo cobrado y la ganancia o pérdida.</summary>
+public record ParticipacionDto(
+    InversionDto Inversion,
+    EstadoProyecto EstadoProyecto,
+    decimal? CobradoBs,
+    decimal? ResultadoBs,
+    string? ConstanciaCobro);
+
+/// <summary>RF-26: todo lo que el inversionista tiene y tuvo invertido.</summary>
 public record PortafolioDto(
-    decimal TotalInvertidoBs,
-    IReadOnlyList<InversionDto> Participaciones);
+    decimal InvertidoActivoBs,
+    decimal CobradoBs,
+    decimal ResultadoBs,
+    IReadOnlyList<ParticipacionDto> Participaciones);
 
 /// <summary>RF-16: constancia de participación.</summary>
 public record ConstanciaDto(

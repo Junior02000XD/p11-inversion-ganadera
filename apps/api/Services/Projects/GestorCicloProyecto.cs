@@ -48,7 +48,7 @@ public class GestorCicloProyecto(
         {
             try
             {
-                await observador.EstadoCambiadoAsync(cambio, ct);
+                await observador.ProcesarCambioEstadoAsync(cambio, ct);
             }
             catch (Exception ex)
             {

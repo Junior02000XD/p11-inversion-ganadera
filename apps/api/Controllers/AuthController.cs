@@ -94,7 +94,7 @@ public class AuthController(
         if (usuario.EmailConfirmed) return Ok(new Respuesta("La cuenta ya estaba confirmada."));
 
         var resultado = await otp.ValidarAsync(usuario.Id, PropositoOtp.ConfirmarRegistro, req.Codigo, ct);
-        if (resultado != ResultadoOtp.Valido) return BadRequest(new Respuesta(OtpService.Mensaje(resultado)));
+        if (resultado != ResultadoOtp.Valido) return BadRequest(new Respuesta(OtpService.ObtenerMensaje(resultado)));
 
         usuario.EmailConfirmed = true;
         await usuarios.UpdateAsync(usuario);
@@ -137,7 +137,7 @@ public class AuthController(
     [ProducesResponseType<LoginFallido>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType)]
     [ProducesResponseType<LoginFallido>(StatusCodes.Status423Locked)]
-    public async Task<ActionResult<LoginResponse>> Login(LoginRequest req, CancellationToken ct)
+    public async Task<ActionResult<LoginResponse>> IniciarSesion(LoginRequest req, CancellationToken ct)
     {
         var usuario = await usuarios.FindByEmailAsync(req.Correo.Trim());
         if (usuario is null) return Unauthorized(new LoginFallido("Correo o contraseña incorrectos."));
@@ -150,7 +150,7 @@ public class AuthController(
             var roles = await usuarios.GetRolesAsync(usuario);
             var token = tokens.Emitir(usuario, roles);
             Response.Headers.CacheControl = "no-store"; // que ningún caché guarde el token
-            return Ok(new LoginResponse(token.Token, token.ExpiraEn, UsuarioActual.Desde(usuario, roles)));
+            return Ok(new LoginResponse(token.Token, token.FechaExpiracion, UsuarioActual.CrearDesde(usuario, roles)));
         }
 
         if (resultado.IsNotAllowed)
@@ -176,11 +176,11 @@ public class AuthController(
     [HttpGet("yo")]
     [ProducesResponseType<UsuarioActual>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<UsuarioActual>> Yo()
+    public async Task<ActionResult<UsuarioActual>> ObtenerUsuarioActual()
     {
-        var usuario = await usuarios.FindByIdAsync(User.IdUsuario().ToString());
+        var usuario = await usuarios.FindByIdAsync(User.ObtenerIdUsuario().ToString());
         if (usuario is null) return Unauthorized();
-        return UsuarioActual.Desde(usuario, await usuarios.GetRolesAsync(usuario));
+        return UsuarioActual.CrearDesde(usuario, await usuarios.GetRolesAsync(usuario));
     }
 
     private async Task AvisarBloqueoAsync(Usuario usuario, DateTimeOffset? hasta, CancellationToken ct)

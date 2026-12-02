@@ -37,9 +37,9 @@ public class VerificacionController(
     [HttpGet("estado")]
     [ProducesResponseType<EstadoVerificacionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<EstadoVerificacionDto>> Estado(CancellationToken ct)
+    public async Task<ActionResult<EstadoVerificacionDto>> ObtenerEstado(CancellationToken ct)
     {
-        var id = User.IdUsuario();
+        var id = User.ObtenerIdUsuario();
         var usuario = await db.Users.FindAsync([id], ct);
         if (usuario is null) return Unauthorized();
 
@@ -64,10 +64,10 @@ public class VerificacionController(
         if (!solicitud.Consentimiento)
             return BadRequest(new Respuesta("Necesitamos tu consentimiento explícito para tratar tu CI y tu selfie."));
 
-        var usuario = await usuarios.FindByIdAsync(User.IdUsuario().ToString());
+        var usuario = await usuarios.FindByIdAsync(User.ObtenerIdUsuario().ToString());
         if (usuario is null) return Unauthorized();
         if (usuario.EstadoVerificacion is EstadoVerificacion.Verificado or EstadoVerificacion.EnRevision)
-            return Conflict(new Respuesta($"Tu verificación ya está en estado {VerificacionService.Texto(usuario.EstadoVerificacion)}."));
+            return Conflict(new Respuesta($"Tu verificación ya está en estado {VerificacionService.ObtenerTexto(usuario.EstadoVerificacion)}."));
 
         var archivos = new Dictionary<TipoDocumento, IFormFile?>
         {
@@ -89,7 +89,7 @@ public class VerificacionController(
         await verificacion.EnviarAsync(usuario,
             imagenes.Select(i => new ImagenVerificacion(i.Key, i.Value.Archivo.FileName, i.Value.Archivo.ContentType, i.Value.Datos)).ToList(),
             ct);
-        return await Estado(ct);
+        return await ObtenerEstado(ct);
     }
 
     /// <summary>Devuelve los bytes si el archivo es una imagen legible; si no, null.</summary>

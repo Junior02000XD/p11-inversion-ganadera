@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, ErrorApi, formatoFecha, mensajeDe, textoEstado } from '../../api'
 import { Aviso, Campo, Tarjeta } from '../../componentes'
+import { achicarFoto } from '../../fotos'
 import { useSesion } from '../../sesion'
 
 // GET /verificacion/estado devuelve { estado, historial }, y cada cambio del historial
@@ -72,7 +73,10 @@ export default function Identidad() {
                   accept="image/jpeg,image/png"
                   capture={campo === 'selfie' ? 'user' : 'environment'}
                   required
-                  onChange={(e) => setArchivos({ ...archivos, [campo]: e.target.files?.[0] })}
+                  onChange={async (e) => {
+                    const foto = await achicarFoto(e.target.files?.[0])
+                    setArchivos((actuales) => ({ ...actuales, [campo]: foto }))
+                  }}
                 />
                 <span>{archivos[campo]?.name ?? 'Elegir foto (JPG o PNG)'}</span>
               </div>

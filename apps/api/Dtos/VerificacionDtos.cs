@@ -41,15 +41,15 @@ public record DocumentoDto(
     string NombreOriginal,
     EstadoDocumento Estado,
     string? Motivo,
-    DateTimeOffset SubidoEn)
+    DateTimeOffset FechaCarga)
 {
-    public static DocumentoDto Desde(DocumentoArchivo d) => new(
+    public static DocumentoDto CrearDesde(DocumentoArchivo d) => new(
         Id: d.Id,
         Tipo: d.Tipo,
         NombreOriginal: d.NombreOriginal,
         Estado: d.Estado,
         Motivo: d.Motivo,
-        SubidoEn: d.SubidoEn);
+        FechaCarga: d.FechaCarga);
 }
 
 /// <summary>Un documento pendiente, tal como lo ve el analista en su bandeja.</summary>
@@ -60,7 +60,7 @@ public record DocumentoRevisionDto(
     TipoDocumento Tipo,
     string NombreOriginal,
     EstadoDocumento Estado,
-    DateTimeOffset SubidoEn);
+    DateTimeOffset FechaCarga);
 
 /// <summary>Una identidad que espera revisión manual, con sus documentos.</summary>
 public record VerificacionPendienteDto(
@@ -69,5 +69,5 @@ public record VerificacionPendienteDto(
     string Correo,
     string Ci,
     string Rol,
-    DateTimeOffset? ConsentimientoEn,
+    DateTimeOffset? FechaConsentimiento,
     IReadOnlyList<DocumentoDto> Documentos);

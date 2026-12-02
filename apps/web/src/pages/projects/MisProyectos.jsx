@@ -6,7 +6,7 @@ import { ADMINISTRADOR } from '../../roles'
 import { useSesion } from '../../sesion'
 
 // Cada proyecto llega como { id, linea, nombre, ubicacion, montoRequeridoBs, plazoMeses,
-// estado, creadoEn, cantidadAnimales, vacasEnOrdeno, observaciones }. linea: 'Engorde' | 'Lecheria'.
+// estado, fechaCreacion, cantidadAnimales, vacasEnOrdeno, observaciones }. linea: 'Engorde' | 'Lecheria'.
 // observaciones: lo último que escribió el analista al observar o rechazar (RF-09).
 
 /** CU «Postular proyecto» (RF-07, RF-08): fichas en borrador, documentos del predio y envío a evaluación. */
@@ -81,7 +81,7 @@ export default function MisProyectos() {
               {p.linea === 'Lecheria' ? `Lechería · ${p.vacasEnOrdeno} vacas en ordeño` : `Engorde · ${p.cantidadAnimales} cabezas`} · {p.ubicacion}
             </div>
             <div className="tenue">
-              {formatoBs(p.montoRequeridoBs)} · {p.plazoMeses} meses · creado {formatoFecha(p.creadoEn)}
+              {formatoBs(p.montoRequeridoBs)} · {p.plazoMeses} meses · creado {formatoFecha(p.fechaCreacion)}
             </div>
             {p.observaciones && ['Borrador', 'Rechazado'].includes(p.estado) && (
               <Aviso tipo={p.estado === 'Rechazado' ? 'error' : 'info'}>

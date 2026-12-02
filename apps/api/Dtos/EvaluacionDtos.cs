@@ -40,8 +40,43 @@ public class EvaluacionRequest
 
     public decimal? VariacionPct { get; set; }
 
+    // Visita técnica y checklist (RF-09)
+
+    public DateOnly? FechaVisita { get; set; }
+
+    public bool PredioCoincide { get; set; }
+
+    public bool AguaSuficiente { get; set; }
+
+    public bool PasturaSuficiente { get; set; }
+
+    public bool InfraestructuraAdecuada { get; set; }
+
+    public bool SanidadVigente { get; set; }
+
+    /// <summary>La evaluación técnica que se guarda con la decisión.</summary>
+    public EvaluacionTecnica CrearEvaluacion(Guid proyectoId, string correoAnalista, DateTimeOffset ahora) => new()
+    {
+        ProyectoId = proyectoId,
+        FechaVisita = FechaVisita,
+        PredioCoincide = PredioCoincide,
+        AguaSuficiente = AguaSuficiente,
+        PasturaSuficiente = PasturaSuficiente,
+        InfraestructuraAdecuada = InfraestructuraAdecuada,
+        SanidadVigente = SanidadVigente,
+        Resultado = Decision switch
+        {
+            DecisionProyecto.Aprobar => ResultadoEvaluacion.Aprobado,
+            DecisionProyecto.Observar => ResultadoEvaluacion.Observado,
+            _ => ResultadoEvaluacion.Rechazado,
+        },
+        Observaciones = Observaciones?.Trim() ?? "",
+        CorreoAnalista = correoAnalista,
+        FechaRegistro = ahora,
+    };
+
     /// <summary>Pasa los datos de publicación al formato que usa el dominio.</summary>
-    public DatosPublicacion ADatosPublicacion() => new(
+    public DatosPublicacion ConvertirADatosPublicacion() => new(
         NivelRiesgo: NivelRiesgo,
         Riesgos: Riesgos,
         RendimientoPct: RendimientoPct,
@@ -61,7 +96,7 @@ public record HistorialProyectoDto(
     string Motivo,
     DateTimeOffset Fecha)
 {
-    public static HistorialProyectoDto Desde(HistorialProyecto h) => new(
+    public static HistorialProyectoDto CrearDesde(HistorialProyecto h) => new(
         EstadoAnterior: h.EstadoAnterior,
         EstadoNuevo: h.EstadoNuevo,
         Accion: h.Accion,
@@ -75,4 +110,22 @@ public record ProyectoEvaluacionDto(
     ProyectoDto Proyecto,
     string Productor,
     string CorreoProductor,
-    IReadOnlyList<HistorialProyectoDto> Historial);
+    IReadOnlyList<HistorialProyectoDto> Historial,
+    IReadOnlyList<EvaluacionTecnicaDto> Evaluaciones);
+
+/// <summary>RF-09: una evaluación del analista, con su visita y su checklist.</summary>
+public record EvaluacionTecnicaDto(
+    DateOnly? FechaVisita,
+    bool PredioCoincide,
+    bool AguaSuficiente,
+    bool PasturaSuficiente,
+    bool InfraestructuraAdecuada,
+    bool SanidadVigente,
+    ResultadoEvaluacion Resultado,
+    string Observaciones,
+    string CorreoAnalista,
+    DateTimeOffset FechaRegistro)
+{
+    public static EvaluacionTecnicaDto CrearDesde(EvaluacionTecnica e) => new(e.FechaVisita, e.PredioCoincide, e.AguaSuficiente,
+        e.PasturaSuficiente, e.InfraestructuraAdecuada, e.SanidadVigente, e.Resultado, e.Observaciones, e.CorreoAnalista, e.FechaRegistro);
+}

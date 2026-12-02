@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { abrirArchivo, api, formatoFecha, mensajeDe } from '../../api'
 import { Aviso, Tarjeta } from '../../componentes'
 
-// Verificación pendiente: { usuarioId, nombre, correo, ci, rol, consentimientoEn, documentos: [{ id, tipo, nombreOriginal }] }
-// Documento del predio en revisión: { id, correo, tipo, nombreOriginal, subidoEn }
+// Verificación pendiente: { usuarioId, nombre, correo, ci, rol, fechaConsentimiento, documentos: [{ id, tipo, nombreOriginal }] }
+// Documento del predio en revisión: { id, correo, tipo, nombreOriginal, fechaCarga }
 
 const nombres = {
   CiFrente: 'CI anverso',
@@ -83,7 +83,7 @@ export function RevisionIdentidad() {
               <span className="chip">{v.rol}</span>
             </div>
             <div className="tenue">
-              {v.correo} · CI {v.ci} · consintió {v.consentimientoEn ? formatoFecha(v.consentimientoEn) : '—'}
+              {v.correo} · CI {v.ci} · consintió {v.fechaConsentimiento ? formatoFecha(v.fechaConsentimiento) : '—'}
             </div>
             <div className="enlaces">
               {v.documentos.map((d) => (
@@ -113,7 +113,7 @@ export function RevisionPredio() {
           <li key={d.id} className="item">
             <div className="item-cabecera">
               <strong>{nombres[d.tipo] ?? d.tipo}</strong>
-              <span className="tenue">{formatoFecha(d.subidoEn)}</span>
+              <span className="tenue">{formatoFecha(d.fechaCarga)}</span>
             </div>
             <div className="tenue">
               {d.correo} ·{' '}

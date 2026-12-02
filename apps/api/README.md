@@ -1,6 +1,6 @@
-# P11 — Plataforma de Inversión Ganadera
+# Bovium — API
 
-API REST para el Proyecto 11, desarrollada con ASP.NET Core y .NET 10, Entity Framework Core, SQL Server, ASP.NET Core Identity y JWT.
+API REST de Bovium, la plataforma de inversión ganadera, desarrollada con ASP.NET Core y .NET 10, Entity Framework Core, SQL Server, ASP.NET Core Identity y JWT.
 
 Repositorio: [github.com/Junior02000XD/p11-inversion-ganadera](https://github.com/Junior02000XD/p11-inversion-ganadera)
 
@@ -69,8 +69,8 @@ Las pruebas están en un proyecto aparte, `tests/api` (fuera de esta carpeta, pa
 dotnet test tests/api
 ```
 
-Las pruebas de integración usan una base de datos en memoria y no requieren SQL Server.
+Son 159. Las pruebas de integración usan una base de datos en memoria y no requieren SQL Server.
 
 ## Evidencias
 
-Las pruebas de la API hechas desde Swagger UI (200, 201, 204, 400, 404, 409 y la consulta después de reiniciar) están en [`../../docs/entregas/web3-api-integrador/evidencias-api.pdf`](../../docs/entregas/web3-api-integrador/evidencias-api.pdf).
+Las pruebas de la API hechas desde Swagger UI (200, 201, 204, 400, 404, 409 y la consulta después de reiniciar) están en [`../../docs/08_Entregas/Programacion_Web_3/Evidencias_API.pdf`](../../docs/08_Entregas/Programacion_Web_3/Evidencias_API.pdf).

@@ -10,8 +10,8 @@ public static class FormatoBolivia
 {
     private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-BO");
 
-    public static string Bs(decimal monto) => "Bs " + monto.ToString("N2", Cultura);
+    public static string FormatearBolivianos(decimal monto) => "Bs " + monto.ToString("N2", Cultura);
 
     /// <summary>Un número con hasta dos decimales: «1,5», «216».</summary>
-    public static string Numero(decimal valor) => valor.ToString("#,0.##", Cultura);
+    public static string FormatearNumero(decimal valor) => valor.ToString("#,0.##", Cultura);
 }
