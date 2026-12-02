@@ -1,5 +1,5 @@
-// Datos de ejemplo para las pantallas del Sprint 3 (rondas, compra, avance, incidencias, expediente, liquidación).
-// Esas pantallas todavía no tienen endpoints en la API: leen de acá. Las del Sprint 2 ya usan la API.
+// Datos de ejemplo para pantallas del Sprint 3 que todavía no tienen endpoints.
+// Avances e incidencias nuevos se guardan en el navegador; los registros de abajo son ejemplos de lista.
 // Cuando el endpoint exista, la pantalla cambia este import por una llamada a `api(...)`, como en el Sprint 1.
 
 export const proyectos = [
