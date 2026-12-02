@@ -17,6 +17,8 @@ namespace P11.Api.Controllers;
 [Route("api/rondas")]
 [Authorize]
 [Produces("application/json")]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 public class RondasController(AppDbContext db, AccesoProyectos acceso, GestorRondas gestor) : ControllerBase
 {
     /// <summary>Las rondas de los proyectos que puede ver quien consulta, de la más nueva a la más vieja.</summary>
@@ -45,6 +47,7 @@ public class RondasController(AppDbContext db, AccesoProyectos acceso, GestorRon
     [Authorize(Roles = $"{Roles.Analista},{Roles.Administrador}")]
     [ProducesResponseType<RondaDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<RondaDto>> AdelantarCierre(Guid proyectoId, CancellationToken ct)
     {
         await gestor.AdelantarCierreAsync(proyectoId, User.ObtenerCorreo(), ct);

@@ -22,6 +22,8 @@ namespace P11.Api.Controllers;
 [Route("api/incidencias")]
 [Authorize(Roles = $"{Roles.Productor},{Roles.Analista},{Roles.Administrador}")]
 [Produces("application/json")]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 public class IncidenciasController(
     AppDbContext db, AccesoProyectos acceso, RegistroEvidencias evidencias, LibroDinero libro, ControlGanado control,
     Notificador notificador, TimeProvider reloj) : ControllerBase
@@ -55,6 +57,7 @@ public class IncidenciasController(
     [ProducesResponseType<IncidenciaDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IncidenciaDto>> Reportar(Guid proyectoId, [FromForm] IncidenciaRequest req, CancellationToken ct)
     {
         var proyecto = await acceso.ObtenerEnEstadoAsync(proyectoId, User, "reportar una incidencia", ct, EstadoProyecto.EnEjecucion);
@@ -83,6 +86,7 @@ public class IncidenciasController(
     [HttpPost("{id:guid}/solicitar-informe")]
     [Authorize(Roles = $"{Roles.Analista},{Roles.Administrador}")]
     [ProducesResponseType<IncidenciaDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IncidenciaDto>> SolicitarInforme(Guid id, TextoRequest req, CancellationToken ct)
     {
         var (incidencia, proyecto) = await BuscarAsync(id, ct);
@@ -98,6 +102,7 @@ public class IncidenciasController(
     [Authorize(Roles = $"{Roles.Productor},{Roles.Administrador}")]
     [RequestSizeLimit(10_000_000)]
     [ProducesResponseType<IncidenciaDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IncidenciaDto>> AdjuntarCertificado(Guid id, IFormFile? archivo, CancellationToken ct)
     {
         var (incidencia, proyecto) = await BuscarAsync(id, ct);
@@ -113,6 +118,7 @@ public class IncidenciasController(
     [Authorize(Roles = $"{Roles.Analista},{Roles.Administrador}")]
     [ProducesResponseType<IncidenciaDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IncidenciaDto>> Resolver(Guid id, ResolucionRequest req, CancellationToken ct)
     {
         var (incidencia, proyecto) = await BuscarAsync(id, ct);
@@ -131,6 +137,7 @@ public class IncidenciasController(
     [Authorize(Roles = $"{Roles.Analista},{Roles.Administrador}")]
     [ProducesResponseType<IncidenciaDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IncidenciaDto>> PresentarReclamo(Guid id, ReclamoSeguroRequest req, CancellationToken ct)
     {
         var (incidencia, proyecto) = await BuscarAsync(id, ct);
@@ -145,6 +152,7 @@ public class IncidenciasController(
     [Authorize(Roles = $"{Roles.Analista},{Roles.Administrador}")]
     [ProducesResponseType<IncidenciaDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IncidenciaDto>> RegistrarRespuestaSeguro(Guid id, RespuestaSeguroRequest req, CancellationToken ct)
     {
         var (incidencia, proyecto) = await BuscarAsync(id, ct);

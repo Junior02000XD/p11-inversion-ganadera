@@ -22,6 +22,8 @@ namespace P11.Api.Controllers;
 [Route("api/compras")]
 [Authorize(Roles = $"{Roles.Analista},{Roles.Administrador}")]
 [Produces("application/json")]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 public class ComprasController(
     AppDbContext db, AccesoProyectos acceso, RegistroEvidencias evidencias, LibroDinero libro, ControlGanado control,
     GestorCicloProyecto ciclo, Notificador notificador, TimeProvider reloj) : ControllerBase
@@ -48,6 +50,7 @@ public class ComprasController(
     [ProducesResponseType<LoteDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<LoteDto>> RegistrarCompra(Guid proyectoId, [FromForm] CompraRequest req, CancellationToken ct)
     {
         var proyecto = await acceso.ObtenerEnEstadoAsync(proyectoId, User, "registrar una compra", ct, EstadoProyecto.EnCompraYTraslado);
@@ -75,6 +78,7 @@ public class ComprasController(
     [ProducesResponseType<LoteDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<LoteDto>> RegistrarTraslado(Guid loteId, [FromForm] TrasladoRequest req, CancellationToken ct)
     {
         var lote = await db.Lotes.FirstOrDefaultAsync(l => l.Id == loteId, ct) ?? throw new NoEncontradoException("No encontramos la compra.");
@@ -100,6 +104,7 @@ public class ComprasController(
     [HttpPost("{proyectoId:guid}/iniciar")]
     [ProducesResponseType<ProyectoDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ProyectoDto>> IniciarEjecucion(Guid proyectoId, CancellationToken ct)
     {
         await acceso.ObtenerEnEstadoAsync(proyectoId, User, "iniciar la ejecución", ct, EstadoProyecto.EnCompraYTraslado);

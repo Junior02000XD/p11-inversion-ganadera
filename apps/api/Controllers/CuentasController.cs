@@ -23,6 +23,8 @@ namespace P11.Api.Controllers;
 [Route("api/cuentas")]
 [Authorize(Roles = $"{Roles.Productor},{Roles.Administrador}")]
 [Produces("application/json")]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 public class CuentasController(
     AppDbContext db, AccesoProyectos acceso, RegistroEvidencias evidencias, LibroDinero libro, ControlGanado control,
     GestorLiquidaciones liquidaciones, GestorCicloProyecto ciclo, TimeProvider reloj) : ControllerBase
@@ -47,6 +49,7 @@ public class CuentasController(
     [ProducesResponseType<CuentasDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CuentasDto>> RegistrarGasto(Guid proyectoId, [FromForm] GastoRequest req, CancellationToken ct)
     {
         var proyecto = await EnEjecucionAsync(proyectoId, "registrar un gasto", ct);
@@ -70,6 +73,7 @@ public class CuentasController(
     [ProducesResponseType<CuentasDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CuentasDto>> RegistrarVenta(Guid proyectoId, [FromForm] VentaRequest req, CancellationToken ct)
     {
         var proyecto = await EnEjecucionAsync(proyectoId, "registrar una venta", ct);
@@ -98,6 +102,7 @@ public class CuentasController(
     /// <summary>Anula un gasto con su motivo: no se borra, se agrega el movimiento contrario (RNF-03).</summary>
     [HttpPost("{proyectoId:guid}/gastos/{id:guid}/anular")]
     [ProducesResponseType<CuentasDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CuentasDto>> AnularGasto(Guid proyectoId, Guid id, TextoRequest req, CancellationToken ct)
     {
         var proyecto = await EnEjecucionAsync(proyectoId, "anular un gasto", ct);
@@ -111,6 +116,7 @@ public class CuentasController(
     /// <summary>Anula una venta con su motivo (RNF-03). No puede dejar el saldo en negativo.</summary>
     [HttpPost("{proyectoId:guid}/ventas/{id:guid}/anular")]
     [ProducesResponseType<CuentasDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CuentasDto>> AnularVenta(Guid proyectoId, Guid id, TextoRequest req, CancellationToken ct)
     {
         var proyecto = await EnEjecucionAsync(proyectoId, "anular una venta", ct);
@@ -126,6 +132,7 @@ public class CuentasController(
     [HttpPost("{proyectoId:guid}/cerrar-ciclo")]
     [ProducesResponseType<CuentasDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<Respuesta>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<Respuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CuentasDto>> CerrarCiclo(Guid proyectoId, CancellationToken ct)
     {
         var proyecto = await EnEjecucionAsync(proyectoId, "cerrar el ciclo", ct);

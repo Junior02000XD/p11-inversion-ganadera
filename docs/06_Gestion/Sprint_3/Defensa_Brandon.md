@@ -1,41 +1,39 @@
-# Preparación de Brandon: inversiones, avances e incidencias
+# Defensa de Brandon — inversión, avances e incidencias
 
-## Alcance que muestra esta copia
+## Inversión (RF-13 a RF-16)
 
-La lista de trabajo de Brandon pide documentar 401, 403 y 404 en Swagger, probar avances y demostrar cámara y GPS desde un celular; también pide defender inversión, avances e incidencias. El README del Sprint 3 adjunto describe un sprint más amplio (incluye compra, traslado, expediente y liquidación), pero ese plan no forma parte de esta tarea concreta.
+«La inversión empieza cuando la persona elige un proyecto publicado y reserva un monto. La API valida que su identidad esté verificada, que alcance el mínimo y que quede cupo. Luego el inversionista acepta contrato y riesgos; el sistema envía un código de un solo uso al correo y guarda quién firmó y cuándo. Con el contrato firmado puede generar el QR simulado. Al confirmar el pago, la API registra su participación y emite una constancia para su portafolio. El resultado depende del ciclo productivo y no está garantizado.»
 
-En esta copia, inversión sí usa la API. Avances e incidencias siguen siendo una demostración web local: guardan información en el navegador del dispositivo, con foto reducida y ubicación si se concedió permiso. La API de avances/incidencias y la aplicación Android nativa todavía no existen; por eso la cola no afirma que sincronizó con un servidor.
+**Demostración:** catálogo → reservar → aceptar contrato → solicitar e ingresar OTP → QR → confirmar pago → portafolio y constancia.
 
-## Guion breve para exponer
+## Avances (RF-18 y RF-19, RNF-04)
 
-### Inversión
+«El productor registra un control del proyecto en ejecución. En engorde informa cabezas y peso promedio; en lechería, cabezas y litros por día. Adjunta una foto y la ubicación del predio. Si está sin señal, la PWA conserva el registro en IndexedDB con un identificador propio y lo envía al recuperar conexión; ese identificador evita duplicados.
 
-«El inversionista reserva un monto de un proyecto publicado. El sistema verifica identidad, mínimo y cupo. Después acepta el contrato y los riesgos con un código enviado al correo; recién entonces se habilita el pago QR simulado. Si el pago se confirma, se registra la participación y se emite una constancia. El monto y el estado se consultan en el portafolio. No se promete una rentabilidad garantizada.»
+La API compara el dato con las existencias y el último control válido. Un cambio de litros mayor al 30 %, una diferencia en cabezas o una fecha anterior quedan observados. El analista revisa el motivo y puede validar o descartar el avance; los observados o descartados no se usan como referencia para el siguiente control.»
 
-Demostración: entrar como inversionista, abrir el catálogo y reservar; aceptar riesgos, solicitar el OTP en Mailpit, firmar, generar el QR y confirmar el pago. Mostrar la participación/constancia.
+**Demostración:** registrar un avance desde el Android conectado, aceptar el permiso de ubicación y verificar que la medición se guarda. No mostrar ni subir coordenadas reales en las capturas del pull request. Para el caso de litros, comparar dos controles de lechería separados por más de 30 %.
 
-### Avances
+## Incidencias (RF-20 y RF-21)
 
-«El productor registra cabezas vivas, peso, observaciones, foto y ubicación GPS opcional. En esta versión de demostración el registro queda en el almacenamiento local del navegador para conservarlo en el celular. La lista lo mantiene como pendiente. La API todavía no recibe ni sincroniza avances; no presentar el botón o la cola como una sincronización real.»
+«El productor reporta una incidencia con tipo, fecha, cantidad de cabezas afectadas, descripción y evidencia. El sistema avisa a los inversionistas del proyecto. El analista solicita un certificado o informe y luego valida o descarta el reporte. Si lo valida, las cabezas perdidas y los gastos extraordinarios repercuten en las existencias y las cuentas. Cuando corresponde, el analista inicia un reclamo al seguro y registra la respuesta de la aseguradora; una indemnización entra en las cuentas del proyecto.»
 
-### Incidencias
+**Demostración:** reportar incidencia → consultar aviso → solicitar informe → adjuntar certificado → resolver → revisar el efecto en el expediente/cuentas. Para seguro, presentar el reclamo y registrar una respuesta simulada.
 
-«El productor describe el tipo de incidencia y adjunta una evidencia. Puede registrar la ubicación con permiso del GPS. La pantalla local conserva el reporte para mostrarlo en la lista. El seguimiento de analista y la persistencia central todavía requieren los endpoints del Sprint 3.»
+## Respuestas de la API en Swagger
 
-## Pruebas manuales de avances e incidencias
+«Las rutas protegidas documentan 401 cuando falta o no sirve el token y 403 cuando el rol no puede ejecutar la operación. Las rutas que buscan un proyecto, avance, lote, gasto, venta, incidencia, pago o documento por identificador documentan 404 cuando no existe o no es visible para esa persona.»
 
-1. En un celular Android, abrir el sitio por HTTPS o `localhost`; iniciar sesión como Productor.
-2. En **Avance**, enviar el formulario vacío: deben aparecer los mensajes de campos obligatorios. Completar cabezas y peso y guardarlo.
-3. En **Sincronización**, comprobar que el avance figura como Pendiente. Recargar la página y comprobar que sigue ahí; pulsar **Sincronizar ahora** y verificar que el mensaje aclara que la API aún no está disponible.
-4. Volver a **Avance**, usar **Tomar o elegir foto** y comprobar que el navegador abre la cámara o el selector. La foto se reduce y queda en el navegador junto con el registro.
-5. Pulsar **Capturar ubicación GPS**, aceptar el permiso del navegador y comprobar que se muestran coordenadas y precisión aproximada. Denegar el permiso y confirmar el mensaje de ayuda.
-6. En **Incidencias**, intentar enviar sin foto: debe pedir una evidencia. Luego elegir tipo, describir el evento, adjuntar foto y capturar GPS; guardar y confirmar que el nuevo reporte aparece en la lista después de recargar.
-7. Repetir con conectividad desactivada: el guardado local debe funcionar. Cámara y GPS dependen del navegador y sus permisos; ubicación normalmente requiere HTTPS o `localhost`.
+**Comprobación:** abrir `/swagger`, revisar las respuestas de las rutas de avances, compras, cuentas, expedientes, incidencias, liquidaciones y rondas. En **Try it out**, se puede comprobar una ruta protegida sin token (401), con un rol distinto al permitido (403), y con un identificador inexistente (404).
 
-## Comprobación de respuestas HTTP en Swagger
+## Comprobación de cámara y GPS en Android
 
-- **401 No autenticado:** ejecutar una ruta de `api/inversiones` sin usar **Authorize**.
-- **403 Sin permiso:** autorizarse con el token de Productor en `api/inversiones`, o con Inversionista en `api/proyectos`.
-- **404 No encontrado:** usar una GUID inexistente en `GET /api/inversiones/{id}` o `GET /api/portafolio/{inversionId}/constancia`.
+Con el teléfono conectado por USB y la depuración USB habilitada:
 
-Swagger documenta estas respuestas a partir de los atributos de los controladores. En `api/inversiones`, el 404 depende de cada operación; 401 y 403 aplican a las rutas protegidas del controlador.
+```powershell
+adb reverse tcp:5173 tcp:5173
+cd apps/web
+npm run demo
+```
+
+En el navegador del teléfono abrir `http://localhost:5173`, entrar como Productor y registrar un avance tomando una foto y permitiendo la ubicación. Anotar en el pull request el modelo, Android, navegador y resultado, sin adjuntar coordenadas reales. **Registro de prueba física:** pendiente de completar con el dispositivo conectado.
