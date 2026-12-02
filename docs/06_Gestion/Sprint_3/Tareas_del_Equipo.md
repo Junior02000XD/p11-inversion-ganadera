@@ -36,9 +36,10 @@ Quien use ayuda de IA tiene que poder explicar cada línea: la defensa es indivi
 ## Matías
 
 1. **Pruebas de los estados de operación y cierre** (archivo nuevo `tests/api/Patterns/EstadosCicloTests.cs`). `StateTests.cs` solo cubre hasta «En financiamiento». Para cada estado desde «En compra y traslado»: la transición que admite y una que no (`TransicionInvalidaException`). Sin base de datos.
-2. **Prueba de usabilidad (RNF-05).** Cinco personas sin experiencia ganadera invierten Bs 2.000 sin ayuda, con las cuentas de prueba. Se anota si lo lograron, cuánto tardaron y dónde se trabaron. El criterio: 4 de 5 en menos de 10 minutos. Resultado en `docs/06_Gestion/Sprint_3/Prueba_de_Usabilidad.md`, **sin nombres** (Persona 1 a 5) y con lo que pase, aunque no se cumpla.
-3. **Firefox (RNF-08).** Recorrer login, catálogo, inversión y portafolio. Anotar versión y problemas en el mismo archivo.
-4. **Verifica y defiende:** catálogo, simulador, advertencias y cierre de ronda (RF-11, RF-12, RF-17, RNF-06), y el diagrama de estados.
+2. **Firefox (RNF-08).** Recorrer login, catálogo, inversión y portafolio. Anotar versión y problemas en `docs/06_Gestion/Sprint_3/Prueba_de_Usabilidad.md`.
+3. **Verifica y defiende:** catálogo, simulador, advertencias y cierre de ronda (RF-11, RF-12, RF-17, RNF-06), y el diagrama de estados.
+
+La prueba de usabilidad con cinco personas (RNF-05) se sacó del sprint por falta de tiempo; queda pendiente.
 
 ## Brandon
 

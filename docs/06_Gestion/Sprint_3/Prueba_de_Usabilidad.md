@@ -2,19 +2,7 @@
 
 ## Usabilidad (RNF-05)
 
-Estado al 01/12/2026: pendiente de realizar con cinco personas sin experiencia ganadera. Criterio de aceptación: al menos 4 de 5 completan una inversión simulada de Bs 2.000 sin ayuda y en menos de 10 minutos.
-
-Entregar a cada persona una cuenta de prueba con acceso a su código de firma en el buzón local. Desde la pantalla de inicio de sesión, decir únicamente: «Invierte Bs 2.000 en un proyecto de prueba y encuentra tu constancia». Iniciar el cronómetro al dar la consigna. Detenerlo cuando se muestre la constancia o la persona abandone. Registrar los obstáculos, las solicitudes de ayuda y el tiempo real. Usar una sesión nueva en cada intento y reservar combinaciones de cuenta y proyecto para que cada persona pueda identificar su inversión de Bs 2.000.
-
-| Participante | ¿Completó sin ayuda? | Tiempo (mm:ss) | Dificultades observadas |
-| --- | --- | --- | --- |
-| Persona 1 | Pendiente | — | — |
-| Persona 2 | Pendiente | — | — |
-| Persona 3 | Pendiente | — | — |
-| Persona 4 | Pendiente | — | — |
-| Persona 5 | Pendiente | — | — |
-
-Resultado del criterio: pendiente de las cinco sesiones.
+No se hizo en el Sprint 3: se sacó del sprint por falta de tiempo y queda pendiente. El criterio sigue siendo que al menos 4 de 5 personas sin experiencia ganadera completen una inversión de Bs 2.000 sin ayuda y en menos de 10 minutos.
 
 ## Firefox (RNF-08)
 
