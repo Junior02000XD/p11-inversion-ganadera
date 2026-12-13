@@ -14,7 +14,8 @@ public class DatoInvalidoException(string campo, string mensaje) : Exception(men
 /// <summary>Lo pedido no existe o quien lo pide no puede verlo (la API responde 404).</summary>
 public class NoEncontradoException(string mensaje) : Exception(mensaje);
 
-/// <summary>Convierte las excepciones del negocio en respuestas HTTP, para no repetir try/catch en cada controlador.</summary>
+/// <summary>Convierte las excepciones del negocio en respuestas HTTP, para no repetir try/catch en cada controlador.
+/// Los controladores de los Sprints 1 y 2 responden a mano con Conflict(...) o BadRequest(...): el resultado HTTP es el mismo.</summary>
 public class FiltroReglas : IExceptionFilter
 {
     public void OnException(ExceptionContext contexto)

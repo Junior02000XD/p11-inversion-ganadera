@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Guía de la API de Bovium</title>
+<meta name="claude:search" content="Guía de la API REST de Bovium en ASP.NET Core: arquitectura, controladores y endpoints con sus roles y códigos HTTP, seguridad con JWT, base de datos y pruebas, con capturas de Swagger. Se recorre por secciones con tablas y preguntas de práctica. Es documentación técnica de referencia de la API.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;600&display=swap">
@@ -386,7 +387,7 @@ dialog#visor button { position: absolute; top: 8px; right: 8px; border: 0; borde
 <section class="seccion" id="minuto">
   <p class="eyebrow">Sección 1</p>
   <h2>La API en un minuto</h2>
-  <div class="breve"><strong>En breve</strong><p>Es una <b>Web API REST</b> en ASP.NET Core (.NET 10): recibe y devuelve JSON por HTTPS, guarda en <b>SQL Server</b> con <b>EF Core</b> y sabe quién llama gracias a un <b>token JWT</b>. La usan la web (React) y, más adelante, la app Android.</p></div>
+  <div class="breve"><strong>En breve</strong><p>Es una <b>Web API REST</b> en ASP.NET Core (.NET 10): recibe y devuelve JSON por HTTPS, guarda en <b>SQL Server</b> con <b>EF Core</b> y sabe quién llama gracias a un <b>token JWT</b>. La usan la web (React) y la app Android (Java), con el mismo token.</p></div>
 
   <div class="rejilla">
     <div class="tarjeta"><p class="etiqueta">Qué es</p><p>El programa del servidor que aplica las reglas del negocio: quién puede postular un proyecto, cuánto cupo queda, cuándo vence una reserva.</p></div>
@@ -399,7 +400,7 @@ dialog#visor button { position: absolute; top: 8px; right: 8px; border: 0; borde
   <ul class="texto">
     <li><b>Recursos con URL propia</b>: <code>/api/proyectos</code> es la colección; <code>/api/proyectos/{id}</code>, uno; <code>/api/proyectos/{id}/historial</code>, un recurso relacionado.</li>
     <li><b>El verbo HTTP dice la acción</b>: GET consulta, POST crea o ejecuta una acción, PUT reemplaza, DELETE elimina.</li>
-    <li><b>Sin estado en el servidor</b>: no hay sesión guardada. Cada petición trae su token y la API la resuelve sola. Por eso escala y por eso la app Android podrá usar la misma API.</li>
+    <li><b>Sin estado en el servidor</b>: no hay sesión guardada. Cada petición trae su token y la API la resuelve sola. Por eso escala y por eso la app Android usa la misma API que la web, sin cambios.</li>
     <li><b>El código de respuesta tiene significado</b>: 201 creado, 404 no existe, 409 choca con una regla (sección <a href="#codigos">8</a>).</li>
   </ul>
   <p class="texto">Las acciones que no son «crear, leer, cambiar o borrar» se modelan como POST a una sub-ruta con verbo: <code>POST /api/proyectos/{id}/enviar-revision</code> o <code>POST /api/inversiones/{id}/contrato/firmar</code>. Es la forma habitual de expresar una transición de estado en REST.</p>
@@ -1157,7 +1158,7 @@ public async Task&lt;IActionResult&gt; Eliminar(Guid id, CancellationToken ct)</
 <section class="seccion" id="pruebas">
   <p class="eyebrow">Sección 15</p>
   <h2>Pruebas automáticas</h2>
-  <div class="breve"><strong>En breve</strong><p><code>dotnet test tests/api</code> corre 159 pruebas xUnit sin Docker. Las de <b>integración</b> levantan la API real en memoria con <code>WebApplicationFactory</code> y le hacen peticiones HTTP; la base es EF Core <b>InMemory</b> y el correo se guarda en una lista.</p></div>
+  <div class="breve"><strong>En breve</strong><p><code>dotnet test tests/api</code> corre 178 pruebas xUnit sin Docker. Las de <b>integración</b> levantan la API real en memoria con <code>WebApplicationFactory</code> y le hacen peticiones HTTP; la base es EF Core <b>InMemory</b> y el correo se guarda en una lista.</p></div>
   <div class="codigo">
     <div class="codigo-cabecera"><code>tests/api/Integration/TokenJwtTests.cs</code></div>
 <pre><code class="language-csharp">[Fact]
@@ -1170,7 +1171,7 @@ public async Task Un_token_vencido_da_401()
   </div>
   <ul class="explica">
     <li><b><code>ApiFactory : WebApplicationFactory&lt;Program&gt;</code></b> arranca <code>Program.cs</code> en el entorno <code>Testing</code>, cambia SQL Server por InMemory y el SMTP por un correo en memoria, y pone claves de prueba con <code>UseSetting</code>. Por eso <code>Program.cs</code> termina con <code>public partial class Program;</code>.</li>
-    <li><b>Integration/</b>: el contrato HTTP (códigos, cabecera Location, roles, bloqueo, OTP, CRUD de proyectos, inversiones, rondas, operación, liquidación). <b>Patterns/</b>: cada patrón de diseño por separado.</li>
+    <li><b>Integration/</b>: el contrato HTTP (códigos, cabecera Location, roles, bloqueo, OTP, CRUD de proyectos, inversiones, rondas, operación, avances, cuentas, liquidación). <b>Patterns/</b>: cada patrón de diseño por separado.</li>
     <li>Límite de InMemory: no aplica índices únicos ni claves foráneas. Por eso el CI repetido también se revisa en el controlador, antes de guardar.</li>
   </ul>
 </section>

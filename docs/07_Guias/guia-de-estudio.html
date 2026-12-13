@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Guía de Bovium</title>
+<meta name="claude:search" content="Guía de estudio de Bovium, una plataforma para invertir en proyectos ganaderos: el negocio, las tecnologías, el mapa del código, los casos de uso con capturas de la web y de la app Android, las pruebas, la base de datos y preguntas de práctica. Se recorre por secciones, en tonos verdes y tierra. Sirve como apunte o manual del proyecto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;600&display=swap">
@@ -474,7 +475,7 @@ dialog#visor button { position: absolute; top: 8px; right: 8px; border: 0; borde
   <h3>Datos que se confunden</h3>
 <div class="tabla-scroll"><table class="tabla"><thead><tr><th>Parecen lo mismo</th><th>Diferencia</th></tr></thead><tbody><tr><td><code>FechaOcurrencia</code> y <code>FechaReporte</code> (incidencia)</td><td>Cuándo murió el animal, y cuándo se avisó. La demora entre las dos es información</td></tr><tr><td><code>FechaMedicion</code> y <code>FechaRegistro</code> (avance)</td><td>Cuándo se pesó, y cuándo llegó al servidor. Sin señal pueden pasar días</td></tr><tr><td><code>FechaCierrePrevista</code> y <code>FechaCierreReal</code> (ronda)</td><td>Puede cerrar antes si se llena la meta</td></tr><tr><td><code>FechaEmisionGuia</code>, <code>FechaVencimientoGuia</code>, <code>FechaSalida</code>, <code>FechaLlegada</code></td><td>Las dos primeras son de la guía; las otras, del viaje. La salida tiene que caer dentro de la vigencia de la guía</td></tr><tr><td><code>InversionMinimaBs</code> y <code>FinanciamientoMinimoBs</code></td><td>Por persona, y de la ronda entera</td></tr><tr><td><code>CostosEstimadosBs</code> y <code>GastosProyecto</code></td><td>Lo que el productor calculó antes, y lo que gastó de verdad. Para liquidar cuenta solo lo segundo</td></tr><tr><td>Recaudado</td><td>Mientras la ronda está abierta se calcula de <code>Inversiones</code>; al cerrar se congela en <code>MontoRecaudadoBs</code></td></tr><tr><td><code>PagoLiquidacion</code> y <code>MovimientoDinero</code></td><td>Lo que le toca a una persona y en qué estado está, y el dinero que efectivamente se movió</td></tr></tbody></table></div>
   <h3>El DER</h3>
-  <p class="texto">Sale de la base real (<code>INFORMATION_SCHEMA</code>): 22 tablas del dominio y 36 claves foráneas. Con las cuatro de Identity que no se usan, la base tiene 26. Los originales están en <code>docs/03_Diagramas/10_DER/</code>.</p>
+  <p class="texto">Sale de la base real (<code>INFORMATION_SCHEMA</code>): 22 tablas del dominio, unidas por 32 claves foráneas. Con las cuatro de Identity que no se usan, la base tiene 26 tablas y 36 claves. Los originales están en <code>docs/03_Diagramas/10_DER/</code>.</p>
   <div class="capturas">
     <figure class="captura"><button type="button"><img src="capturas/51-der-identidad.jpg" alt="DER: identidad, proyecto e inversión." loading="lazy"></button><figcaption><b>51.</b> DER: identidad, proyecto e inversión.</figcaption></figure><figure class="captura"><button type="button"><img src="capturas/52-der-operacion.jpg" alt="DER: operación." loading="lazy"></button><figcaption><b>52.</b> DER: operación.</figcaption></figure><figure class="captura"><button type="button"><img src="capturas/53-der-cierre.jpg" alt="DER: cierre y dinero." loading="lazy"></button><figcaption><b>53.</b> DER: cierre y dinero.</figcaption></figure>
   </div>
@@ -553,7 +554,7 @@ dialog#visor button { position: absolute; top: 8px; right: 8px; border: 0; borde
       <tr><td>Pruebas</td><td>xUnit + WebApplicationFactory + base en memoria + reloj falso</td><td><code>tests/api</code></td></tr>
       <tr><td>Correo de desarrollo</td><td>Mailpit en Docker</td><td><code>docker-compose.yml</code></td></tr>
       <tr><td>Web instalable</td><td>PWA: manifiesto, <i>service worker</i> e IndexedDB</td><td><code>apps/web/public</code>, <code>src/colaAvances.js</code></td></tr>
-      <tr><td>Android (pendiente)</td><td>Java nativo con Retrofit, Room y WorkManager</td><td><code>apps/android</code></td></tr>
+      <tr><td>App Android</td><td>Java 17 nativo con Material 3, Retrofit, Room y WorkManager</td><td><code>apps/android</code></td></tr>
       <tr><td>Diagramas</td><td>StarUML (<code>.mdj</code>) y PNG exportados</td><td><code>docs/03_Diagramas</code></td></tr>
     </tbody>
   </table></div>
@@ -596,9 +597,10 @@ dialog#visor button { position: absolute; top: 8px; right: 8px; border: 0; borde
       <p>Levantan la API real en memoria y le hacen pedidos HTTP de verdad, con una base de datos en memoria y un buzón de correo falso. <b>FakeTimeProvider</b> deja adelantar el reloj para probar vencimientos (OTP a los 10 min, reserva a los 30 min) sin esperar.</p></div>
     <div class="tarjeta"><span class="etiqueta">Herramientas</span><h4>Docker y Mailpit</h4>
       <p>Docker corre SQL Server y Mailpit sin instalarlos. Mailpit atrapa los correos para ver los OTP en la demo.</p></div>
-    <div class="tarjeta"><span class="etiqueta">Pendiente</span><h4>Android en Java nativo</h4>
+    <div class="tarjeta"><span class="etiqueta">Celular</span><h4>App Android en Java nativo</h4>
       <p><b>Por qué:</b> el productor registra avances en el campo, muchas veces sin señal (RNF-04). <b>Room</b> guarda en el teléfono, <b>WorkManager</b> envía al recuperar la conexión y <b>Retrofit</b> llama a la misma API.</p>
-      <p><b>En vez de:</b> Flutter o React Native: el trabajo sin conexión y el acceso al GPS y la cámara son más directos en nativo.</p></div>
+      <p><b>En vez de:</b> Flutter o React Native: el trabajo sin conexión y el acceso al GPS y la cámara son más directos en nativo.</p>
+      <p><b>Qué hace:</b> el productor ve sus proyectos en ejecución y registra avances con foto y GPS, también sin señal; el inversionista ve el catálogo, simula escenarios y sigue su portafolio. Registrarse, invertir y las tareas del analista y del administrador se hacen en la web.</p></div>
   </div>
 </section>
 
@@ -612,7 +614,7 @@ dialog#visor button { position: absolute; top: 8px; right: 8px; border: 0; borde
 
   <h3>El dibujo general</h3>
   <p class="texto">Haz clic en un paso del recorrido de abajo y se marca en el dibujo la parte que trabaja en ese momento.</p>
-  <div class="diagrama" role="img" aria-label="Arquitectura: la web y la futura app Android llaman a la API por HTTP; la API tiene controladores, servicios y dominio, y Entity Framework, y habla con SQL Server, con Mailpit para correos y con una carpeta de archivos cifrados.">
+  <div class="diagrama" role="img" aria-label="Arquitectura: la web y la app Android llaman a la API por HTTP; la API tiene controladores, servicios y dominio, y Entity Framework, y habla con SQL Server, con Mailpit para correos y con una carpeta de archivos cifrados.">
     <svg viewBox="0 0 900 410" xmlns="http://www.w3.org/2000/svg">
       <defs><marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-punta"/></marker></defs>
       <!-- Clientes -->
@@ -622,9 +624,9 @@ dialog#visor button { position: absolute; top: 8px; right: 8px; border: 0; borde
       <text class="d-texto" x="36" y="112">Pantallas en pages/</text>
       <text class="d-texto" x="36" y="132">api.js agrega el token</text>
       <text class="d-texto" x="36" y="152">Vite reenvía /api → API</text>
-      <rect class="d-caja" x="20" y="240" width="230" height="100" rx="12" stroke-dasharray="6 5"/>
+      <rect class="d-caja" x="20" y="240" width="230" height="100" rx="12"/>
       <text class="d-titulo" x="36" y="268">App Android</text>
-      <text class="d-texto" x="36" y="292">Pendiente · Java nativo</text>
+      <text class="d-texto" x="36" y="292">apps/android · Java nativo</text>
       <text class="d-texto" x="36" y="312">Misma API, sin conexión</text>
       <!-- API -->
       <rect class="d-caja" x="300" y="16" width="360" height="380" rx="16"/>
@@ -659,7 +661,7 @@ dialog#visor button { position: absolute; top: 8px; right: 8px; border: 0; borde
       <!-- Flechas -->
       <path class="d-flecha" d="M250,110 L318,118" marker-end="url(#punta)"/>
       <text class="d-etiqueta" x="258" y="102">HTTP</text><text class="d-etiqueta" x="258" y="136">JSON</text>
-      <path class="d-flecha" d="M250,290 C290,290 290,150 318,140" stroke-dasharray="6 5" marker-end="url(#punta)"/>
+      <path class="d-flecha" d="M250,290 C290,290 290,150 318,140" marker-end="url(#punta)"/>
       <path class="d-flecha" d="M480,160 L480,178" marker-end="url(#punta)"/>
       <path class="d-flecha" d="M480,270 L480,288" marker-end="url(#punta)"/>
       <path class="d-flecha" d="M640,330 L708,330" marker-end="url(#punta)"/>
@@ -753,8 +755,8 @@ dialog#visor button { position: absolute; top: 8px; right: 8px; border: 0; borde
           </details>
           <details><summary><b>Configuration/</b> <span class="desc">opciones validadas al arrancar, documento de Swagger, claves de desarrollo</span></summary></details>
         </details>
-        <details><summary><b>tests/api/</b> <span class="desc">159 pruebas automáticas, en un proyecto aparte (dotnet test tests/api)</span></summary>
-          <div class="hoja">Integration/ <span class="desc">levantan la API entera: AutenticacionTests, VerificacionTests, ProyectosTests, EvaluacionProyectosTests, CatalogoTests, InversionesTests, RondasTests, OperacionTests, LiquidacionTests…</span></div>
+        <details><summary><b>tests/api/</b> <span class="desc">178 pruebas automáticas, en un proyecto aparte (dotnet test tests/api)</span></summary>
+          <div class="hoja">Integration/ <span class="desc">levantan la API entera: AutenticacionTests, VerificacionTests, ProyectosTests, EvaluacionProyectosTests, CatalogoTests, InversionesTests, RondasTests, OperacionTests, AvancesTests, CuentasTests, LiquidacionTests…</span></div>
           <div class="hoja">Patterns/ <span class="desc">una prueba por patrón de diseño</span></div>
         </details>
       <details open><summary><b>apps/web/</b> <span class="desc">la web (npm run dev)</span></summary>
@@ -770,7 +772,17 @@ dialog#visor button { position: absolute; top: 8px; right: 8px; border: 0; borde
           <div class="hoja">pages/ <span class="desc">una carpeta por módulo del menú (account, admin, projects, investments, operations, closing) y una pantalla por archivo</span></div>
         </details>
       </details>
-      <details><summary><b>apps/android/</b> <span class="desc">la app en Java, pendiente</span></summary></details>
+      <details><summary><b>apps/android/</b> <span class="desc">la app en Java (Android Studio, o ./gradlew assembleDebug)</span></summary>
+        <div class="hoja">ui/ <span class="desc">pantallas por rol: login, productor (proyectos y avance) e inversor (catálogo, simulador y portafolio); un ViewModel por pantalla</span></div>
+        <div class="hoja">data/ <span class="desc">remote (Retrofit, la misma API), local (Room: avances pendientes y proyectos guardados) y repository, que une las dos</span></div>
+        <div class="hoja">sync/ <span class="desc">SubirAvancesWorker: WorkManager envía los avances pendientes cuando hay red</span></div>
+        <div class="hoja">di/ <span class="desc">Contenedor: arma las dependencias a mano, sin bibliotecas</span></div>
+      </details>
+      <details><summary><b>tools/datos-demo/</b> <span class="desc">datos de demostración y scripts para mostrar el sistema</span></summary>
+        <div class="hoja">feria.sh <span class="desc">levanta base, correo, API y web sobre la base P11Feria; recargar la deja como al principio</span></div>
+        <div class="hoja">cargar-demo.mjs <span class="desc">carga cuentas y proyectos en cada etapa usando la API real</span></div>
+        <div class="hoja">ventanas.sh <span class="desc">una ventana del navegador por rol, cada una con su sesión</span></div>
+      </details>
       <details><summary><b>docs/</b> <span class="desc">toda la documentación</span></summary>
         <div class="hoja">01_Requisitos/ <span class="desc">ERS (RF-01 a RF-27, RNF-01 a RNF-11)</span></div>
         <div class="hoja">02_Analisis/ <span class="desc">PESTEL, Canvas, modelo de negocio, BPMN</span></div>
@@ -1109,6 +1121,10 @@ public async Task Bajo_el_minimo_responde_400_y_sobre_el_cupo_409_mostrando_el_c
       </ol></div>
     <div class="tarjeta"><span class="etiqueta">Idiomas</span><h4>Carpetas en inglés, código en español</h4>
       <p>Las carpetas siguen la convención de ASP.NET y de React, igual que los proyectos de Programación Web 3: <code>Controllers</code>, <code>Models</code>, <code>Dtos</code>, <code>Data</code>, <code>Services</code>, <code>pages</code>. Las clases, los métodos y los archivos de la web están en español, para que se lean con las palabras del negocio y de la ERS.</p></div>
+    <div class="tarjeta"><span class="etiqueta">Dos estilos</span><h4>Cómo responde un error la API</h4>
+      <p>Los controladores de los Sprints 1 y 2 responden a mano, con <code>return Conflict(new Respuesta(…))</code>, como <code>InversionesController</code>. Los del Sprint 3 lanzan <code>ReglaNegocioException</code>, <code>DatoInvalidoException</code> o <code>NoEncontradoException</code>, y <code>Configuration/FiltroReglas.cs</code> las convierte en 409, 400 o 404. El resultado HTTP es el mismo; el segundo estilo evita repetir el mismo <i>if</i> en cada método.</p></div>
+    <div class="tarjeta"><span class="etiqueta">Dos estilos</span><h4>Cómo pide datos la web</h4>
+      <p>Las pantallas de los Sprints 1 y 2 usan <code>useEffect</code> y <code>api()</code> a mano, como <code>Invertir.jsx</code>: se ve cada paso. Las del Sprint 3 usan <code>useDatos(ruta)</code> y <code>useFormulario()</code> de <code>componentes.jsx</code>, que hacen lo mismo en una línea y marcan en cada campo el error que devuelve la API.</p></div>
   </div>
 </section>
 
@@ -1467,7 +1483,7 @@ public async Task Bajo_el_minimo_responde_400_y_sobre_el_cupo_409_mostrando_el_c
     <div class="capturas"><figure class="captura"><button type="button"><img src="capturas/39-celular-avance-sin-senal.jpg" alt="En el celular, sin señal." loading="lazy"></button><figcaption><b>39.</b> En el celular, sin señal.</figcaption></figure><figure class="captura"><button type="button"><img src="capturas/40-celular-avance-pendiente.jpg" alt="Pendiente de envío." loading="lazy"></button><figcaption><b>40.</b> Pendiente de envío.</figcaption></figure><figure class="captura"><button type="button"><img src="capturas/41-celular-avance-enviado.jpg" alt="Enviado al reconectar." loading="lazy"></button><figcaption><b>41.</b> Enviado al reconectar.</figcaption></figure><figure class="captura"><button type="button"><img src="capturas/42-avance-observado.jpg" alt="Avance observado: el analista valida o descarta." loading="lazy"></button><figcaption><b>42.</b> Avance observado: el analista valida o descarta.</figcaption></figure></div>
     <h4>Reglas</h4>
     <div class="tabla-scroll"><table class="tabla"><thead><tr><th>Regla</th><th>Si no se cumple</th></tr></thead><tbody><tr><td>Medición posterior a la anterior</td><td>Queda observado</td></tr><tr><td>Las cabezas coinciden con las que debería haber</td><td>Queda observado: falta una incidencia</td></tr><tr><td>Ganancia entre −0,3 y 1,8 kg por día</td><td>Queda observado</td></tr><tr><td>Litros con cambio de hasta ±30 %</td><td>Queda observado</td></tr><tr><td>Foto y coordenadas obligatorias</td><td>400</td></tr></tbody></table></div>
-    <p class="texto"><b>API:</b> <code>AvancesController</code>, <code>ReglasAvance</code> (Chain). <b>Web:</b> <code>Avance.jsx</code>, <code>AvancesPendientes.jsx</code>, <code>AvancesRecibidos.jsx</code>, <code>colaAvances.js</code>, <code>public/sw.js</code>. <b>Pruebas:</b> <code>OperacionTests</code>.</p>
+    <p class="texto"><b>API:</b> <code>AvancesController</code>, <code>ReglasAvance</code> (Chain). <b>Web:</b> <code>Avance.jsx</code>, <code>AvancesPendientes.jsx</code>, <code>AvancesRecibidos.jsx</code>, <code>colaAvances.js</code>, <code>public/sw.js</code>. <b>Android:</b> <code>RegistrarAvanceFragment</code>, <code>AvancesRepositorioImpl</code>, <code>SubirAvancesWorker</code>. <b>Pruebas:</b> <code>OperacionTests</code>, <code>AvancesTests</code>.</p>
   </div>
 
   <div class="cu-bloque" id="cu-incidencias">
@@ -1487,7 +1503,7 @@ public async Task Bajo_el_minimo_responde_400_y_sobre_el_cupo_409_mostrando_el_c
     <div class="capturas"><figure class="captura"><button type="button"><img src="capturas/46-cuentas-productor.jpg" alt="Productor: cuentas del ciclo." loading="lazy"></button><figcaption><b>46.</b> Productor: cuentas del ciclo.</figcaption></figure><figure class="captura"><button type="button"><img src="capturas/47-liquidacion-analista.jpg" alt="Analista: la cuenta, concepto por concepto." loading="lazy"></button><figcaption><b>47.</b> Analista: la cuenta, concepto por concepto.</figcaption></figure><figure class="captura"><button type="button"><img src="capturas/48-mi-liquidacion.jpg" alt="Inversionista: cuánto cobra y por qué." loading="lazy"></button><figcaption><b>48.</b> Inversionista: cuánto cobra y por qué.</figcaption></figure></div>
     <h4>Reglas</h4>
     <div class="tabla-scroll"><table class="tabla"><thead><tr><th>Regla</th><th>Si no se cumple</th></tr></thead><tbody><tr><td>Para cerrar el ciclo: una venta, 0 cabezas sin justificar, sin incidencias abiertas ni reclamos al seguro sin respuesta</td><td>409 con lo que falta</td></tr><tr><td>Aprobar y cobrar exigen código OTP</td><td>400</td></tr><tr><td>Reclamar dentro de los 5 días</td><td>409</td></tr><tr><td>Con un reclamo abierto, los pagos esperan</td><td>409</td></tr><tr><td>Una cuenta que termina en 0000 falla (simulación)</td><td>Pago Fallido: aviso y se corrige la cuenta</td></tr></tbody></table></div>
-    <p class="texto"><b>API:</b> <code>CuentasController</code>, <code>LiquidacionesController</code>, <code>GestorLiquidaciones</code>, <code>CalculoLiquidacion</code>, <code>RepartoConProductor</code>, <code>PasarelaSimulada</code>. <b>Web:</b> <code>CierreProyecto.jsx</code>, <code>Liquidacion.jsx</code>, <code>CalculoLiquidacion.jsx</code>, <code>MiLiquidacion.jsx</code>. <b>Pruebas:</b> <code>LiquidacionTests</code>.</p>
+    <p class="texto"><b>API:</b> <code>CuentasController</code>, <code>LiquidacionesController</code>, <code>GestorLiquidaciones</code>, <code>CalculoLiquidacion</code>, <code>RepartoConProductor</code>, <code>PasarelaSimulada</code>. <b>Web:</b> <code>CierreProyecto.jsx</code>, <code>Liquidacion.jsx</code>, <code>CalculoLiquidacion.jsx</code>, <code>MiLiquidacion.jsx</code>. <b>Pruebas:</b> <code>LiquidacionTests</code>, <code>CuentasTests</code>.</p>
   </div>
 
   <div class="cu-bloque" id="cu-expediente">
@@ -1498,6 +1514,14 @@ public async Task Bajo_el_minimo_responde_400_y_sobre_el_cupo_409_mostrando_el_c
     <h4>Reglas</h4>
     <div class="tabla-scroll"><table class="tabla"><thead><tr><th>Regla</th><th>Si no se cumple</th></tr></thead><tbody><tr><td>Solo los involucrados en el proyecto</td><td>404</td></tr><tr><td>Un documento se abre por el Proxy</td><td>404 si no corresponde</td></tr><tr><td>Cierre exige venta y liquidación</td><td>El Builder no arma la versión de cierre</td></tr></tbody></table></div>
     <p class="texto"><b>API:</b> <code>ExpedientesController</code>, <code>ArmadorExpediente</code>, <code>AccesoProyectos</code>, <code>LibroDinero</code>, <code>PortafolioController</code>. <b>Web:</b> <code>Expedientes.jsx</code>, <code>Expediente.jsx</code>, <code>Portafolio.jsx</code>. <b>Pruebas:</b> <code>LiquidacionTests</code>, <code>BuilderTests</code>.</p>
+  </div>
+
+  <div class="cu-bloque" id="cu-android">
+    <h3>En el celular: la app Android</h3>
+    <div class="cu-meta"><span class="chip chip-ok">Con API</span><span class="chip">Productor</span><span class="chip">Inversionista</span><span class="chip">RF-02, RF-11, RF-12, RF-18, RF-26, RNF-04</span></div>
+    <p class="texto">La app nativa cubre lo que se hace en el campo. El productor ve sus proyectos en ejecución y registra avances con foto y GPS; sin señal, el avance queda en el teléfono y se envía solo al volver la red. El inversionista ve el catálogo, simula escenarios y sigue su portafolio. Usa la misma API y el mismo token que la web. Registrarse, invertir y las tareas del analista y del administrador se hacen en la web.</p>
+    <div class="capturas"><figure class="captura"><button type="button"><img src="capturas/54-android-avance.jpg" alt="Productor: registrar un avance con foto y GPS." loading="lazy"></button><figcaption><b>54.</b> Productor: registrar un avance con foto y GPS.</figcaption></figure><figure class="captura"><button type="button"><img src="capturas/55-android-pendiente.jpg" alt="Sin señal, el avance queda pendiente de envío." loading="lazy"></button><figcaption><b>55.</b> Sin señal, el avance queda pendiente de envío.</figcaption></figure><figure class="captura"><button type="button"><img src="capturas/56-android-portafolio.jpg" alt="Inversionista: su portafolio." loading="lazy"></button><figcaption><b>56.</b> Inversionista: su portafolio.</figcaption></figure></div>
+    <p class="texto"><b>Android:</b> <code>ui/productor/RegistrarAvanceFragment</code>, <code>data/repository/AvancesRepositorioImpl</code>, <code>sync/SubirAvancesWorker</code>, <code>ui/inversor/</code>. <b>Pruebas:</b> 43 en <code>apps/android/app/src/test</code>, como <code>FormularioAvanceTest</code> y <code>AvancesRepositorioImplTest</code>.</p>
   </div>
 
 </section>
@@ -1578,7 +1602,7 @@ public async Task Bajo_el_minimo_responde_400_y_sobre_el_cupo_409_mostrando_el_c
   <p class="eyebrow">Sección 12</p>
   <h2>Pruebas automáticas</h2>
   <div class="breve"><strong>En breve</strong><p>Una prueba automática es código que usa el sistema y comprueba el resultado. Las <b>de integración</b> levantan la API completa en memoria y le hacen pedidos HTTP reales, con una base de datos en memoria y un correo falso; no necesitan SQL Server. Las <b>de patrones</b> prueban una clase sola.</p></div>
-  <p class="texto">Se corren con <code>dotnet test tests/api</code>. Resultado actual: <b>159 pruebas, 0 fallas</b>.</p>
+  <p class="texto">Se corren con <code>dotnet test tests/api</code>. Resultado actual: <b>178 pruebas, 0 fallas</b>. La app Android suma 43, que se corren con <code>./gradlew testDebugUnitTest</code> en <code>apps/android</code>, con JDK 17.</p>
   <div class="tabla-scroll"><table class="tabla">
     <thead><tr><th>Archivo</th><th class="num">Pruebas</th><th>Qué demuestra</th></tr></thead>
     <tbody>
@@ -1594,9 +1618,11 @@ public async Task Bajo_el_minimo_responde_400_y_sobre_el_cupo_409_mostrando_el_c
       <tr><td>InversionesTests</td><td class="num">8</td><td>Flujo completo, mínimo (400), cupo (409), vencimiento, rechazo, privacidad</td></tr>
       <tr><td>RondasTests</td><td class="num">6</td><td>Cierre con y sin fondos, adelanto, devolución igual al aporte, % que suman 100</td></tr>
       <tr><td>OperacionTests</td><td class="num">13</td><td>Compra, guía GMA, avances sin duplicar, rangos, incidencias y seguro</td></tr>
+      <tr><td>AvancesTests</td><td class="num">6</td><td>Avance observado (litros ±30 %, cabezas que no coinciden, fecha anterior); el analista valida o descarta (aporte de Brandon)</td></tr>
+      <tr><td>CuentasTests</td><td class="num">6</td><td>Gastos y ventas: saldo, comprobante obligatorio, cabezas disponibles y anulaciones sin doble reintegro (aporte de Sergio)</td></tr>
       <tr><td>LiquidacionTests</td><td class="num">10</td><td>Cálculo, pérdida sin comisión, reclamo, cuenta fallida, saldo 0, expediente</td></tr>
       <tr><td>InmodificablesTests</td><td class="num">2</td><td>El libro de dinero y la bitácora no se modifican (RNF-03)</td></tr>
-      <tr><td>Patterns/*</td><td class="num">61</td><td>Una o más pruebas por patrón</td></tr>
+      <tr><td>Patterns/*</td><td class="num">68</td><td>Una o más pruebas por patrón</td></tr>
     </tbody>
   </table></div>
   <p class="texto">Trucos que usan las pruebas: <code>ApiFactory</code> reemplaza SQL Server por una base en memoria y el SMTP por <code>CorreoEnMemoria</code> (así leen el OTP del correo); <code>ApiFactoryConReloj</code> usa <code>FakeTimeProvider</code> para adelantar 31 minutos y vencer una reserva sin esperar.</p>
@@ -1635,24 +1661,32 @@ cd apps/web &amp;&amp; npm install &amp;&amp; npm run dev                      #
     <figure class="captura"><button type="button"><img src="capturas/31-swagger.jpg" alt="Swagger UI" loading="lazy"></button><figcaption><b>31.</b> Swagger UI con los grupos de endpoints, incluidos Catalogo, Inversiones y Portafolio.</figcaption></figure>
   </div>
   <h3>Datos de demostración</h3>
-  <p class="texto"><code>tools/datos-demo/cargar-demo.mjs</code> deja un proyecto en cada estado usando la API, en una base aparte (<code>P11Feria</code>). El paso a paso está en <code>tools/datos-demo/README.md</code>. Para mostrar, <code>npm run demo</code> en <code>apps/web</code> sirve la versión compilada, con el modo sin conexión activo.</p>
-  <p class="texto">Cuentas con clave <code>Prueba.p11-2026</code>: productores <code>marta.rojas@p11.local</code> y <code>jorge.vaca@p11.local</code>; inversionistas <code>carla.mendez@p11.local</code>, <code>diego.flores@p11.local</code> y <code>lucia.camacho@p11.local</code>.</p>
-  <h3>Guion sugerido (≈ 8 minutos)</h3>
+  <p class="texto"><code>tools/datos-demo/feria.sh</code> levanta todo con un comando: SQL Server, Mailpit, la API en <code>http://localhost:5080</code> y la web compilada en <code>http://localhost:5173</code>, con el modo sin conexión activo. Usa una base aparte, <code>P11Feria</code>, así la base de trabajo no se toca. La primera vez la carga con <code>cargar-demo.mjs</code>, que usa la API real: cada regla se cumple y los archivos quedan cifrados. <code>feria.sh recargar</code> la deja como al principio y <code>feria.sh apagar</code> apaga la API y la web. El detalle está en <code>tools/datos-demo/README.md</code>.</p>
+  <ul class="explica">
+    <li>Hay al menos tres proyectos en cada etapa, del borrador al liquidado: uno para practicar, otro para mostrar y uno de repuesto.</li>
+    <li>Todas las cuentas terminan en <code>@p11.local</code> y usan la clave <code>Vaca.1234</code>; con <code>feria.sh</code>, también <code>analista</code> y <code>admin</code>. Productores: <code>marta.rojas</code> (con los engordes en ejecución) y <code>jorge.vaca</code>. Inversionistas: <code>carla.mendez</code>, <code>diego.flores</code> y <code>lucia.camacho</code>. Para los flujos alternos: <code>bloqueo1</code> a <code>bloqueo3</code>, cuentas con la identidad en revisión y productores con documentos pendientes.</li>
+    <li><code>ventanas.sh</code> abre una ventana del navegador por rol, cada una con su perfil y otro color, así las sesiones no se pisan.</li>
+    <li><code>tools/datos-demo/archivos/</code> tiene los archivos para subir en vivo: CI, selfie, RUNSA, título, facturas, guía GMA, foto del avance y certificado.</li>
+    <li>Con un celular por USB, <code>feria.sh</code> hace <code>adb reverse</code> de los puertos 5080 y 5173: funcionan la app Android y la web en Chrome.</li>
+  </ul>
+  <h3>Guion sugerido: un proyecto de punta a punta (≈ 8 minutos)</h3>
+  <p class="texto">Nada obliga a esperar: una inversión por toda la meta cierra la ronda al confirmar el pago, y la compra, el traslado y la venta aceptan la fecha de hoy. Así, un proyecto nuevo pasa de la postulación al cobro en una sola demostración. Lo que lleva tiempo es llenar los formularios.</p>
   <ol class="pasos">
-    <li><b>Inversionista</b> (Carla): catálogo, simulador y una inversión completa, con el código en Mailpit.</li>
-    <li><b>Administrador</b>: rondas, la financiada y la que cerró sin fondos.</li>
-    <li><b>Analista</b>: en «Recría Cuatro Cañadas», registrar un traslado con la guía vencida (no pasa) y con una vigente. Iniciar la ejecución.</li>
-    <li><b>Productor</b> (Marta), en modo sin conexión: registrar un avance, verlo pendiente y reconectar.</li>
-    <li><b>Analista</b>: el avance observado y la incidencia de «Engorde Chiquitania».</li>
-    <li><b>Analista</b>: calcular y aprobar la liquidación de «Engorde Yapacaní».</li>
-    <li><b>Inversionista</b> (Diego): en «Tambo San Julián», ver cuánto le toca, dar conformidad y cobrar.</li>
-    <li>Expediente de «Engorde Pailón Norte»: la historia y el saldo en 0.</li>
+    <li><b>Productor</b> (Marta): crea una ficha de engorde con un nombre nuevo y la envía a evaluación.</li>
+    <li><b>Analista</b>: registra la visita con el checklist, el riesgo y los supuestos, y la publica.</li>
+    <li><b>Inversionista</b> (Carla): simula y después invierte toda la meta: reserva, contrato con el código de Mailpit y pago con QR. La ronda cierra sola.</li>
+    <li><b>Analista</b>: registra la compra con su factura y el traslado, primero con una guía vencida (no pasa) y después con una vigente. Inicia la ejecución.</li>
+    <li><b>Productor</b>, en el celular: un avance con foto y GPS. Sin señal queda pendiente y se envía al reconectar.</li>
+    <li><b>Productor</b>: registra la venta de todas las cabezas y cierra el ciclo.</li>
+    <li><b>Analista</b>: calcula la liquidación y la aprueba con un código.</li>
+    <li><b>Inversionista</b> (Carla): ve cuánto le toca, da su conformidad con un código y su cuenta, y cobra. El proyecto queda liquidado, con el saldo de su expediente en 0.</li>
   </ol>
+  <p class="texto">Para los flujos alternos hay proyectos cargados en cada etapa: el avance observado y la incidencia de «Engorde Chiquitania», el cobro de Diego en «Tambo San Julián» (con una cuenta terminada en 0000, el pago falla), las rondas que cerraron sin fondos y la cuenta <code>bloqueo1</code> para el bloqueo al 5.º intento.</p>
   <h3>Si algo falla</h3>
   <div class="tabla-scroll"><table class="tabla">
     <thead><tr><th>Síntoma</th><th>Causa probable</th></tr></thead>
     <tbody>
-      <tr><td>La web dice «No se pudo conectar con el servidor.»</td><td>La API no está corriendo o no está en el puerto 7080</td></tr>
+      <tr><td>La web dice «No se pudo conectar con el servidor.»</td><td>La API no está corriendo, o no está en el puerto 7080 (5080 con <code>feria.sh</code>)</td></tr>
       <tr><td>La API no arranca por la base</td><td>SQL Server apagado (<code>docker compose up -d --wait</code>). Si dice «Login failed for user 'sa'», hay una clave vieja en <code>.env</code> o en <code>user-secrets</code>: <code>dotnet user-secrets clear --project apps/api</code></td></tr>
       <tr><td>El puerto 1433 ya está ocupado</td><td>Otro SQL Server en la máquina: crear un <code>.env</code> con <code>P11_PUERTO_SQL=1434</code> y guardar la cadena con <code>localhost,1434</code> en <code>user-secrets</code> (ver el README)</td></tr>
       <tr><td>No llega el OTP</td><td>Mailpit no está corriendo: <code>docker compose up -d --wait</code></td></tr>
@@ -1801,7 +1835,7 @@ SELECT Email, EstadoVerificacion, AccessFailedCount, LockoutEnd FROM AspNetUsers
   </div>
   <div id="preguntas">
     <details class="pregunta" data-tema="general"><summary><span class="chip">General</span>¿Qué problema resuelve el proyecto, en una frase?</summary><div class="respuesta"><p>Conecta a productores ganaderos que necesitan capital y no tienen garantías bancarias con inversionistas urbanos que quieren invertir montos chicos, con verificación, contratos y trazabilidad de cada boliviano.</p></div></details>
-    <details class="pregunta" data-tema="general"><summary><span class="chip">General</span>¿Qué está hecho?</summary><div class="respuesta"><p>Los 16 casos de uso, de RF-01 a RF-26, con endpoint, pantalla y prueba. RF-27 (mercado secundario) está rechazado en la ERS. Faltan la app en Java y tres verificaciones de campo: RNF-05 con usuarios, RNF-08 en un Android físico y RNF-10 con 4G.</p></div></details>
+    <details class="pregunta" data-tema="general"><summary><span class="chip">General</span>¿Qué está hecho?</summary><div class="respuesta"><p>Los 16 casos de uso, de RF-01 a RF-26, con endpoint, pantalla y prueba, y la app Android para el productor y el inversionista. RF-27 (mercado secundario) está rechazado en la ERS. Quedan por verificar con personas o equipos reales: RNF-05 (cinco usuarios), RNF-08 (Firefox) y RNF-10 (veinte mediciones con 4G).</p></div></details>
     <details class="pregunta" data-tema="general"><summary><span class="chip">General</span>¿Por qué el pago es «simulado»?</summary><div class="respuesta"><p>La ERS deja el proveedor de la pasarela «por definir». La API ya tiene los dos momentos reales de una pasarela: generar el cobro (QR con referencia y vencimiento) y recibir la confirmación. El botón «Ya pagué, verificar» hace de pasarela; cuando haya un proveedor real, solo cambia quién llama a <code>/pago/confirmar</code>.</p></div></details>
     <details class="pregunta" data-tema="general"><summary><span class="chip">General</span>¿Qué significa que el Administrador «ve todo»?</summary><div class="respuesta"><p>Fue una corrección del docente: el Administrador está asociado a los 16 casos de uso, así que ve las 16 pestañas y la API lo deja pasar en todos los controladores. En los CU con varios actores elige «Ver como» Productor, Analista o Inversionista.</p></div></details>
     <details class="pregunta" data-tema="negocio"><summary><span class="chip">Negocio</span>En el diagrama está <code>VistaExpediente</code>. ¿En qué tabla está?</summary><div class="respuesta"><p>En ninguna: es calculada. <code>ArmadorExpediente</code> lee las tablas del proyecto (evaluaciones, ronda, lotes, traslados, avances, incidencias, ventas, liquidación…) y <code>ConstructorExpediente</code> las ordena. Guardarla sería duplicar esos datos.</p></div></details>
@@ -1811,13 +1845,15 @@ SELECT Email, EstadoVerificacion, AccessFailedCount, LockoutEnd FROM AspNetUsers
     <details class="pregunta" data-tema="negocio"><summary><span class="chip">Negocio</span>¿Cuánto cobra el productor y quién lo decide?</summary><div class="respuesta"><p>Lo propone él en la ficha y queda fijo al publicar. Se aplica sobre la utilidad neta. Si hay pérdida, cobra 0.</p></div></details>
     <details class="pregunta" data-tema="negocio"><summary><span class="chip">Negocio</span>¿Por qué cambia mi porcentaje al cerrar la ronda?</summary><div class="respuesta"><p>Al pagar se calcula sobre la meta, que es lo único que se sabe. Al cerrar se usa lo recaudado. Si se juntó menos que la meta, tu porcentaje sube y todos suman 100.</p></div></details>
     <details class="pregunta" data-tema="negocio"><summary><span class="chip">Negocio</span>¿Qué pasa si no se llega a la meta?</summary><div class="respuesta"><p>Si llegó al financiamiento mínimo, sigue con lo que se juntó. Si no, se cierra sin fondos y se devuelve cada aporte completo.</p></div></details>
+    <details class="pregunta" data-tema="negocio"><summary><span class="chip">Negocio</span>¿Puede cerrar la ronda antes de su fecha?</summary><div class="respuesta"><p>Sí. Si se paga toda la meta, cierra sola al confirmar ese pago (<code>GestorRondas.CerrarSiCorrespondeAsync</code>). Si ya se pagó el mínimo, el Administrador puede adelantar el cierre. Si no pasa ninguna de las dos cosas, cierra en su fecha.</p></div></details>
     <details class="pregunta" data-tema="negocio"><summary><span class="chip">Negocio</span>Se murió un animal. ¿Se resta su costo?</summary><div class="respuesta"><p>No. Ese animal ya no está en la venta, y su compra ya está en los costos. Restarlo otra vez lo contaría dos veces. Solo se suma el gasto extra, como el veterinario.</p></div></details>
     <details class="pregunta" data-tema="negocio"><summary><span class="chip">Negocio</span>¿Por qué el traslado está separado de la compra?</summary><div class="respuesta"><p>Porque un lote puede viajar en varios camiones y cada uno lleva su guía GMA, con sus fechas.</p></div></details>
     <details class="pregunta" data-tema="negocio"><summary><span class="chip">Negocio</span>¿Cómo saben cuántas cabezas hay?</summary><div class="respuesta"><p>Recibidas − perdidas (incidencias validadas) − vendidas. Se calcula; no hay una columna que se pueda desactualizar.</p></div></details>
     <details class="pregunta" data-tema="negocio"><summary><span class="chip">Negocio</span>¿Cómo demuestran que no falta plata?</summary><div class="respuesta"><p>Con <code>MovimientosDinero</code>: cada entrada y salida es una fila que no se edita. La suma es el saldo y, en un proyecto liquidado, da 0.</p></div></details>
     <details class="pregunta" data-tema="negocio"><summary><span class="chip">Negocio</span>¿Y si un gasto se cargó mal?</summary><div class="respuesta"><p>Se anula con su motivo: la fila queda con <code>FechaAnulacion</code> y en el libro entra un movimiento contrario. Nada se borra (RNF-03).</p></div></details>
     <details class="pregunta" data-tema="negocio"><summary><span class="chip">Negocio</span>¿Por qué no se paga apenas se aprueba la liquidación?</summary><div class="respuesta"><p>Porque un reclamo aceptado cambia la cuenta de todos. Se paga cuando está firme: todos conformes, o pasaron los 5 días sin reclamos abiertos.</p></div></details>
-    <details class="pregunta" data-tema="negocio"><summary><span class="chip">Negocio</span>¿Qué es la PWA y cómo funciona sin señal?</summary><div class="respuesta"><p>Es la misma web, instalable. Un <i>service worker</i> guarda la aplicación para que abra sin red y los avances quedan en IndexedDB hasta reconectar. La app en Java es aparte y usará los mismos endpoints.</p></div></details>
+    <details class="pregunta" data-tema="negocio"><summary><span class="chip">Negocio</span>¿Qué es la PWA y cómo funciona sin señal?</summary><div class="respuesta"><p>Es la misma web, instalable. Un <i>service worker</i> guarda la aplicación para que abra sin red y los avances quedan en IndexedDB hasta reconectar. La app Android hace lo mismo con Room y WorkManager, contra los mismos endpoints.</p></div></details>
+    <details class="pregunta" data-tema="negocio"><summary><span class="chip">Negocio</span>¿Cómo guarda la app Android un avance sin señal?</summary><div class="respuesta"><p>Lo guarda en Room, la base del teléfono, con un id creado en el celular y una copia de la foto. WorkManager lo envía cuando vuelve la red y reintenta solo. Si el mismo avance llega dos veces, la API responde 200 con el que ya tenía: no se duplica.</p></div></details>
     <details class="pregunta" data-tema="tecnologia"><summary><span class="chip">Tecnologías</span>¿Por qué cambiaron de PostgreSQL a SQL Server?</summary><div class="respuesta"><p>Porque Programación Web 3 pide SQL Server. Como usamos Entity Framework Core, el cambio fue cambiar el proveedor (<code>UseSqlServer</code>) y regenerar la migración; el resto del código no se tocó.</p></div></details>
     <details class="pregunta" data-tema="tecnologia"><summary><span class="chip">Tecnologías</span>¿Por qué React y no Angular?</summary><div class="respuesta"><p>Por la curva de aprendizaje y la documentación: React es más liviano, el equipo ya lo conocía y nos permite armar las pantallas con componentes comunes (<code>Tarjeta</code>, <code>Campo</code>, <code>Aviso</code>). Angular obliga a TypeScript y a una estructura más pesada.</p></div></details>
     <details class="pregunta" data-tema="tecnologia"><summary><span class="chip">Tecnologías</span>¿Qué hace Vite además de levantar la web?</summary><div class="respuesta"><p>Arma la versión final optimizada (<code>npm run build</code>) y, en desarrollo, su proxy reenvía <code>/api</code> a la API. Así el navegador ve un solo sitio y no hay problemas de CORS.</p></div></details>
@@ -1829,6 +1865,7 @@ SELECT Email, EstadoVerificacion, AccessFailedCount, LockoutEnd FROM AspNetUsers
     <details class="pregunta" data-tema="codigo"><summary><span class="chip">Código</span>¿Qué es la inyección de dependencias? Da un ejemplo.</summary><div class="respuesta"><p>Las clases reciben lo que necesitan por el constructor en vez de crearlo. <code>InversionesController</code> recibe <code>AppDbContext</code>, <code>GestorInversiones</code> y <code>OtpService</code>; <code>Program.cs</code> decide qué se entrega. En las pruebas se cambia el correo real por uno en memoria sin tocar el controlador.</p></div></details>
     <details class="pregunta" data-tema="codigo"><summary><span class="chip">Código</span>¿Cómo sabe la web qué pestañas mostrar?</summary><div class="respuesta"><p>De <code>casosDeUso.js</code>: una lista con los 16 CU, su ruta y sus roles. <code>casosDe(rol)</code> filtra la lista para el menú y <code>RequiereSesion</code> protege cada ruta. La seguridad real está en la API (<code>[Authorize(Roles)]</code>).</p></div></details>
     <details class="pregunta" data-tema="codigo"><summary><span class="chip">Código</span>¿Dónde se valida el monto mínimo, en la web o en la API?</summary><div class="respuesta"><p>En la API (<code>InversionesController.Reservar</code>). La web solo muestra el mínimo y el cupo como ayuda y pinta el error que devuelve la API. Así la regla vive en un solo lugar y nadie la puede saltar desde Swagger o Android.</p></div></details>
+    <details class="pregunta" data-tema="codigo"><summary><span class="chip">Código</span>¿Por qué unos controladores devuelven <code>Conflict</code> y otros lanzan excepciones?</summary><div class="respuesta"><p>Son dos estilos con el mismo resultado. Los de los Sprints 1 y 2 responden a mano con <code>Conflict</code>, <code>BadRequest</code> o <code>NotFound</code>. Los del Sprint 3 lanzan <code>ReglaNegocioException</code>, <code>DatoInvalidoException</code> o <code>NoEncontradoException</code>, y <code>FiltroReglas</code> las convierte en 409, 400 o 404. El segundo evita repetir el mismo <i>if</i> en cada método.</p></div></details>
     <details class="pregunta" data-tema="cu"><summary><span class="chip">Casos de uso</span>¿Qué pasa si el inversionista no paga en 30 minutos?</summary><div class="respuesta"><p>La reserva vence: deja de ocupar cupo en el acto, el servicio de fondo la marca como «Vencida» (revisa cada minuto) y le llega un correo diciendo que se liberó. Si intenta firmar o pagar después, la API responde 409.</p></div></details>
     <details class="pregunta" data-tema="cu"><summary><span class="chip">Casos de uso</span>¿Cómo se calcula el cupo libre?</summary><div class="respuesta"><p>Meta del proyecto − lo ya pagado − las reservas vigentes (reservadas o firmadas que no vencieron). Lo hace <code>GestorInversiones.CuposAsync</code>.</p></div></details>
     <details class="pregunta" data-tema="cu"><summary><span class="chip">Casos de uso</span>Si invierto Bs 2.400 en un proyecto de Bs 240.000 con 40 cabezas de 200 kg, ¿qué participación tengo?</summary><div class="respuesta"><p>Provisional: 2.400 ÷ 240.000 = <b>1 %</b>. En kilos: 1 % × 40 × 200 = <b>80 kg</b>. Al cerrar la ronda se recalcula sobre lo recaudado.</p></div></details>
@@ -1846,7 +1883,7 @@ SELECT Email, EstadoVerificacion, AccessFailedCount, LockoutEnd FROM AspNetUsers
     <details class="pregunta" data-tema="patrones"><summary><span class="chip">Patrones</span>¿Cómo trabajan juntos State, Command y Observer al evaluar?</summary><div class="respuesta"><p>La decisión del analista se convierte en un <b>Command</b>. El gestor lo ejecuta: el <b>State</b> del proyecto decide si la transición vale (si no, 409), se guarda una fila en la bitácora y los <b>Observers</b> avisan al productor y a los analistas.</p></div></details>
     <details class="pregunta" data-tema="patrones"><summary><span class="chip">Patrones</span>¿Por qué no usaron Mediator en el flujo de inversión?</summary><div class="respuesta"><p>Porque reservar, firmar, pagar y asignar son pasos en secuencia de una sola entidad, no objetos que conversan entre sí. Alcanza con la entidad <code>Inversion</code> y un servicio; Mediator sumaría una capa sin resolver nada.</p></div></details>
     <details class="pregunta" data-tema="patrones"><summary><span class="chip">Pruebas</span>¿Cómo prueban que una reserva vence sin esperar 30 minutos?</summary><div class="respuesta"><p>Con <code>FakeTimeProvider</code>: un reloj falso que la prueba adelanta 31 minutos. Como la API pide la hora a ese reloj, cree que pasó el tiempo. Lo usa <code>InversionesTests</code>.</p></div></details>
-    <details class="pregunta" data-tema="patrones"><summary><span class="chip">Pruebas</span>¿Cuántas pruebas hay y cómo se corren?</summary><div class="respuesta"><p>159, todas en verde. Se corren con <code>dotnet test tests/api</code> desde la raíz del repositorio. No necesitan SQL Server: usan una base en memoria.</p></div></details>
+    <details class="pregunta" data-tema="patrones"><summary><span class="chip">Pruebas</span>¿Cuántas pruebas hay y cómo se corren?</summary><div class="respuesta"><p>178 en la API, todas en verde, y 43 en la app Android. Se corren con <code>dotnet test tests/api</code> desde la raíz del repositorio y con <code>./gradlew testDebugUnitTest</code> en <code>apps/android</code>. Las de la API no necesitan SQL Server: usan una base en memoria.</p></div></details>
   </div>
 </section>
 
@@ -1858,6 +1895,7 @@ SELECT Email, EstadoVerificacion, AccessFailedCount, LockoutEnd FROM AspNetUsers
   <div class="tabla-scroll"><table class="tabla">
     <thead><tr><th>Fecha</th><th>Cambio</th></tr></thead>
     <tbody>
+      <tr><td class="num">13/12/2026</td><td>La app Android pasa a estar hecha: tecnologías, dibujo general, mapa del repositorio y un bloque con sus capturas (54 a 56). Pruebas: 178 en la API (nuevas <code>AvancesTests</code> y <code>CuentasTests</code>) y 43 en Android. Demo con <code>feria.sh</code>, tres proyectos por etapa y un guion de punta a punta. DER con las claves de comprobantes y facturas (captura 53). En «Código clave», los dos estilos de error y de pedido de datos. Preguntas nuevas sobre la ronda, la app sin señal y <code>FiltroReglas</code>.</td></tr>
       <tr><td class="num">30/11/2026</td><td>La plataforma se llama Bovium. Secciones nuevas «El negocio de punta a punta» y «Las entidades: qué se guarda y qué se calcula», con el DER. Casos de uso de operación y cierre con capturas 34 a 53, nombres nuevos del código, tablas, estados, cifras y preguntas; 159 pruebas. Logo nuevo.</td></tr>
       <tr><td class="num">27/11/2026</td><td>Instalación sin configuración: el <code>.env</code> y user-secrets pasan a ser opcionales (sección 11 y «La base de datos por dentro»). La API tiene su propia guía: <code>docs/07_Guias/guia-api.html</code>.</td></tr>
       <tr><td class="num">24/11/2026</td><td>En «Código clave», la nota «A tener en cuenta al leer el código». Sección nueva «La base de datos por dentro»: cómo abrirla, las tablas, los valores de cada estado, consultas para mirar y cambios en vivo, y lo que se saltea al editar a mano. En el mapa del repositorio, «¿Por qué existe…?» y «Los diagramas y el código»; en las cifras, cómo se cambia cada regla. La reserva y la ronda pasan a <code>appsettings.json</code> → <code>Plazos</code>, y los diagramas de Clases, Secuencia, Colaboración, Actividad y EST-4 quedan iguales al código del Sprint 2.</td></tr>
@@ -1896,8 +1934,8 @@ const SPRINTS = [
   { nombre: 'Sprint 0', fecha: '25/10/2026', resumen: 'Planificación y backlog', estado: 'hecho' },
   { nombre: 'Sprint 1 · MV1', fecha: '06/11/2026', resumen: 'Registro, OTP, login, identidad, roles, ficha en borrador', estado: 'hecho' },
   { nombre: 'Sprint 2 · MV2', fecha: '20/11/2026', resumen: 'Evaluación, catálogo, simulador, inversión con OTP y pago QR', estado: 'hecho' },
-  { nombre: 'Sprint 3', fecha: '04/12/2026', resumen: 'Ronda, compra, avance, incidencias, expediente y liquidación', estado: 'actual' },
-  { nombre: 'Defensa final', fecha: '11/12/2026', resumen: 'Proyecto completo', estado: 'pendiente' },
+  { nombre: 'Sprint 3', fecha: '04/12/2026', resumen: 'Ronda, compra, avance, incidencias, expediente y liquidación', estado: 'hecho' },
+  { nombre: 'Entrega final', fecha: '16/12/2026', resumen: 'Proyecto completo y app Android', estado: 'actual' },
 ]
 // Casos de uso del diagrama D1, en su orden. roles: actores además del Administrador.
 // estado: 'api' (funciona con la base de datos) | 'ejemplo' (pantalla con datos de ejemplo).
@@ -1929,7 +1967,7 @@ const escapar = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<':
 // Línea de tiempo de los sprints
 $('#linea-tiempo').innerHTML = SPRINTS.map((s) => {
   const chip = s.estado === 'hecho' ? '<span class="chip chip-ok">Entregado</span>'
-    : s.estado === 'actual' ? '<span class="chip chip-ocre">Este sprint</span>' : '<span class="chip">Por venir</span>'
+    : s.estado === 'actual' ? '<span class="chip chip-ocre">En curso</span>' : '<span class="chip">Por venir</span>'
   return `<div class="hito${s.estado === 'actual' ? ' actual' : ''}"><span class="fecha">${s.fecha}</span><strong>${escapar(s.nombre)}</strong><p>${escapar(s.resumen)}</p>${chip}</div>`
 }).join('')
 

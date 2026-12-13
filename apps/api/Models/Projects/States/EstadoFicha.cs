@@ -50,7 +50,7 @@ public abstract class EstadoFicha
     /// <summary>Analista (RF-10): pasa al catálogo y empieza a recibir inversiones.</summary>
     public virtual EstadoFicha AprobarYPublicar() => throw CrearErrorTransicion("aprobar ni publicar");
 
-    /// <summary>Sistema, en la fecha de cierre (RF-17): financiada → compra; si no llegó al mínimo → sin fondos.</summary>
+    /// <summary>RF-17: al pagarse la meta, en la fecha de cierre o cuando el Administrador lo adelanta. Financiada → compra; sin el mínimo → sin fondos.</summary>
     public virtual EstadoFicha CerrarRonda(bool financiada) => throw CrearErrorTransicion("cerrar como ronda");
 
     /// <summary>Analista: todo el ganado llegó al predio.</summary>

@@ -54,7 +54,7 @@ public class InversionesController(
     }
 
     /// <summary>
-    /// RF-13: reserva el cupo por 30 minutos. 400 si el monto está bajo el mínimo; 409 si supera el cupo libre,
+    /// RF-13: reserva el cupo por el plazo de Plazos:MinutosReserva. 400 si el monto está bajo el mínimo; 409 si supera el cupo libre,
     /// si la identidad no está verificada (RF-04) o si ya hay una reserva en curso en ese proyecto.
     /// </summary>
     [HttpPost]

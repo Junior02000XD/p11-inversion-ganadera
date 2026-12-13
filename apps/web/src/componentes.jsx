@@ -279,7 +279,7 @@ export function CuentaRegresiva({ desde, hasta, alVencer }) {
   )
 }
 
-/** Pide datos a la API al abrir la pantalla: { datos, error, recargar }. */
+/** Pide datos a la API al abrir la pantalla: { datos, error, recargar }. Las pantallas de los Sprints 1 y 2 lo hacen a mano, con useEffect y api(). */
 export function useDatos(ruta) {
   const [datos, setDatos] = useState(null)
   const [error, setError] = useState('')
@@ -360,7 +360,7 @@ export function Recorrido({ pasos, actual }) {
 }
 
 /**
- * Estado de un formulario: valores, errores por campo de la API y envío.
+ * Estado de un formulario: valores, errores por campo de la API y envío. Las pantallas de los Sprints 1 y 2 lo hacen a mano, con useState.
  * `enviar(accion)` corre la acción y muestra los errores; devuelve true si salió bien.
  */
 export function useFormulario(inicial) {
