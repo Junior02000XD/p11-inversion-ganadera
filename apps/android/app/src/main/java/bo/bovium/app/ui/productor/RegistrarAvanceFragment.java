@@ -6,6 +6,7 @@ import android.content.Context;
 import android.location.Location;
 import android.location.LocationManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.view.LayoutInflater;
@@ -42,6 +43,8 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 import bo.bovium.app.R;
@@ -293,41 +296,54 @@ public class RegistrarAvanceFragment extends Fragment {
         }
     }
 
-    /** Pide una posición fresca; si no llega, usa la última conocida. */
+    /**
+     * Pide una posición fresca a cada proveedor encendido, en orden: fused (combina GPS, Wi-Fi y red móvil; Android 12+),
+     * GPS y red. Bajo techo el GPS no tiene señal, pero la red sí. Si ninguno responde, usa la última posición conocida
+     * más reciente de cualquiera.
+     */
     @SuppressLint("MissingPermission")
     private void buscarUbicacion() {
         if (Boolean.TRUE.equals(vm.buscandoUbicacion().getValue())) return;
 
-        Context contexto = requireContext();
+        Context contexto = requireContext().getApplicationContext();
         LocationManager lm = (LocationManager) contexto.getSystemService(Context.LOCATION_SERVICE);
-        String proveedor = null;
-        if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-            proveedor = LocationManager.GPS_PROVIDER;
-        } else if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-            proveedor = LocationManager.NETWORK_PROVIDER;
-        }
-        if (proveedor == null) {
+        List<String> proveedores = new ArrayList<>();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) proveedores.add(LocationManager.FUSED_PROVIDER);
+        proveedores.add(LocationManager.GPS_PROVIDER);
+        proveedores.add(LocationManager.NETWORK_PROVIDER);
+        proveedores.removeIf(p -> !lm.isProviderEnabled(p));
+        if (proveedores.isEmpty()) {
             vm.fallaUbicacion(getString(R.string.ubicacion_sin_gps));
             return;
         }
 
         vm.empezarBusquedaUbicacion();
-        String elegido = proveedor;
+        pedirUbicacion(contexto, lm, proveedores, 0);
+    }
+
+    @SuppressLint("MissingPermission")
+    private void pedirUbicacion(Context contexto, LocationManager lm, List<String> proveedores, int i) {
         LocationManagerCompat.getCurrentLocation(
                 lm,
-                elegido,
+                proveedores.get(i),
                 (CancellationSignal) null,
                 ContextCompat.getMainExecutor(contexto),
                 location -> {
                     if (location != null) {
                         fijarUbicacion(location);
-                        return;
-                    }
-                    Location ultima = lm.getLastKnownLocation(elegido);
-                    if (ultima != null) {
-                        fijarUbicacion(ultima);
+                    } else if (i + 1 < proveedores.size()) {
+                        pedirUbicacion(contexto, lm, proveedores, i + 1);
                     } else {
-                        vm.fallaUbicacion(getString(R.string.ubicacion_no_disponible));
+                        Location ultima = null;
+                        for (String p : proveedores) {
+                            Location l = lm.getLastKnownLocation(p);
+                            if (l != null && (ultima == null || l.getElapsedRealtimeNanos() > ultima.getElapsedRealtimeNanos())) ultima = l;
+                        }
+                        if (ultima != null) {
+                            fijarUbicacion(ultima);
+                        } else {
+                            vm.fallaUbicacion(contexto.getString(R.string.ubicacion_no_disponible));
+                        }
                     }
                 });
     }

@@ -1,12 +1,15 @@
 -- Reparte en los últimos meses lo que cargó cargar-demo.mjs (la API registra todo con la fecha de hoy).
 -- Solo cambia fechas. Correrlo una vez, después de la carga. Con sqlcmd hace falta -I.
 SET NOCOUNT ON;
--- Días entre la publicación y hoy, por proyecto. El cierre de la ronda es 15 días después de publicar.
-DECLARE @p TABLE (Id uniqueidentifier, Dias int, Cerrada bit);
-INSERT @p SELECT Id, CASE Nombre WHEN N'Engorde Pailón Norte' THEN 310 WHEN N'Tambo San Julián' THEN 350 WHEN N'Engorde Yapacaní' THEN 280
-    WHEN N'Engorde Chiquitania' THEN 115 WHEN N'Recría Cuatro Cañadas' THEN 22 WHEN N'Engorde Okinawa' THEN 9 WHEN N'Tambo Santa Rosa' THEN 25
-    WHEN N'Engorde Ascensión' THEN 31 ELSE 4 END,
-    CASE WHEN Estado IN ('EnFinanciamiento','EnRevision','Borrador','Rechazado') THEN 0 ELSE 1 END FROM Proyectos;
+-- Días entre la publicación y hoy, según el estado. El cierre de la ronda es 15 días después de publicar.
+-- Por nombre van solo los casos especiales: los que deben cerrar sin fondos (fecha límite ya vencida) y uno a punto de cerrar.
+DECLARE @p TABLE (Id uniqueidentifier, Dias int);
+INSERT @p SELECT Id, CASE
+    WHEN Nombre IN (N'Engorde Ascensión', N'Engorde Puerto Suárez') THEN 31
+    WHEN Nombre = N'Tambo Santa Rosa' THEN 25
+    WHEN Estado = 'EnLiquidacion' THEN 350 WHEN Estado = 'Liquidado' THEN 310 WHEN Estado = 'Vendido' THEN 280
+    WHEN Estado = 'EnEjecucion' THEN 115 WHEN Estado = 'EnCompraYTraslado' THEN 22 WHEN Estado = 'EnFinanciamiento' THEN 9
+    ELSE 4 END FROM Proyectos;
 
 UPDATE x SET FechaPublicacion = DATEADD(DAY, -p.Dias, FechaPublicacion), FechaCreacion = DATEADD(DAY, -p.Dias - 5, FechaCreacion) FROM Proyectos x JOIN @p p ON p.Id = x.Id;
 UPDATE x SET FechaApertura = DATEADD(DAY, -p.Dias, FechaApertura), FechaCierrePrevista = DATEADD(DAY, -p.Dias, FechaCierrePrevista),

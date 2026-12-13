@@ -108,7 +108,8 @@
                 android:clipToPadding="false"
                 android:paddingStart="@dimen/margen"
                 android:paddingEnd="@dimen/margen"
-                android:paddingBottom="@dimen/margen" />
+                android:paddingBottom="@dimen/margen"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
         <LinearLayout

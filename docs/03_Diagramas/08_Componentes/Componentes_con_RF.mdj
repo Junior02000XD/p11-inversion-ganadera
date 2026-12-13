@@ -1276,10 +1276,10 @@
                   },
                   "edgePosition": 1,
                   "height": 13,
-                  "alpha": -5.195185034458256,
-                  "distance": 42.264600877566046,
-                  "left": 258,
-                  "top": 274,
+                  "alpha": -2.0,
+                  "distance": 45,
+                  "left": 189,
+                  "top": 330,
                   "width": 120,
                   "text": "HTTPS / API REST"
                 },
@@ -1301,7 +1301,9 @@
                   "edgePosition": 1,
                   "height": 13,
                   "alpha": 1.5707963267948966,
-                  "distance": 30
+                  "distance": 30,
+                  "left": 296,
+                  "top": 273
                 },
                 {
                   "_type": "EdgeLabelView",
@@ -1321,7 +1323,9 @@
                   "edgePosition": 1,
                   "height": 13,
                   "alpha": -1.5707963267948966,
-                  "distance": 15
+                  "distance": 15,
+                  "left": 277,
+                  "top": 314
                 }
               ],
               "font": "Arial;13;0",
@@ -1332,7 +1336,7 @@
                 "$ref": "AAAAAaAABTx/MVU="
               },
               "lineStyle": 1,
-              "points": "196:266;374:348",
+              "points": "195:266;374:348",
               "nameLabel": {
                 "$ref": "K1TO9F9o6BOlf3muOn8J"
               },
@@ -3222,8 +3226,175 @@
               "propertyLabel": {
                 "$ref": "2nW9isLa7xapwTgCQgjV"
               }
+            },
+            {
+              "_type": "UMLComponentView",
+              "_id": "b42IHdm3fqt8AsA5pQRw",
+              "_parent": {
+                "$ref": "AAAAAaAABTp/MVU="
+              },
+              "model": {
+                "$ref": "XMUAVdsEyLCXbHoATg2p"
+              },
+              "font": "Arial;13;0",
+              "left": 40,
+              "top": 80,
+              "width": 190,
+              "height": 56,
+              "subViews": [
+                {
+                  "_type": "UMLNameCompartmentView",
+                  "_id": "hWdmksvi1c58wTj8UXcA",
+                  "_parent": {
+                    "$ref": "b42IHdm3fqt8AsA5pQRw"
+                  },
+                  "model": {
+                    "$ref": "XMUAVdsEyLCXbHoATg2p"
+                  },
+                  "font": "Arial;13;0",
+                  "parentStyle": true,
+                  "subViews": [
+                    {
+                      "_type": "UMLNameLabelView",
+                      "_id": "Moh6qf0P0ch4zJmHq1Qb",
+                      "_parent": {
+                        "$ref": "hWdmksvi1c58wTj8UXcA"
+                      },
+                      "model": {
+                        "$ref": "XMUAVdsEyLCXbHoATg2p"
+                      },
+                      "font": "Arial;13;1",
+                      "parentStyle": false,
+                      "text": "App Android nativa",
+                      "horizontalAlignment": 2,
+                      "verticalAlignment": 5
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "_type": "UMLDependencyView",
+              "_id": "b5U6FuuEsisahXHPUZ+G",
+              "_parent": {
+                "$ref": "AAAAAaAABTp/MVU="
+              },
+              "model": {
+                "$ref": "Ru7yWgq05cXhxlZUcc9w"
+              },
+              "subViews": [
+                {
+                  "_type": "EdgeLabelView",
+                  "_id": "w+BQWwqfJovpyc8Db8km",
+                  "_parent": {
+                    "$ref": "b5U6FuuEsisahXHPUZ+G"
+                  },
+                  "model": {
+                    "$ref": "Ru7yWgq05cXhxlZUcc9w"
+                  },
+                  "font": "Arial;13;0",
+                  "parentStyle": false,
+                  "visible": true,
+                  "hostEdge": {
+                    "$ref": "b5U6FuuEsisahXHPUZ+G"
+                  },
+                  "edgePosition": 1,
+                  "height": 13,
+                  "alpha": 1.57,
+                  "distance": 75,
+                  "left": 273,
+                  "top": 180,
+                  "width": 120,
+                  "text": "HTTPS / API REST"
+                },
+                {
+                  "_type": "EdgeLabelView",
+                  "_id": "hVxNxcUjNGlS2u/TXyGA",
+                  "_parent": {
+                    "$ref": "b5U6FuuEsisahXHPUZ+G"
+                  },
+                  "model": {
+                    "$ref": "Ru7yWgq05cXhxlZUcc9w"
+                  },
+                  "font": "Arial;13;0",
+                  "parentStyle": false,
+                  "visible": false,
+                  "hostEdge": {
+                    "$ref": "b5U6FuuEsisahXHPUZ+G"
+                  },
+                  "edgePosition": 1,
+                  "height": 13,
+                  "alpha": 1.5707963267948966,
+                  "distance": 30,
+                  "left": 303,
+                  "top": 213
+                },
+                {
+                  "_type": "EdgeLabelView",
+                  "_id": "3nVftngH2DXVBukQLEB0",
+                  "_parent": {
+                    "$ref": "b5U6FuuEsisahXHPUZ+G"
+                  },
+                  "model": {
+                    "$ref": "Ru7yWgq05cXhxlZUcc9w"
+                  },
+                  "font": "Arial;13;0",
+                  "parentStyle": false,
+                  "visible": false,
+                  "hostEdge": {
+                    "$ref": "b5U6FuuEsisahXHPUZ+G"
+                  },
+                  "edgePosition": 1,
+                  "height": 13,
+                  "alpha": -1.5707963267948966,
+                  "distance": 15,
+                  "left": 274,
+                  "top": 247
+                }
+              ],
+              "font": "Arial;13;0",
+              "head": {
+                "$ref": "AAAAAaAABUR/MVU="
+              },
+              "tail": {
+                "$ref": "b42IHdm3fqt8AsA5pQRw"
+              },
+              "lineStyle": 1,
+              "points": "166:136;403:348",
+              "nameLabel": {
+                "$ref": "w+BQWwqfJovpyc8Db8km"
+              },
+              "stereotypeLabel": {
+                "$ref": "hVxNxcUjNGlS2u/TXyGA"
+              },
+              "propertyLabel": {
+                "$ref": "3nVftngH2DXVBukQLEB0"
+              }
             }
           ]
+        },
+        {
+          "_type": "UMLComponent",
+          "_id": "XMUAVdsEyLCXbHoATg2p",
+          "_parent": {
+            "$ref": "AAAAAaAABTl/MVU="
+          },
+          "name": "App Android nativa",
+          "stereotype": "Java + Retrofit + Room"
+        },
+        {
+          "_type": "UMLDependency",
+          "_id": "Ru7yWgq05cXhxlZUcc9w",
+          "_parent": {
+            "$ref": "AAAAAaAABTl/MVU="
+          },
+          "source": {
+            "$ref": "XMUAVdsEyLCXbHoATg2p"
+          },
+          "target": {
+            "$ref": "AAAAAaAABUN/MVU="
+          },
+          "name": "HTTPS / API REST"
         }
       ]
     }

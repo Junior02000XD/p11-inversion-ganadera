@@ -45,3 +45,6 @@ Thumbs.db
 
 # Archivos subidos (cifrados) de la API en desarrollo
 App_Data/
+
+# Archivos de prueba que escribe tools/datos-demo/cargar-demo.mjs
+tools/datos-demo/archivos/

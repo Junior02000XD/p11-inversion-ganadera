@@ -46370,7 +46370,7 @@
               "_parent": {
                 "$ref": "9CAF3H7YHlMgnn2o60Wn"
               },
-              "name": "App (web instalable)",
+              "name": "App del celular (PWA o Android)",
               "type": ""
             },
             {
@@ -46646,10 +46646,10 @@
                               },
                               "font": "Arial;13;0",
                               "parentStyle": true,
-                              "left": 429,
+                              "left": 386,
                               "top": 55,
                               "height": 13,
-                              "width": 178,
+                              "width": 263,
                               "text": "«boundary»",
                               "horizontalAlignment": 2
                             },
@@ -46661,11 +46661,11 @@
                               },
                               "font": "Arial;13;1",
                               "parentStyle": true,
-                              "left": 429,
+                              "left": 386,
                               "top": 71,
                               "height": 13,
-                              "width": 178,
-                              "text": "App (web instalable)",
+                              "width": 263,
+                              "text": "App del celular (PWA o Android)",
                               "horizontalAlignment": 2
                             },
                             {
@@ -46699,9 +46699,9 @@
                           ],
                           "font": "Arial;13;0",
                           "parentStyle": true,
-                          "left": 425,
+                          "left": 382,
                           "top": 50,
-                          "width": 186,
+                          "width": 271,
                           "height": 44,
                           "stereotypeLabel": {
                             "$ref": "o2gYz43BtrxW/+DL6v7J"
@@ -46737,9 +46737,9 @@
                       ],
                       "font": "Arial;13;0",
                       "parentStyle": false,
-                      "left": 425,
+                      "left": 382,
                       "top": 50,
-                      "width": 186,
+                      "width": 271,
                       "height": 1566,
                       "nameCompartment": {
                         "$ref": "LCUqFniy+CR4Ow+GWhmr"
@@ -51094,7 +51094,7 @@
                   "_parent": {
                     "$ref": "Rvc8C/QsRZjNeSKisJzr"
                   },
-                  "name": "App (web instalable)",
+                  "name": "App del celular (PWA o Android)",
                   "represent": {
                     "$ref": "8RvFTFukdmUNWKRyHHhg"
                   },

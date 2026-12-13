@@ -87,10 +87,33 @@ adb install -r apps/android/app/build/outputs/apk/debug/app-debug.apk
 
 - **Emulador:** `./gradlew assembleDebug -PboviumApiUrl=http://10.0.2.2:5080/`.
 - **HTTP sin cifrar:** solo se permite hacia `localhost` y `10.0.2.2` (`res/xml/network_security_config.xml`).
-- **Con datos de la feria:** la base `P11Feria` tiene un proyecto en ejecución de `marta.rojas@p11.local` (clave `Prueba.p11-2026`). Para usarla, arrancar la API con `ConnectionStrings__Principal` apuntando a esa base (ver `tools/datos-demo/feria.sh`). Ojo: `feria.sh` arranca la API con el perfil `https`, y ahí el puerto 5080 responde 307 hacia 7080, así que la app no conecta. Para probar la app con esa base, apagar esa API (`fuser -k 7080/tcp`) y arrancarla con `--launch-profile http`.
+- **Con los datos de la demo:** `tools/datos-demo/feria.sh` levanta la API con el perfil `http` sobre la base `P11Feria` y, si hay un celular por USB, hace el `adb reverse` de los puertos 5080 y 5173. Las cuentas usan la clave `Vaca.1234`. `marta.rojas@p11.local` tiene tres engordes en ejecución, y `carla.mendez@p11.local` es una inversionista con portafolio.
 
 ### Cómo probar el modo sin señal
 
-1. Iniciar sesión como productor y abrir «Mis proyectos» con red (así queda la copia local).
-2. Activar el modo avión, registrar un avance y comprobar que aparece «Pendiente de envío» en «Avances».
-3. Quitar el modo avión: el avance pasa a «Enviado» una sola vez, y el analista lo ve en la web.
+Con el celular por USB, el modo avión no corta la conexión: `adb reverse` va por el cable. Para simular la falta de señal:
+
+1. Iniciar sesión como productor y abrir «Mis proyectos» con conexión (así queda la copia local).
+2. Cortar la API: `adb reverse --remove tcp:5080`. Las conexiones ya abiertas siguen vivas, así que hay que cerrar y volver a abrir la app (o `adb shell am force-stop bo.bovium.app`).
+3. Registrar un avance: aparece «Pendiente de envío» en «Avances», y «Enviar ahora» no lo saca de la cola.
+4. Volver a conectar con `adb reverse tcp:5080 tcp:5080` y tocar «Enviar ahora»: pasa a «Enviado» una sola vez, aunque se toque dos veces, y el analista lo ve en la web.
+
+Con la API publicada y el celular por Wi-Fi o datos, el modo avión sí sirve.
+
+### Prueba en el teléfono (13/12/2026)
+
+Hecha en un Infinix HOT 60 Pro (Android 16) contra `P11Feria`. Capturas en `docs/06_Gestion/Android/capturas/`.
+
+| Qué | Resultado |
+|---|---|
+| Iniciar sesión como productor y como inversionista | Bien |
+| Bloqueo al 5.º intento (`bloqueo1@p11.local`) | Avisa los intentos que quedan; al 5.º bloquea, la clave correcta no entra y llega el correo |
+| Proyectos en ejecución del productor | Bien, también sin conexión (copia local) |
+| Avance en línea con foto de la cámara y ubicación | Aceptado; la foto llega achicada (0,4 MB) |
+| Ubicación bajo techo | Arreglado: antes solo se pedía al GPS, que adentro no tiene señal. Ahora prueba fused, GPS y red, y al final la última posición conocida (llegó en 7 s) |
+| Avance sin señal, «Enviar ahora» sin y con conexión | Queda pendiente; al reconectar se envía una sola vez |
+| Catálogo | Arreglado: la lista no tenía `layoutManager` y salía vacía (igual que «Mis inversiones») |
+| Simulador | Los tres escenarios coinciden con la API |
+| Portafolio | Los totales coinciden con la API |
+
+La captura del inicio de sesión con el teclado de la contraseña abierto salió en negro, por eso el bloqueo no tiene captura.

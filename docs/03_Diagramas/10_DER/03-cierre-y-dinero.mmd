@@ -1,14 +1,17 @@
 erDiagram
-    direction LR
+    direction TB
     Proyectos ||--o{ Liquidaciones : "ProyectoId"
     Proyectos ||--o{ MovimientosDinero : "ProyectoId"
     Inversiones |o--o{ MovimientosDinero : "InversionId"
     Proyectos ||--o{ VentasProyecto : "ProyectoId"
+    Documentos ||--o{ VentasProyecto : "FacturaId"
     Liquidaciones ||--o{ PagosLiquidacion : "LiquidacionId"
     Inversiones ||--o{ PagosLiquidacion : "InversionId"
     PagosLiquidacion ||--o{ ReclamosLiquidacion : "PagoLiquidacionId"
+    Proyectos |o--o{ Documentos : "ProyectoId"
     Proyectos ||--o{ Inversiones : "ProyectoId"
     Proyectos ||--o{ GastosProyecto : "ProyectoId"
+    Documentos ||--o{ GastosProyecto : "ComprobanteId"
     Proyectos {
         uniqueidentifier Id PK
         uniqueidentifier ProductorId FK
@@ -20,6 +23,13 @@ erDiagram
         uniqueidentifier ProyectoId FK
         uniqueidentifier InversionistaId FK
         nvarchar Estado 
+    }
+    Documentos {
+        uniqueidentifier Id PK
+        uniqueidentifier UsuarioId FK
+        nvarchar Tipo 
+        nvarchar Estado 
+        uniqueidentifier ProyectoId FK "null"
     }
     VentasProyecto {
         uniqueidentifier Id PK
