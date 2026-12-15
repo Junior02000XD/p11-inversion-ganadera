@@ -17,7 +17,7 @@ const etiquetaDe = (tipo) => fotos.find((f) => f.tipo === tipo)?.etiqueta ?? tip
 
 /** RF-03/04 verificación de identidad con consentimiento previo (RNF-07), mockup 01c. */
 export default function Identidad() {
-  const { refrescar } = useSesion()
+  const { refrescarUsuario } = useSesion()
   const [estado, setEstado] = useState(null)
   const [archivos, setArchivos] = useState({})
   const [consiento, setConsiento] = useState(false)
@@ -41,7 +41,7 @@ export default function Identidad() {
     setEnviando(true)
     try {
       setEstado(await api('/verificacion', { form }))
-      await refrescar()
+      await refrescarUsuario()
     } catch (err) {
       if (err instanceof ErrorApi && Array.isArray(err.datos.ilegibles)) {
         const lista = err.datos.ilegibles.map(etiquetaDe).join(', ')

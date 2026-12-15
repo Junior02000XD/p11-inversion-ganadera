@@ -35,8 +35,16 @@ function leerToken() {
 export function guardarToken(nuevo) {
   token = nuevo
   try {
-    if (nuevo) sessionStorage.setItem(CLAVE_TOKEN, nuevo)
-    else sessionStorage.removeItem(CLAVE_TOKEN)
+    sessionStorage.setItem(CLAVE_TOKEN, nuevo)
+  } catch {
+    // almacenamiento bloqueado: seguimos solo en memoria
+  }
+}
+
+export function borrarToken() {
+  token = null
+  try {
+    sessionStorage.removeItem(CLAVE_TOKEN)
   } catch {
     // almacenamiento bloqueado: seguimos solo en memoria
   }
@@ -54,9 +62,9 @@ async function pedir(ruta, init = {}) {
   }
 }
 
-async function error(r, ruta) {
+async function crearErrorApi(r, ruta) {
   // Un 401 fuera del login significa que el token venció o es inválido.
-  if (r.status === 401 && !ruta.startsWith('/auth/')) guardarToken(null)
+  if (r.status === 401 && !ruta.startsWith('/auth/')) borrarToken()
   const datos = await r.json().catch(() => ({}))
   const campos = datos.errors ?? {}
   const mensaje =
@@ -79,14 +87,14 @@ export async function api(ruta, opciones = {}) {
   }
 
   const r = await pedir(ruta, init)
-  if (!r.ok) throw await error(r, ruta)
+  if (!r.ok) throw await crearErrorApi(r, ruta)
   return r.status === 204 ? {} : await r.json()
 }
 
 /** Descarga un archivo protegido y lo abre en una pestaña nueva. */
 export async function abrirArchivo(ruta) {
   const r = await pedir(ruta)
-  if (!r.ok) throw await error(r, ruta)
+  if (!r.ok) throw await crearErrorApi(r, ruta)
   const url = URL.createObjectURL(await r.blob())
   window.open(url, '_blank', 'noopener')
   setTimeout(() => URL.revokeObjectURL(url), 60_000)

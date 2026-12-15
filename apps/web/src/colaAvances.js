@@ -2,12 +2,13 @@
 // acá, y recién después se envía. Si se corta en el medio se vuelve a enviar: la API reconoce el id y no lo duplica.
 
 import { api, ErrorApi, formulario, hayToken } from './api'
+import { leerUsuario } from './sesion'
 
 const BASE = 'p11'
 const TABLA = 'avances'
 const CLAVE_PROYECTOS = 'p11.proyectosEnEjecucion'
 
-const abrir = () =>
+const abrirBase = () =>
   new Promise((bien, mal) => {
     const pedido = indexedDB.open(BASE, 1)
     pedido.onupgradeneeded = () => pedido.result.createObjectStore(TABLA, { keyPath: 'id' })
@@ -16,7 +17,7 @@ const abrir = () =>
   })
 
 async function operar(modo, accion) {
-  const base = await abrir()
+  const base = await abrirBase()
   return new Promise((bien, mal) => {
     const transaccion = base.transaction(TABLA, modo)
     const pedido = accion(transaccion.objectStore(TABLA))
@@ -28,7 +29,7 @@ async function operar(modo, accion) {
   })
 }
 
-const avisar = () => window.dispatchEvent(new Event('cola-avances'))
+const avisarCambioDeCola = () => window.dispatchEvent(new Event('cola-avances'))
 
 /** Los avances de un usuario guardados en este equipo, del más nuevo al más viejo. */
 export async function listarCola(usuarioId) {
@@ -37,17 +38,17 @@ export async function listarCola(usuarioId) {
 }
 
 /** Guarda el avance en el equipo y trata de enviarlo. Devuelve cómo quedó. */
-export async function registrarAvance(usuarioId, proyecto, datos, foto) {
+export async function encolarAvance(usuarioId, proyecto, datos, foto) {
   const avance = { id: crypto.randomUUID(), usuarioId, proyectoId: proyecto.id, proyecto: proyecto.nombre, datos, foto, estado: 'Pendiente', error: '' }
   await operar('readwrite', (t) => t.put(avance))
-  avisar()
+  avisarCambioDeCola()
   await sincronizar(usuarioId)
   return (await listarCola(usuarioId)).find((a) => a.id === avance.id)
 }
 
 export async function descartarDeLaCola(id) {
   await operar('readwrite', (t) => t.delete(id))
-  avisar()
+  avisarCambioDeCola()
 }
 
 let enCurso = null
@@ -56,7 +57,7 @@ let enCurso = null
 export function sincronizar(usuarioId) {
   enCurso ??= enviarPendientes(usuarioId).finally(() => {
     enCurso = null
-    avisar()
+    avisarCambioDeCola()
   })
   return enCurso
 }
@@ -92,7 +93,7 @@ export async function proyectosEnEjecucion() {
 /** Al volver la señal se envía solo. */
 export function iniciarSincronizacion() {
   window.addEventListener('online', () => {
-    const usuario = JSON.parse(localStorage.getItem('p11.usuario') ?? 'null')
+    const usuario = leerUsuario()
     if (usuario) sincronizar(usuario.id)
   })
 }

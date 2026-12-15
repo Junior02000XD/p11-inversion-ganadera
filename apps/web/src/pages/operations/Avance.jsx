@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { mensajeDe, textoLinea } from '../../api'
-import { proyectosEnEjecucion, registrarAvance } from '../../colaAvances'
+import { proyectosEnEjecucion, encolarAvance } from '../../colaAvances'
 import { Archivo, Aviso, Campo, Cargando, Tarjeta, Vacio } from '../../componentes'
 import { useSesion } from '../../sesion'
 
@@ -64,7 +64,7 @@ export default function Avance() {
     try {
       const { latitud, longitud } = posicion
       const datos = { fechaMedicion: new Date().toISOString(), cabezasVivas: cabezas, latitud, longitud, observaciones, [esLecheria ? 'litrosPorDia' : 'pesoPromedioKg']: medida }
-      await registrarAvance(usuario.id, proyecto, datos, foto)
+      await encolarAvance(usuario.id, proyecto, datos, foto)
       navegar('/avance/pendientes')
     } catch (err) {
       setError(mensajeDe(err))
