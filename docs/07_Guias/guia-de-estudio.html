@@ -892,13 +892,15 @@ export const casosDe = (rol) =&gt;
 
   <h3>2. Cómo la web llama a la API</h3>
   <div class="codigo"><div class="codigo-cabecera"><code>apps/web/src/api.js</code><span>JavaScript</span></div>
-<pre><code class="language-javascript">async function pedir(ruta, init = {}) {
+<pre><code class="language-javascript">const SIN_CONEXION = 'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'
+
+async function pedir(ruta, init = {}) {
   const headers = new Headers(init.headers)
   if (token) headers.set('Authorization', `Bearer ${token}`)
   try {
     return await fetch(`/api${ruta}`, { ...init, headers })
   } catch {
-    throw new ErrorApi(0, 'No se pudo conectar con el servidor.')
+    throw new ErrorApi(0, SIN_CONEXION)
   }
 }
 
@@ -906,12 +908,13 @@ export const casosDe = (rol) =&gt;
 export async function api(ruta, opciones = {}) {
   // … arma el método y el cuerpo
   const r = await pedir(ruta, init)
-  if (!r.ok) throw await error(r, ruta)   // convierte 400/409 en un mensaje legible
+  if (!r.ok) throw await crearErrorApi(r, ruta)   // convierte el error en un mensaje legible
   return r.status === 204 ? {} : await r.json()
 }</code></pre></div>
   <ul class="explica">
     <li>Todas las pantallas usan <code>api(...)</code>; nadie llama a <code>fetch</code> directo. Así el token y los errores se manejan en un solo lugar.</li>
-    <li>Si la API responde con error, <code>error()</code> arma un <code>ErrorApi</code> con el mensaje (<code>mensaje</code>) y los errores por campo (<code>errors</code>), que las pantallas muestran bajo cada casilla.</li>
+    <li>Si la API responde con error, <code>crearErrorApi()</code> arma un <code>ErrorApi</code> con el mensaje (<code>mensaje</code>) y los errores por campo (<code>errors</code>), que las pantallas muestran bajo cada casilla. Si la respuesta no trae mensaje, se muestra uno genérico en vez del código («Tuvimos un problema en el servidor…», nunca «Error 500»).</li>
+    <li>Si la API no responde (sin red, o el proxy de Vite devuelve un 500 vacío porque la API está apagada), el error lleva estado 0 y cuenta como <b>sin señal</b>: la sesión no se cierra y los avances quedan pendientes para enviarse después.</li>
     <li>Un 401 fuera del login borra el token: la sesión venció.</li>
   </ul>
 
@@ -1686,7 +1689,7 @@ cd apps/web &amp;&amp; npm install &amp;&amp; npm run dev                      #
   <div class="tabla-scroll"><table class="tabla">
     <thead><tr><th>Síntoma</th><th>Causa probable</th></tr></thead>
     <tbody>
-      <tr><td>La web dice «No se pudo conectar con el servidor.»</td><td>La API no está corriendo, o no está en el puerto 7080 (5080 con <code>feria.sh</code>)</td></tr>
+      <tr><td>La web dice «No pudimos conectar con el servidor.»</td><td>La API no está corriendo, o no está en el puerto 7080 (5080 con <code>feria.sh</code>)</td></tr>
       <tr><td>La API no arranca por la base</td><td>SQL Server apagado (<code>docker compose up -d --wait</code>). Si dice «Login failed for user 'sa'», hay una clave vieja en <code>.env</code> o en <code>user-secrets</code>: <code>dotnet user-secrets clear --project apps/api</code></td></tr>
       <tr><td>El puerto 1433 ya está ocupado</td><td>Otro SQL Server en la máquina: crear un <code>.env</code> con <code>P11_PUERTO_SQL=1434</code> y guardar la cadena con <code>localhost,1434</code> en <code>user-secrets</code> (ver el README)</td></tr>
       <tr><td>No llega el OTP</td><td>Mailpit no está corriendo: <code>docker compose up -d --wait</code></td></tr>
@@ -1895,6 +1898,7 @@ SELECT Email, EstadoVerificacion, AccessFailedCount, LockoutEnd FROM AspNetUsers
   <div class="tabla-scroll"><table class="tabla">
     <thead><tr><th>Fecha</th><th>Cambio</th></tr></thead>
     <tbody>
+      <tr><td class="num">15/12/2026</td><td>«Cómo la web llama a la API» al día con el código: <code>crearErrorApi</code> (antes <code>error</code>), mensajes legibles en vez del código de error y la API caída tratada como sin señal. En «Si algo falla», el mensaje nuevo «No pudimos conectar con el servidor.»</td></tr>
       <tr><td class="num">13/12/2026</td><td>La app Android pasa a estar hecha: tecnologías, dibujo general, mapa del repositorio y un bloque con sus capturas (54 a 56). Pruebas: 178 en la API (nuevas <code>AvancesTests</code> y <code>CuentasTests</code>) y 43 en Android. Demo con <code>feria.sh</code>, tres proyectos por etapa y un guion de punta a punta. DER con las claves de comprobantes y facturas (captura 53). En «Código clave», los dos estilos de error y de pedido de datos. Preguntas nuevas sobre la ronda, la app sin señal y <code>FiltroReglas</code>.</td></tr>
       <tr><td class="num">30/11/2026</td><td>La plataforma se llama Bovium. Secciones nuevas «El negocio de punta a punta» y «Las entidades: qué se guarda y qué se calcula», con el DER. Casos de uso de operación y cierre con capturas 34 a 53, nombres nuevos del código, tablas, estados, cifras y preguntas; 159 pruebas. Logo nuevo.</td></tr>
       <tr><td class="num">27/11/2026</td><td>Instalación sin configuración: el <code>.env</code> y user-secrets pasan a ser opcionales (sección 11 y «La base de datos por dentro»). La API tiene su propia guía: <code>docs/07_Guias/guia-api.html</code>.</td></tr>

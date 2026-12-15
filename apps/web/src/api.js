@@ -52,26 +52,44 @@ export function borrarToken() {
 
 export const hayToken = () => token !== null
 
+const SIN_CONEXION = 'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'
+
 async function pedir(ruta, init = {}) {
   const headers = new Headers(init.headers)
   if (token) headers.set('Authorization', `Bearer ${token}`)
   try {
     return await fetch(`/api${ruta}`, { ...init, headers })
   } catch {
-    throw new ErrorApi(0, 'No se pudo conectar con el servidor.')
+    throw new ErrorApi(0, SIN_CONEXION)
   }
 }
 
 async function crearErrorApi(r, ruta) {
+  const texto = await r.text().catch(() => '')
+  // Si la API no responde, el proxy de Vite contesta 500 sin cuerpo: se trata igual que no tener señal.
+  if ([502, 503, 504].includes(r.status) || (r.status === 500 && !texto)) return new ErrorApi(0, SIN_CONEXION)
+
   // Un 401 fuera del login significa que el token venció o es inválido.
   if (r.status === 401 && !ruta.startsWith('/auth/')) borrarToken()
-  const datos = await r.json().catch(() => ({}))
+  let datos = {}
+  try {
+    datos = JSON.parse(texto) ?? {}
+  } catch {
+    // el cuerpo no es JSON (por ejemplo, una página de error): se usa el mensaje genérico
+  }
   const campos = datos.errors ?? {}
   const mensaje =
     datos.mensaje ??
     (Object.keys(campos).length > 0 ? 'Revisa los campos marcados.' : null) ??
-    (r.status === 403 ? 'Tu rol no tiene permiso para esta acción.' : `Error ${r.status}`)
+    mensajeGenerico(r.status)
   return new ErrorApi(r.status, mensaje, datos, campos)
+}
+
+function mensajeGenerico(status) {
+  if (status === 403) return 'Tu rol no tiene permiso para esta acción.'
+  if (status === 404) return 'No encontramos lo que buscabas.'
+  if (status >= 500) return 'Tuvimos un problema en el servidor. Inténtalo de nuevo en unos minutos.'
+  return 'No se pudo completar la acción. Inténtalo de nuevo.'
 }
 
 /** Llama a la API. Con `cuerpo` envía JSON; con `form`, multipart (archivos). */

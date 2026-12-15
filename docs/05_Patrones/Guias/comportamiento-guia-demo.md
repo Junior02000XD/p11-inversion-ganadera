@@ -102,7 +102,7 @@ Se muestran con el diagrama del documento (secciones 5.8 y 5.9) y se explica por
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
 | La lista de Evaluación está vacía | El proyecto ya no está en revisión | Pestaña B → «Enviar a evaluación técnica». |
-| «No se pudo conectar con el servidor.» | La API no está corriendo | Volver a correr `dotnet run --launch-profile https`. |
+| «No pudimos conectar con el servidor.» | La API no está corriendo | Volver a correr `dotnet run --launch-profile https`. |
 | No llegan correos a Mailpit | El contenedor está apagado | `docker compose up -d --wait`. |
 | La sesión se cierra sola | El token venció | Volver a iniciar sesión. |
 | Cualquier otra cosa | — | No improvisar: decir qué tendría que pasar y correr `dotnet test tests/api --filter "FullyQualifiedName~EvaluacionProyectosTests"`, que hace el mismo flujo. |
