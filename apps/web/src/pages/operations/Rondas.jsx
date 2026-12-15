@@ -21,7 +21,7 @@ export default function Rondas() {
             </div>
             <Progreso porcentaje={(r.recaudadoBs / r.metaBs) * 100} marca={(r.financiamientoMinimoBs / r.metaBs) * 100} />
             <div className="tenue">
-              {formatoBs(r.recaudadoBs)} de {formatoBs(r.metaBs)} · mínimo {formatoBs(r.financiamientoMinimoBs)} ·{' '}
+              Reunido {formatoBs(r.recaudadoBs)} de {formatoBs(r.metaBs)} · mínimo para arrancar {formatoBs(r.financiamientoMinimoBs)} ·{' '}
               {r.fechaCierreReal ? `cerró el ${formatoFecha(r.fechaCierreReal)}` : `cierra el ${formatoFecha(r.fechaCierrePrevista)}`}
             </div>
             <Link className="boton boton-secundario" to={`/rondas/${r.proyectoId}`}>

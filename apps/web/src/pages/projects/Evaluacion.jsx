@@ -22,6 +22,7 @@ export default function Evaluacion() {
     <Tarjeta titulo="Proyectos por evaluar" ancha>
       {decision && <Aviso tipo="ok">{decision}</Aviso>}
       <Aviso>{error}</Aviso>
+      {pendientes === null && !error && <p className="cargando">Cargando…</p>}
       {pendientes?.length === 0 && <p className="tenue">No hay proyectos esperando evaluación.</p>}
       {pendientes?.length > 0 && (
         <div className="tabla-scroll">

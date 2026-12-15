@@ -29,7 +29,7 @@ export default function Ronda() {
       <Progreso porcentaje={(r.recaudadoBs / r.metaBs) * 100} marca={(r.financiamientoMinimoBs / r.metaBs) * 100} />
       <Datos
         filas={[
-          ['Recaudado', `${formatoBs(r.recaudadoBs)} de ${formatoBs(r.metaBs)}`],
+          ['Reunido', `${formatoBs(r.recaudadoBs)} de ${formatoBs(r.metaBs)}`],
           ['Mínimo para arrancar', formatoBs(r.financiamientoMinimoBs)],
           ['Inversionistas', r.inversionistas],
           ['Abrió', formatoFecha(r.fechaApertura)],

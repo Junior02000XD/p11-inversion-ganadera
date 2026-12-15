@@ -56,6 +56,7 @@ export default function Identidad() {
 
   return (
     <Tarjeta titulo="Verifica tu identidad" subtitulo="Foto de tu CI (ambas caras) y una selfie. Si la coincidencia es baja, la revisa un analista.">
+      {!estado && !error && <p className="cargando">Cargando…</p>}
       {estado && (
         <div className={`estado estado-${estado.estado}`}>
           <span>Estado</span>

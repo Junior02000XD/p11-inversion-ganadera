@@ -7,6 +7,7 @@ using P11.Api.Dtos;
 using P11.Api.Models;
 using P11.Api.Models.Finance;
 using P11.Api.Models.Operations;
+using P11.Api.Models.Projects;
 using P11.Api.Services;
 using P11.Api.Services.Auth;
 using P11.Api.Services.Files;
@@ -44,7 +45,7 @@ public class ComprasController(
         return lista;
     }
 
-    /// <summary>Registra una compra con su factura. No puede costar más que el saldo del proyecto (409).</summary>
+    /// <summary>Registra una compra con su factura. No puede costar más que el saldo ni, en engorde, pasar las cabezas declaradas (409).</summary>
     [HttpPost("{proyectoId:guid}/lotes")]
     [RequestSizeLimit(10_000_000)]
     [ProducesResponseType<LoteDto>(StatusCodes.Status201Created)]
@@ -56,6 +57,14 @@ public class ComprasController(
         var proyecto = await acceso.ObtenerEnEstadoAsync(proyectoId, User, "registrar una compra", ct, EstadoProyecto.EnCompraYTraslado);
         ValidarNoFutura(req.FechaCompra!.Value, nameof(req.FechaCompra));
         await libro.ValidarSaldoAsync(proyectoId, req.CostoTotalBs, ct);
+        // En lechería no hay tope: VacasEnOrdeno son las que el productor ya tiene, la compra amplía el hato.
+        if (proyecto is ProyectoEngorde engorde)
+        {
+            var compradas = await db.Lotes.Where(l => l.ProyectoId == proyectoId).SumAsync(l => l.CantidadCabezas, ct);
+            if (compradas + req.CantidadCabezas > engorde.CantidadAnimales)
+                throw new ReglaNegocioException($"El proyecto declaró {engorde.CantidadAnimales} cabezas y ya se compraron {compradas}: "
+                    + $"quedan {engorde.CantidadAnimales - compradas} por comprar.");
+        }
 
         var factura = await evidencias.GuardarAsync(req.Factura, nameof(req.Factura), TipoDocumento.FacturaCompra, proyectoId, User.ObtenerIdUsuario(), ct);
         var lote = new LoteGanado

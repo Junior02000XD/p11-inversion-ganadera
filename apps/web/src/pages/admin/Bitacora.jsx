@@ -38,6 +38,7 @@ export default function Bitacora() {
         <button className="boton boton-secundario">Filtrar</button>
       </form>
       <Aviso>{error}</Aviso>
+      {eventos === null && !error && <p className="cargando">Cargando…</p>}
       {eventos?.length === 0 && <p className="tenue">No hay eventos registrados.</p>}
       {eventos?.length > 0 && (
         <div className="tabla-scroll">

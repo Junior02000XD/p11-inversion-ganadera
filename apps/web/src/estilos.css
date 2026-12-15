@@ -207,6 +207,8 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 .boton-peligro { background: transparent; color: var(--peligro); border-color: var(--peligro); }
 .boton-peligro:hover:not(:disabled) { background: var(--peligro-suave); }
 .boton-texto { font: inherit; background: none; border: 0; color: var(--acento); cursor: pointer; padding: 4px 0; text-decoration: underline; align-self: flex-start; }
+/* Enlace que lleva a otra tarjeta de la misma pantalla: separado de lo que sigue. */
+.boton-texto.salto { display: block; margin-bottom: 14px; }
 .menu { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
 .acciones { display: flex; gap: 10px; flex-wrap: wrap; }
 .acciones .boton { flex: 1 1 140px; }

@@ -16,8 +16,12 @@ export default function MisProyectos() {
   const esAdmin = usuario?.rol === ADMINISTRADOR
   const [proyectos, setProyectos] = useState(null)
   const [mensajes, setMensajes] = useState({})
+  const [error, setError] = useState('')
 
-  const cargar = () => api('/proyectos').then(setProyectos)
+  const cargar = () =>
+    api('/proyectos')
+      .then(setProyectos)
+      .catch((err) => setError(mensajeDe(err)))
   useEffect(() => {
     cargar()
   }, [])
@@ -69,6 +73,8 @@ export default function MisProyectos() {
           Documentos del predio
         </Link>
       </div>
+      <Aviso>{error}</Aviso>
+      {proyectos === null && !error && <p className="cargando">Cargando…</p>}
       {proyectos?.length === 0 && <p className="tenue">{esAdmin ? 'Ningún productor postuló proyectos todavía.' : 'Todavía no tienes proyectos.'}</p>}
       <ul className="lista">
         {proyectos?.map((p) => (

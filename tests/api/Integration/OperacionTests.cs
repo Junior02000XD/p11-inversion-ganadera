@@ -28,6 +28,21 @@ public class OperacionTests(ApiFactory f) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task En_engorde_no_se_compran_mas_cabezas_de_las_declaradas()
+    {
+        // El proyecto de prueba declara 100 cabezas.
+        var (proyecto, analista) = await Financiado("Compra De Mas");
+        await PasosCiclo.Comprar(analista, proyecto, 60, 30_000);
+        var r = await analista.PostAsync($"/api/compras/{proyecto}/lotes", PasosCiclo.Formulario(new
+        {
+            fechaCompra = PasosCiclo.Hoy(), proveedor = "Hacienda", cantidadCabezas = 41, pesoPromedioKg = 200, costoTotalBs = 20_000, caravanas = "1-41",
+        }, "factura", pdf: true));
+        Assert.Equal(HttpStatusCode.Conflict, r.StatusCode);
+        Assert.Contains("quedan 40", await PasosCiclo.Mensaje(r));
+        await PasosCiclo.Comprar(analista, proyecto, 40, 20_000);
+    }
+
+    [Fact]
     public async Task Sin_factura_o_sin_proveedor_la_compra_responde_400()
     {
         var (proyecto, analista) = await Financiado("Compra Incompleta");

@@ -111,7 +111,7 @@ export default function Simulador() {
       <Datos
         filas={[
           ['Meta de financiamiento', formatoBs(proyecto.metaBs)],
-          ['Cupo libre (lo que falta reunir)', formatoBs(proyecto.cupoDisponibleBs)],
+          ['Falta reunir', formatoBs(proyecto.cupoDisponibleBs)],
           ['Inversión mínima', formatoBs(proyecto.inversionMinimaBs)],
           ['Mínimo para que arranque', formatoBs(proyecto.financiamientoMinimoBs)],
           ['Plazo', `${proyecto.plazoMeses} meses`],
@@ -122,7 +122,7 @@ export default function Simulador() {
       <Aviso tipo="info">Riesgos: {proyecto.riesgos}</Aviso>
 
       <div className="formulario">
-        <Campo etiqueta="Monto a invertir (Bs)" ayuda={`Desde ${formatoBs(proyecto.inversionMinimaBs)} hasta el cupo libre.`} error={campos.MontoBs}>
+        <Campo etiqueta="Monto a invertir (Bs)" ayuda={`Desde ${formatoBs(proyecto.inversionMinimaBs)} hasta lo que falta reunir.`} error={campos.MontoBs}>
           <input type="number" min="1" value={monto} onChange={(e) => setMonto(e.target.value)} />
         </Campo>
 

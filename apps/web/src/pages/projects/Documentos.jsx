@@ -25,13 +25,16 @@ const ayudaTipo = {
 export default function Documentos() {
   // El administrador ve las cargas de todos los productores; subir es del productor (los documentos son de su predio).
   const esAdmin = useSesion().usuario?.rol === ADMINISTRADOR
-  const [docs, setDocs] = useState([])
+  const [docs, setDocs] = useState(null)
   const [tipo, setTipo] = useState('Runsa')
   const [archivo, setArchivo] = useState(null)
   const [error, setError] = useState('')
   const [ok, setOk] = useState('')
 
-  const cargar = () => api('/productor/documentos').then(setDocs)
+  const cargar = () =>
+    api('/productor/documentos')
+      .then(setDocs)
+      .catch((err) => setError(mensajeDe(err)))
   useEffect(() => {
     cargar()
   }, [])
@@ -55,7 +58,7 @@ export default function Documentos() {
     }
   }
 
-  const ultimo = (t) => docs.find((d) => d.tipo === t)
+  const ultimo = (t) => docs?.find((d) => d.tipo === t)
 
   // El archivo está cifrado en el servidor; la API lo descifra solo para su dueño o un analista.
   const ver = (id) => abrirArchivo(`/productor/documentos/${id}/archivo`).catch((err) => setError(mensajeDe(err)))
@@ -106,7 +109,9 @@ export default function Documentos() {
         </form>
       )}
 
-      {docs.length > 0 && (
+      {esAdmin && <Aviso>{error}</Aviso>}
+      {docs === null && !error && <p className="cargando">Cargando…</p>}
+      {docs?.length > 0 && (
         <>
           <h2>Historial de cargas</h2>
           <ul className="lista lista-compacta">

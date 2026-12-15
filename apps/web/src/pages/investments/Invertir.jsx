@@ -47,7 +47,7 @@ export default function Invertir() {
       <form onSubmit={reservar} className="formulario">
         <Campo
           etiqueta="Monto (Bs)"
-          ayuda={`Mínimo ${formatoBs(proyecto.inversionMinimaBs)} · Falta reunir ${formatoBs(proyecto.cupoDisponibleBs)}, no puedes pasar de ahí`}
+          ayuda={`Inversión mínima ${formatoBs(proyecto.inversionMinimaBs)} · Falta reunir ${formatoBs(proyecto.cupoDisponibleBs)}, no puedes pasar de ahí`}
           error={errorMonto}
         >
           <input type="number" min="1" step="0.01" placeholder="1000" value={monto} onChange={(e) => setMonto(e.target.value)} />

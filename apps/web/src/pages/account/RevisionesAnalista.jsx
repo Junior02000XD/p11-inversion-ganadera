@@ -16,7 +16,7 @@ const nombres = {
 
 /** Estado y acciones comunes de las dos bandejas de revisión del analista. */
 function useRevision(ruta) {
-  const [items, setItems] = useState([])
+  const [items, setItems] = useState(null)
   const [motivos, setMotivos] = useState({})
   const [aviso, setAviso] = useState(null)
 
@@ -65,16 +65,18 @@ function useRevision(ruta) {
       </button>
     </div>
   )
-  return { items, aviso, ver, motivo, botones }
+  // Mientras llega la lista, `cargando`; la lista vacía hasta entonces evita chequear null en cada bandeja.
+  return { items: items ?? [], cargando: items === null && aviso?.tipo !== 'error', aviso, ver, motivo, botones }
 }
 
 /** CU «Registrar cuenta y verificar identidad», parte del analista: revisión manual (RF-03/04). */
 export function RevisionIdentidad() {
-  const { items: verifs, aviso, ver, motivo, botones } = useRevision('/analista/verificaciones')
+  const { items: verifs, cargando, aviso, ver, motivo, botones } = useRevision('/analista/verificaciones')
   return (
     <Tarjeta titulo="Identidad en revisión manual" subtitulo="Cuentas cuyo puntaje de verificación quedó bajo el umbral." ancha>
       {aviso && <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>}
-      {verifs.length === 0 && <p className="tenue">No hay verificaciones pendientes.</p>}
+      {cargando && <p className="cargando">Cargando…</p>}
+      {!cargando && verifs.length === 0 && <p className="tenue">No hay verificaciones pendientes.</p>}
       <ul className="lista">
         {verifs.map((v) => (
           <li key={v.usuarioId} className="item">
@@ -103,11 +105,12 @@ export function RevisionIdentidad() {
 
 /** «Verificar productor y predio» (RF-05), incluido en «Evaluar y publicar proyecto». */
 export function RevisionPredio() {
-  const { items: docs, aviso, ver, motivo, botones } = useRevision('/analista/documentos')
+  const { items: docs, cargando, aviso, ver, motivo, botones } = useRevision('/analista/documentos')
   return (
     <Tarjeta titulo="Documentos del predio por revisar" subtitulo="Sin RUNSA y título o contrato aprobados, el proyecto no pasa a evaluación técnica." ancha>
       {aviso && <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>}
-      {docs.length === 0 && <p className="tenue">No hay documentos pendientes.</p>}
+      {cargando && <p className="cargando">Cargando…</p>}
+      {!cargando && docs.length === 0 && <p className="tenue">No hay documentos pendientes.</p>}
       <ul className="lista">
         {docs.map((d) => (
           <li key={d.id} className="item">

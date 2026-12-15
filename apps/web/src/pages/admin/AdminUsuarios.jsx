@@ -11,19 +11,23 @@ const roles = ROLES
 /** CU «Gestionar usuarios, roles y permisos» (RF-06, mockup 02c): roles, desbloqueo y baja de cuentas. */
 export default function AdminUsuarios() {
   const { usuario: yo } = useSesion()
-  const [usuarios, setUsuarios] = useState([])
+  const [usuarios, setUsuarios] = useState(null)
   const [buscar, setBuscar] = useState('')
   const [elegido, setElegido] = useState(null)
   const [rol, setRol] = useState('Inversionista')
   const [aviso, setAviso] = useState(null)
 
-  const cargar = () => api('/admin/usuarios').then(setUsuarios)
+  const cargar = () =>
+    api('/admin/usuarios')
+      .then(setUsuarios)
+      .catch((err) => setAviso({ tipo: 'error', texto: mensajeDe(err) }))
   useEffect(() => {
     cargar()
   }, [])
 
   const filtrados = useMemo(() => {
     const q = buscar.trim().toLowerCase()
+    if (!usuarios) return []
     return q ? usuarios.filter((u) => `${u.nombre} ${u.correo} ${u.ci}`.toLowerCase().includes(q)) : usuarios
   }, [usuarios, buscar])
 
@@ -44,6 +48,7 @@ export default function AdminUsuarios() {
         <input placeholder="Nombre, correo o CI" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
       </Campo>
       {aviso && <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>}
+      {usuarios === null && !aviso && <p className="cargando">Cargando…</p>}
       <div className="tabla-scroll">
         <table className="tabla">
           <thead>

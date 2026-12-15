@@ -36,9 +36,9 @@ export function Campo({ etiqueta, error, children, ayuda }) {
   )
 }
 
-export function Tarjeta({ titulo, subtitulo, children, ancha }) {
+export function Tarjeta({ titulo, subtitulo, children, ancha, id }) {
   return (
-    <section className={`tarjeta${ancha ? ' tarjeta-ancha' : ''}`}>
+    <section id={id} className={`tarjeta${ancha ? ' tarjeta-ancha' : ''}`}>
       <h1>{titulo}</h1>
       {subtitulo && <p className="subtitulo">{subtitulo}</p>}
       {children}
