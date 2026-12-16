@@ -151,3 +151,26 @@ En Windows también sirve un SQL Server Express o Developer instalado en lugar d
 - Mensajes de commit en español, en imperativo y citando el requerimiento: `RF-02: bloquear la cuenta al 5.º intento fallido`.
 - Nunca subir secretos: las claves y contraseñas reales van en `dotnet user-secrets` o en variables de entorno, nunca en archivos versionados. `appsettings.Development.json` solo tiene valores del entorno local de Docker (incluida la clave de prueba del contenedor, que solo escucha en `127.0.0.1`).
 - Documentación en `docs/`: un tema por carpeta, el editable junto a su PDF, sin fecha, materia ni autor, y una sola versión por archivo (la historia la lleva git). Reglas en [`docs/README.md`](docs/README.md).
+
+## Usuarios y contraseñas
+
+**Base recién creada** (los pasos de arriba): la API crea solo las cuentas de la semilla, con las contraseñas de `apps/api/appsettings.Development.json`.
+
+| Rol | Cuenta | Contraseña |
+|---|---|---|
+| Administrador | `admin@p11.local` | `Admin.p11-2026` |
+| Analista | `analista@p11.local` | `Analista.p11-2026` |
+| Productor | `productor@p11.local` | `Productor.p11-2026` |
+| Inversionista | `inversionista@p11.local` | `Inversionista.p11-2026` |
+
+**Con los datos de ejemplo** ([`tools/datos-demo`](tools/datos-demo/README.md): 35 proyectos en todas las etapas y 48 inversiones). `feria.sh` los carga en la base `P11Feria`. **Todas las cuentas, incluidas las de la semilla, usan la contraseña `Vaca.1234`**, y todas terminan en `@p11.local`:
+
+| Para qué | Cuentas |
+|---|---|
+| Administrador y analista | `admin`, `analista` |
+| Productores verificados | `marta.rojas` (tiene los tres engordes en ejecución), `jorge.vaca`, `rosa.antelo`, `pedro.justiniano`, `productor` |
+| Inversionistas verificados | `carla.mendez`, `diego.flores`, `lucia.camacho`, `andres.salvatierra`, `valeria.paz`, `fernando.ribera`, `inversionista` |
+| Identidad en revisión manual | `sofia.vargas`, `ana.coimbra` (inversionistas), `luis.chavez` (productor) |
+| RUNSA y título pendientes | `hugo.montano`, `elena.soliz` (productores) |
+| Para mostrar el bloqueo al 5.º intento | `bloqueo1`, `bloqueo2`, `bloqueo3` |
+| Inversionista sin verificar | `raul.pena` |
